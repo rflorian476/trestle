@@ -1,3 +1,19 @@
 /* v50: anchors and focused links clear the sticky header and, on phones, the fixed bottom bar (QA v49 idea) */
 html{scroll-padding-top:84px}
 @media (max-width:760px){html{scroll-padding-bottom:96px}}
+/* v50: project punch list */
+.pl50{padding:20px}.pl50-hd{display:flex;gap:16px;justify-content:space-between;align-items:flex-start}.pl50-hd h2{display:flex;gap:8px;align-items:center;margin:0 0 4px}.pl50-hd p{margin:0;max-width:60ch;line-height:1.45}
+.pl50-pg{display:grid;justify-items:end;gap:2px;min-width:110px}.pl50-pg b{font-size:1.6rem;line-height:1}.pl50-pg b small{font-size:.9rem;color:var(--muted)}.pl50-pg span{font-size:.78rem;color:var(--muted)}
+.pl50-pg i{display:block;width:110px;height:6px;border-radius:99px;background:linear-gradient(90deg,#2F6B4F var(--f),#E4E0D6 0)}
+.pl50-add{display:grid;grid-template-columns:minmax(0,1fr) 240px auto;gap:10px;align-items:end;margin:16px 0 4px;padding:14px;border-radius:14px;background:var(--surface2)}.pl50-add .fld{margin:0}.pl50-add .btn{height:44px}
+.pl50-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.pl50-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.pl50-i.ok{background:var(--surface2)}.pl50-i.ok .pl50-b>b{color:var(--muted);text-decoration:line-through;text-decoration-color:#9AA3AE}
+.pl50-b{display:grid;gap:3px;min-width:0}.pl50-b>b{line-height:1.35;overflow-wrap:anywhere}.pl50-b small{color:var(--muted);display:flex;gap:5px;align-items:center;flex-wrap:wrap;line-height:1.4}.pl50-b .pl50-fx{color:#2F6B4F}
+.pl50-st{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:99px}
+.pl50-st.op{background:#FBEDE5;color:#8A3510}.pl50-st.fx{background:#FFF4D6;color:#7A5300}.pl50-st.ok{background:#E3F1E8;color:#1F5A3D}
+.pl50-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pl50-x{padding-inline:10px}
+.pl50-n{margin:12px 0 0}.pl50-f{margin-top:14px}
+.pl50-co{border:1px solid #E8D3B5;background:#FFF8EC}
+@media (max-width:760px){.pl50{padding:16px}.pl50-hd{flex-direction:column}.pl50-pg{justify-items:start}.pl50-add{grid-template-columns:1fr}.pl50-add .btn{width:100%;justify-content:center}
+ .pl50-i{grid-template-columns:1fr}.pl50-st{justify-self:start}.pl50-a{justify-content:flex-start}}
