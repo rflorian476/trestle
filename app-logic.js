@@ -6891,5 +6891,7 @@ function v49RemWire(b,R,q){const $=s=>document.getElementById(s),card=document.q
 /* the Office overview's "Send reminder" on an overdue invoice for a customer without an account opens that card */
 {const oo=AFTER.office;AFTER.office=function(){const r=oo&&oo.apply(this,arguments);try{document.querySelectorAll("[data-remind]").forEach(x=>{const b=v7Bill(x.dataset.remind);if(b&&!b.cuid)x.onclick=()=>go("invoice",b.id,{rem:"1"})})}catch(e){}return r}}
 
+/* ===================== v50 ===================== */
+
 boot();
 ;globalThis.__api={get DB(){return DB},set DB(v){DB=v},A,seed,KEY,VIEWS};

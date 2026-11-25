@@ -1,0 +1,3 @@
+/* v50: anchors and focused links clear the sticky header and, on phones, the fixed bottom bar (QA v49 idea) */
+html{scroll-padding-top:84px}
+@media (max-width:760px){html{scroll-padding-bottom:96px}}
