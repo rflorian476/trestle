@@ -65,3 +65,21 @@ function pl50Todo(p,m){const L=pl50Of(p);return p.pm===m.id?L.filter(i=>i.st==="
  if(td)h=h.slice(0,k+27)+`<div class="callout pl50-co">${I("checklist",20)}<div><b>${own?td+" punch-list item"+(td===1?" is":"s are")+" fixed and waiting for your sign-off":"You have "+td+" punch-list item"+(td===1?"":"s")+" to fix"}</b></div><a class="btn sm" href="${href("project",p.id,{tab:"punch"})}">Open punch list</a></div>`+h.slice(k+27);
  }catch(e){console.warn(e)}return h}}
 {const oa=AFTER.project;AFTER.project=function(id,q){const r=oa&&oa.apply(this,arguments);try{if((q||{}).tab==="punch"){const a=document.querySelector(".utabs a.on");if(a)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-8;if(typeof pl50Wire==="function")pl50Wire(id)}}catch(e){console.warn(e)}return r}}
+
+/* (2) Estimated taxes. Self-employed pros owe federal estimated tax four times a year, and missing it is the classic
+   first-year surprise. Office > Reports gets an Estimated taxes card (on-demand chunk) for the tax year: the four due
+   dates (Apr 15, Jun 15, Sep 15, Jan 15; a weekend moves to Monday), the tax on what was earned in each window
+   (self-employment tax 15.3% on 92.35% of net, Social Security part capped at the 2026 wage base, plus an income-tax
+   bracket the pro picks, saved on this device), and a set-aside % per payment. The Office overview lists the next
+   payment two weeks out. From the same receipts and invoices as the Tax year card; planning help, not tax advice. */
+function et50Due(y){return["04-15","06-15","09-15","01-15"].map((d,i)=>{const t=new Date(Date.UTC(+y+(i>2),+d.slice(0,2)-1,15)),w=t.getUTCDay();if(w%6===0)t.setUTCDate(15+(w?2:1));return t.toISOString().slice(0,10)})}
+function et50(m,y){y=String(y);const t=v9Tax(m,y),r=+(typeof localStorage!=="undefined"&&localStorage.getItem("et50r"))||12,E=["03-31","05-31","08-31","12-31"].map(d=>y+"-"+d),
+ on=s=>{let n=0;t.inc.forEach(x=>{if(x.date<=s)n+=x.amt-x.fee});t.exp.forEach(x=>{if(x.date<=s)n-=x.amt});t.mi.forEach(x=>{if(x.date<=s)n-=x.miles*MILE_RATE});return n},
+ tx=n=>{const b=n*.9235;if(b<400)return n>0?n*r/100:0;const se=Math.min(b,184500)*.124+b*.029;return se+Math.max(0,n-se/2)*r/100},due=et50Due(y);let pv=0;
+ const q=E.map((e,i)=>{const c=Math.max(0,tx(on(e))),a=Math.max(0,c-pv);pv=Math.max(pv,c);return{n:i+1,due:due[i],to:e,tax:a}});
+ const tot=Math.max(0,tx(t.net));return{y,r,q,net:t.net,tot,pct:t.net>0?Math.round(tot/t.net*100):0}}
+{const oa=oAlerts;oAlerts=function(m){const a=oa.apply(this,arguments);try{const y=new Date().getFullYear();for(const Y of[y-1,y]){const e=et50(m,Y);
+ for(const x of e.q){const d=v7DaysTo(x.due);if(d>=0&&d<=14&&x.tax>=1)a.push(["warn",`Estimated tax for Q${x.n} ${Y} is due ${fmtD(x.due)}${d?" (in "+d+" day"+(d===1?"":"s")+")":" (today)"}. About ${v7$(x.tax)} on what you earned.`,`<a class="btn sm" href="${href("office","reports")}">Estimated taxes</a>`])}}}catch(e){}return a}}
+{const ov=VIEWS.office;VIEWS.office=function(tab,q){let h=ov.apply(this,arguments);try{const m=me();if(m&&v7Pro(m)&&tab==="reports"){const i=h.indexOf('<div class="card v31pl"');
+ if(i>=0)h=h.slice(0,i)+(typeof et50Card==="function"?et50Card(m,typeof v31Year==="function"?v31Year(m,(q||{}).y):String(new Date().getFullYear())):(lz12(v12Rerender),'<div class="card et50" aria-busy="true"></div>'))+h.slice(i)}}catch(e){console.warn(e)}return h}}
+{const oa=AFTER.office;AFTER.office=function(){const r=oa&&oa.apply(this,arguments);try{const s=document.getElementById("et50r");if(s)s.onchange=()=>{try{localStorage.setItem("et50r",s.value)}catch(e){}v12Rerender()}}catch(e){}return r}}

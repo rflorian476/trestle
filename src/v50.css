@@ -17,3 +17,8 @@ html{scroll-padding-top:84px}
 .pl50-co{border:1px solid #E8D3B5;background:#FFF8EC}
 @media (max-width:760px){.pl50{padding:16px}.pl50-hd{flex-direction:column}.pl50-pg{justify-items:start}.pl50-add{grid-template-columns:1fr}.pl50-add .btn{width:100%;justify-content:center}
  .pl50-i{grid-template-columns:1fr}.pl50-st{justify-self:start}.pl50-a{justify-content:flex-start}}
+/* v50: estimated taxes card */
+.et50 .o7-sh{flex-wrap:wrap;gap:10px}.et50-r{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}.et50-r select{width:auto;min-height:40px}
+.et50 .o9-tax-k em{display:block;font-style:normal;font-size:.78rem;color:var(--muted)}
+.et50-t tr.on{background:#FFF8EC}.et50-nx{font-weight:700;color:#8A3510}.et50>p{line-height:1.5;max-width:75ch}
+.et50 .o7-tw+p{margin-top:12px}
