@@ -444,6 +444,20 @@ function preDash(req,h){if(!sessionUid(req))return h;const body=dashHtml(req);if
  // v44 perf: the dashboard starts with the dashboard-only stylesheet subset (src/v44.js swaps the full one in when needed)
  if(DASH_CSS&&DASHX_CSS)h=h.replace(/<link rel="stylesheet" href="\/css\/app\.[0-9a-f]{10}\.css">/,()=>'<link rel="stylesheet" href="/css/'+DASH_CSS+'" id="css44" data-full="/css/'+DASHX_CSS+'">');
  return h.replace(re,()=>'<div id="pre11">'+body+'</div>')}
+// v50 perf: signed-in /office/<tab> and /project/<id> get the same treatment as a signed-in /dash (mobile Lighthouse was
+// 83-85 on Office > Reports and a project page, LCP ~4.3 s: the page text waited for all app JS). Rendered by the same
+// VIEWS the browser runs, from that person's own snapshot (the same data /api/state sends them). Never cached.
+const PRE_SIGNED=new Set(["office","project"]);
+function signedHtml(req,v,arg,q){const uid=sessionUid(req);if(!uid||!PRE_SIGNED.has(v)||!api.VIEWS||!api.VIEWS[v])return null;const save=api.DB;let h=null;
+ try{try{vm.runInContext("V4N={};V4Q=0",ctx)}catch(e){}
+  const st=JSON.parse(JSON.stringify(snapshot(uid)));st.theme="light";if(!Array.isArray(st.recent))st.recent=[];api.DB=st;
+  const out=String(api.VIEWS[v](arg,q)||"");
+  if(out&&!/<script/i.test(out)&&/<h1[\s>]/.test(out))h=prettyHrefs(typeof ctx.IMGSET==="function"?String(ctx.IMGSET(out)):out)}
+ catch(e){h=null}finally{api.DB=save}return h}
+function preSigned(req,h,v,arg,q){const body=signedHtml(req,v,arg,q);if(!body)return h;
+ const re=/<div class="sk11 wrap" aria-hidden="true">[\s\S]*?<\/div>/;if(!re.test(h))return h;h=noJsPreload(h);
+ h=h.replace(/(<link rel="preload" href="\/fonts\/plus-jakarta-sans-800\.woff2"[^>]*>)/,x=>x+FIND_FONTS);
+ return h.replace(re,()=>'<div id="pre11">'+body+'</div>')}
 const CSS_FILES=(()=>{try{return fs.readdirSync(path.join(__dirname,"public/css"))}catch(e){return[]}})();
 const DASH_CSS=CSS_FILES.find(f=>/^dash\.[0-9a-f]{10}\.css$/.test(f))||null,DASHX_CSS=CSS_FILES.find(f=>/^dashx\.[0-9a-f]{10}\.css$/.test(f))||null;
 // v22 perf: signed-out /find gets the same treatment as /prices: the real search results (rendered by the same VIEWS.find
@@ -765,6 +779,9 @@ const server=http.createServer(async(req,res)=>{
    if(v&&PRIV_V45.has(v))res.setHeader("X-Robots-Tag","noindex, nofollow");
    if(v){const mm=VIEW_META[v],sub47=(/^\/[a-z0-9]{2,20}\/([^/?]{1,120})/.exec(p)||[])[1]||null;let sub47d=sub47;try{sub47d=sub47&&decodeURIComponent(sub47)}catch(e){}let html=withMeta(req,{title:TITLE(v,sub47),desc:DESC(v,sub47d)||(mm?mm[1]:"Hire licensed local pros on Sawyer. Free for customers; pros pay a flat $20/mo with no lead fees."),path:v==="traveling"?"/travel":v==="tcall"&&sub47?"/t/"+sub47:p.replace(/\/$/,""),noindex:pathDemo(p)||PRIV_V45.has(v),ld:SEO45.view(req,v,p)});
     const dash=v==="dash"&&!!sessionUid(req)&&/^\/dash\/?$/.test(p)&&!url.search;
+    const sg=!dash&&PRE_SIGNED.has(v)&&!!sessionUid(req)&&(/^\/(office|project)\/([\w-]{1,40})\/?$/.exec(p)||[])[2];let sgq=null;
+    if(sg){sgq={};for(const [k,val] of url.searchParams){if(k in sgq||val.length>80||!/^[a-z]{1,12}$/.test(k)){sgq=null;break}sgq[k]=val}}
+    if(sg&&sgq)return sendHtml(res,req,200,preSigned(req,html,v,sg,sgq),{"Cache-Control":"no-store"});
     // v42 (SW-101): signed-in /account fetches its sign-in methods from <head> next to /api/state (the client used to block on a synchronous XHR for them).
     if(v==="account"&&sessionUid(req)&&/^\/account\/?$/.test(p)){const hk='<script>window.__STP=fetch(';const k=html.indexOf(hk);if(k>=0)html=html.slice(0,k)+'<script>window.__ACP=fetch("/api/account",{credentials:"same-origin"}).then(function(r){return r.json()}).catch(function(){return null})</script>'+html.slice(k)}
     return sendHtml(res,req,200,dash?preDash(req,html):v==="prices"?prePrices(req,html):v==="find"&&/^\/find\/?$/.test(p)?preFind(req,html,url.search):PRE_VIEWS.has(v)&&/^\/[a-z]+\/?$/.test(p)&&!url.search?preView(req,html,v):html,dash?{"Cache-Control":"no-store"}:undefined)}
