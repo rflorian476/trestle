@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.33.0
+# Sawyer (beta) — v2.34.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.33.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.34.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,11 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v51: service worker no longer keeps a signed-in Office page (SW-108)
+
+- **SW-108 (High, privacy).** The service worker used to store every navigation response under `"/"` in Cache Storage (`sawyer-v50`). Opening a signed-in `/office/reports` (sent `Cache-Control: no-store`, with the pro's name and net profit already in the HTML) overwrote the public home shell, so that page stayed readable on the device — including offline and after sign-out — until another navigation replaced it. The worker now never `cache.put`s a response whose `Cache-Control` has `no-store` or `private`, never caches navigations to `/office/*`, `/project/*`, `/dash`, `/i/*` or other signed-in or tokenized pages, and only ever stores the public signed-out shell under `"/"`, fetched without credentials. The cache name is `sawyer-v51`; `activate` deletes every older cache. Signing out (`A.logout`) also clears the service-worker caches (and asks the worker to recache the public shell).
+- Tests: `node test/v51-e2e.js` (self-contained, local test mode) is in `test/run-all.sh` (now 49 suites). It covers health 2.34.0-sawyer / SW cache `sawyer-v51` (or later), a regression against the old "put every navigation under `/`" logic, Cache Storage after a signed-in Office visit, sign-out clearing the caches, and that `/` stays the public shell. Version 2.34.0, SW cache `sawyer-v51`.
 
 ## v50: punch lists for multi-trade projects, estimated taxes, anchors that clear the phone bar
 

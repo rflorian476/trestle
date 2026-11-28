@@ -7,7 +7,7 @@ A.signupCustomer=(name,email,zip)=>signup("customer",{name,email,zip},(document.
 A.signupPM=o=>signup("pm",o,(document.getElementById("pms-p")||{}).value||"");
 A.signupPro=o=>{const pw=o.password||"";const d=Object.assign({},o);delete d.password;return signup("pro",d,pw)};
 A.login=()=>({ok:false,msg:"Demo sign-in is off in the beta. Create an account or log in."});
-A.logout=()=>__xhr("POST","/api/logout",{}).then(r=>{if(r.state)__applyState(r.state);return{ok:true,msg:"Signed out"}});
+A.logout=()=>__xhr("POST","/api/logout",{}).then(r=>{if(r.state)__applyState(r.state);try{if(typeof caches!=="undefined")caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{});const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({type:"sawyer-clear"})}catch(e){}return{ok:true,msg:"Signed out"}});
 A.reset=()=>{};
 const onm=nameOf;nameOf=u=>onm(u)+(u&&u.demo?" (demo)":"");
 const ov=VIEWS.signup,oa=AFTER.signup;

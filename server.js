@@ -598,17 +598,27 @@ const VIEW_META={find:["Find pros","Search licensed, reviewed local pros by trad
 const PRIV_V45=new Set(["dash","account","office","invedit","invoice","pay","bills","msgs","inbox","saved","welcome","schedule","track","case","consults","homelog","board","mod","verify","statement","myhome","lodging","wallet","perdiem","tdash","travme","newtravel","newproject","estimate","cmp","ref"]);
 // v21 SW-016: in-app links are pretty now, so any /<view>[/<id or sub-path>] serves the app (ids may be URL-encoded)
 function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\w.%~@+-]{1,120}){0,2}))?\/?$/.exec(p);if(!m||m[1]==="notfound"||m[1]==="api"||m[1]==="auth")return null;const V=api.VIEWS||{};return Object.prototype.hasOwnProperty.call(V,m[1])?m[1]:null}
-const SW_JS=`const C="sawyer-v50";const SHELL=["/","/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}))});
+// SW-108: never cache.put a no-store/private response, and never store a signed-in or tokenized
+// navigation (including /office/*, /project/*, /dash, /i/*) under "/". The only document in the
+// cache is the public signed-out shell, fetched without credentials. activate drops every older
+// cache name; a "sawyer-clear" message (sent on sign-out) deletes this cache too, then recaches the shell.
+const SW_JS=`const C="sawyer-v51";const SHELL=["/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
+function noStore(x){const h=(x&&x.headers&&x.headers.get("Cache-Control")||"").toLowerCase();return /(?:^|,)\\s*(?:no-store|private)\\b/.test(h)}
+function pubPath(u){try{const p=new URL(u,location.origin).pathname;return p==="/"||p==="/index.html"}catch(e){return false}}
+function privPath(u){try{return /^\\/(office|project|dash|i|account|invedit|invoice|pay|bills|msgs|inbox|saved|welcome|schedule|track|case|consults|homelog|board|mod|verify|statement|myhome|lodging|wallet|perdiem|tdash|travme|newtravel|newproject|estimate|cmp|ref)(\\/|$)/.test(new URL(u,location.origin).pathname)}catch(e){return true}}
+function putIf(c,req,x){return x&&x.ok&&!noStore(x)?c.put(req,x):Promise.resolve()}
+function shell(){return caches.open(C).then(c=>Promise.all([c.addAll(SHELL).catch(()=>{}),fetch(new Request("/",{credentials:"omit",cache:"no-store"})).then(x=>putIf(c,"/",x)).catch(()=>{})]))}
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(shell())});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("message",e=>{if(e.data&&e.data.type==="sawyer-clear")e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>shell()))});
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():""}}
  e.waitUntil(self.registration.showNotification(String(d.title||"Sawyer").slice(0,80),{body:String(d.body||"").slice(0,240),icon:"/icons/icon-192.png",badge:"/icons/favicon-48.png",tag:d.tag||undefined,renotify:!!d.tag,data:{url:typeof d.url==="string"&&d.url.charAt(0)==="/"&&d.url.charAt(1)!=="/"?d.url:"/inbox"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=new URL((e.notification.data&&e.notification.data.url)||"/inbox",location.origin).href;
  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.indexOf(location.origin)===0&&"focus" in c){return c.focus().then(w=>w&&w.navigate?w.navigate(u):w).catch(()=>self.clients.openWindow(u))}}return self.clients.openWindow(u)}))});
 self.addEventListener("pushsubscriptionchange",e=>{e.waitUntil(fetch("/api/push/key").then(r=>r.json()).then(k=>{const b=atob(k.key.replace(/-/g,"+").replace(/_/g,"/"));const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:a})}).then(s=>fetch("/api/push/subscribe",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:s.toJSON()})})).catch(()=>{}))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin||u.pathname.startsWith("/api/")||u.pathname.startsWith("/auth/"))return;
- if(r.mode==="navigate"){e.respondWith(fetch(r).then(x=>{const y=x.clone();caches.open(C).then(c=>c.put("/",y));return x}).catch(()=>caches.match("/")));return}
- if(/^\\/(img|icons|u|fonts|js|css)\\//.test(u.pathname))e.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x})))});`;
+ if(r.mode==="navigate"){e.respondWith(fetch(r).then(x=>{if(pubPath(r.url)&&!privPath(r.url)&&!noStore(x))fetch(new Request("/",{credentials:"omit",cache:"no-store"})).then(y=>caches.open(C).then(c=>putIf(c,"/",y))).catch(()=>{});return x}).catch(()=>caches.match("/")));return}
+ if(/^\\/(img|icons|u|fonts|js|css)\\//.test(u.pathname))e.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok&&!noStore(x)){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x})))});`;
 const SEC={"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"same-origin","Permissions-Policy":"geolocation=(), camera=(), microphone=()"};
 // SW-003: app pages get a strict CSP. Inline boot scripts are allowed by their exact sha256 hash (computed per response),
 // app code only from this origin, no inline event handlers, no plugins, no framing, no foreign form posts.
