@@ -7,4 +7,13 @@ function v52Out(cp){if(typeof document==="undefined")return;try{const md=documen
  Promise.race([cp||0,new Promise(r=>setTimeout(r,800))]).then(()=>{try{sessionStorage.setItem("v52out","1")}catch(e){}location.replace("/")})}
 if(typeof document!=="undefined"){
  try{if(sessionStorage.getItem("v52out")){sessionStorage.removeItem("v52out");setTimeout(()=>toast("Signed out"),300)}}catch(e){}
+ /* (2) A signed-out visit to a private page (/office/*, /dash, /invoice/…, also offline) shows the sign-in card, so the
+    tab title says so too instead of "The Office · Sawyer". */
+ {const or=render;render=function(){const r=or.apply(this,arguments);try{if(ROUTE&&ROUTE.v!=="signup"&&!me()&&document.querySelector("#app #authBox"))document.title="Sign in or join free · __BRAND__"}catch(e){}return r}}
+ /* (3) /i/<token> with no connection (or after its one reload still without the bill) says so, with Try again,
+    instead of "Opening the link… One moment." forever. Coming back online retries by itself. */
+ if(VIEWS.i){const ov=VIEWS.i;VIEWS.i=function(tok){const g=window.__INV48;if(!(g&&g.tok===tok)){let t=0;try{t=sessionStorage.getItem("i48r:"+tok)}catch(e){}const off=navigator.onLine===false;
+   if(off||t)return`<section class="page narrow" id="i52">${empty("receipt",off?"You're offline — try again when you're back":"This link didn't open",off?"The invoice opens as soon as you're back online.":"Check your connection and try again.",`<button class="btn primary" id="i52Go">Try again</button>`)}</section>`}return ov.apply(this,arguments)}
+  const oa=AFTER.i;AFTER.i=function(tok){const b=document.getElementById("i52Go");if(!b)return oa&&oa.apply(this,arguments);b.onclick=()=>{try{sessionStorage.removeItem("i48r:"+tok)}catch(e){}location.replace("/i/"+encodeURIComponent(tok)+(location.search||""))}}
+  addEventListener("online",()=>{const b=document.getElementById("i52Go");if(b)b.click()});addEventListener("offline",()=>{try{if(ROUTE.v==="i"&&!document.getElementById("i52")&&!window.__INV48)render()}catch(e){}})}
 }
