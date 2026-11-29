@@ -78,7 +78,8 @@ const SERVERS=[];let br=null;const errs=[];
 
  // --- (2) fit rules (pure)
  {const {c,p}=await page(L,1300,EC.ck);await go(L,p,"/dash");
-  const R=await p.evaluate(()=>{const VA={lic:"Journeyman",lstate:"VA",recip:"Reciprocity accepted from TX, OK, NC, SC with proof of hours",start:"2026-11-30"};
+  // v52: dates are relative to today (the fixed 2026-11-28 / 2026-11-30 dates went stale on Nov 29, 2026: "two days before the start" was already past)
+  const R=await p.evaluate(()=>{const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};const VA={lic:"Journeyman",lstate:"VA",recip:"Reciprocity accepted from TX, OK, NC, SC with proof of hours",start:D(30)};
    const f=(c,t)=>{const x=v41Fit(c,t);return x.lic.k+"/"+x.start.k+"/"+(x.fits?1:0)};
    return{
     inState:f(VA,{lic:[{type:"Journeyman",state:"VA"}],availNow:true}),
@@ -97,8 +98,8 @@ const SERVERS=[];let br=null;const errs=[];
     lower:v41Accepts({lstate:"VA",recip:"tx, ok, nc"}).recip.join(","),
     prose:v41Accepts({lstate:"VA",recip:"COME IN WITH YOUR CARD OR ASK ME"}).recip.join(","),
     structured:v41Accepts({lstate:"VA",recip:"COME IN WITH YOUR CARD OR ASK ME",recipStates:["TX","OK"]}).recip.join(","),
-    before:f(VA,{lic:[{type:"Journeyman",state:"VA"}],availDate:"2026-11-28"}),
-    late:v41Fit(VA,{lic:[{type:"Journeyman",state:"VA"}],availDate:"2026-12-10"}).start.txt,
+    before:f(VA,{lic:[{type:"Journeyman",state:"VA"}],availDate:D(28)}),
+    late:v41Fit(VA,{lic:[{type:"Journeyman",state:"VA"}],availDate:D(40)}).start.txt,
     off:f(VA,{lic:[{type:"Journeyman",state:"VA"}],availNow:false,st10:"off"}),
     noDate:f(VA,{lic:[{type:"Journeyman",state:"VA"}]})}});
   ok(R.inState==="state/now/1","in-state journeyman card, free now: fits",R.inState);
@@ -117,7 +118,7 @@ const SERVERS=[];let br=null;const errs=[];
   ok(R.prose==="","all-caps 'COME IN WITH YOUR CARD OR ASK ME' is not a state list",R.prose);
   ok(R.structured==="TX,OK","structured recipStates are used even when the notes would parse empty",R.structured);
   ok(R.before==="state/before/1","free two days before the start: fits",R.before);
-  ok(/^Free Dec 10, 10 days after the start$/.test(R.late),"free after the start: says how many days late",R.late);
+  ok(/^Free [A-Z][a-z]{2} \d{1,2}, 10 days after the start$/.test(R.late),"free after the start: says how many days late",R.late);
   ok(R.off==="state/off/0","marked not looking: no fit",R.off);
   ok(R.noDate==="state/ask/0","no free date on the profile: 'ask', not a fit",R.noDate);
   await c.close()}
