@@ -31,8 +31,8 @@ Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, M
 - **Offline invoice links.** `/i/<token>` with no connection showed "Opening the link… One moment." forever. It now says "You're offline — try again when you're back" with Try again, and opens the invoice by itself when the connection returns. If the link still hasn't loaded after its one reload, it says so with Try again instead of spinning.
 - **Sign-in titles.** A signed-out (or offline) visit to a private page (`/office/*`, `/dash`, `/invoice/…`, …) shows the sign-in card; the tab now says "Sign in or join free · Sawyer" to match instead of "The Office · Sawyer". Signed-in titles are unchanged.
 - **Punch-list deep links on phones.** `/project/<id>?tab=punch` at phone width now scrolls the project tabs to just under the header so the Punch list is on screen (desktop unchanged).
-- Budget: nine more server-only helpers become stubs in the browser copy (lib/strip-server.js), so app JS stays under 1.12 MB.
-- Tests: `node test/v52-e2e.js` (self-contained) is in `test/run-all.sh` (now 50 suites). `v51-e2e` accepts SW caches `sawyer-v52` and later and the sign-out reload. Version 2.35.0, SW cache `sawyer-v52`.
+- Budget: eight more server-only helpers become stubs in the browser copy (lib/strip-server.js), so app JS stays under 1.12 MB (1,119,855 bytes).
+- Tests: `node test/v52-e2e.js` (self-contained) is in `test/run-all.sh` (now 50 suites). `v51-e2e` accepts SW caches `sawyer-v52` and later and the sign-out reload; `v41-e2e` uses dates relative to today (its fixed Nov 28 date went stale). Version 2.35.0, SW cache `sawyer-v52`.
 
 ## v51: service worker no longer keeps a signed-in Office page (SW-108)
 
