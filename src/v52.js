@@ -16,4 +16,7 @@ if(typeof document!=="undefined"){
    if(off||t)return`<section class="page narrow" id="i52">${empty("receipt",off?"You're offline — try again when you're back":"This link didn't open",off?"The invoice opens as soon as you're back online.":"Check your connection and try again.",`<button class="btn primary" id="i52Go">Try again</button>`)}</section>`}return ov.apply(this,arguments)}
   const oa=AFTER.i;AFTER.i=function(tok){const b=document.getElementById("i52Go");if(!b)return oa&&oa.apply(this,arguments);b.onclick=()=>{try{sessionStorage.removeItem("i48r:"+tok)}catch(e){}location.replace("/i/"+encodeURIComponent(tok)+(location.search||""))}}
   addEventListener("online",()=>{const b=document.getElementById("i52Go");if(b)b.click()});addEventListener("offline",()=>{try{if(ROUTE.v==="i"&&!document.getElementById("i52")&&!window.__INV48)render()}catch(e){}})}
+ /* (4) /project/<id>?tab=punch on a phone: the punch list opens in view (tabs just under the header) instead of
+    below the project hero. Only when the tab isn't on screen already. */
+ {const oa=AFTER.project;AFTER.project=function(id,q){const r=oa&&oa.apply(this,arguments);if((q||{}).tab==="punch"&&innerWidth<=760)setTimeout(()=>{try{const t=document.querySelector("#app .utabs");if(!t)return;const y=t.getBoundingClientRect().top;if(y<84||y>innerHeight*.5)scrollTo({top:y+scrollY-84,behavior:"instant"})}catch(e){}},0);return r}}
 }
