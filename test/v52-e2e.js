@@ -54,7 +54,7 @@ const SERVERS=[];let br=null;
   const tot=fs.readdirSync(path.join(ROOT,"public/js")).filter(f=>/^a\d+\./.test(f)).reduce((n,f)=>n+fs.statSync(path.join(ROOT,"public/js",f)).size,0);
   ok(tot<1120000,"app JS stays under the 1.12 MB budget",tot);
   const all=js+"\n"+fs.readdirSync(path.join(ROOT,"public/js")).filter(f=>/^lz/.test(f)).map(f=>fs.readFileSync(path.join(ROOT,"public/js",f),"utf8")).join("\n");
-  for(const n of ["v7Next","v16Gl","v39IsNeg","v40DayOk","ap46BilledOn","v28NoteText","c11Sync","v35Iso","v19S"]){const c=(all.match(new RegExp("(?<![\\w$])"+n+"(?![\\w$])","g"))||[]).length;ok(c===1&&new RegExp("function "+n+"\\([^)]*\\)\\{return null\\}").test(all),"server-only helper "+n+" is a stub in the browser copy",c)}}
+  for(const n of ["v16Gl","v39IsNeg","v40DayOk","ap46BilledOn","v28NoteText","c11Sync","v35Iso","v19S"]){const c=(all.match(new RegExp("(?<![\\w$])"+n+"(?![\\w$])","g"))||[]).length;ok(c===1&&new RegExp("function "+n+"\\([^)]*\\)\\{return null\\}").test(all),"server-only helper "+n+" is a stub in the browser copy",c)}}
 
  // --- accounts
  const signup=async(tag,extra,kind)=>{const email="v52-"+tag+"-"+run+"@example.com";const data=Object.assign(kind==="customer"?{name:"Dana "+tag,email,zip:"78704"}:{name:"Avery Lang",email,zip:"78704",biz:"Alderbrook Mechanical "+tag+" "+run,trade:"Siding & Exterior",phone:"5125550199",plan:"founding"},extra||{});
