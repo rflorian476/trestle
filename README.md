@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.34.0
+# Sawyer (beta) — v2.35.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.34.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.35.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,17 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v52: sign-out clears the screen, honest project status for guests, offline invoice links, new-pro dashboard
+
+- **SW-109 (Medium).** Signing out used to end the session and clear Cache Storage but leave the signed-in Office on screen until the next tap. `A.logout` now calls `v52Out` (src/v52.js) once the server has ended the session: the modal and `#app` are emptied, the address becomes `/` and the public home renders from the signed-out state right away; then, after the caches are cleared (0.8 s at most), the tab reloads `/` so nothing from the old account stays in memory. The reloaded page says "Signed out". Works the same from the account menu.
+- **SW-110 (Medium).** Guests (and anyone else who gets the public copy of a project) don't get the PM's id, and the page read that missing id as "the project manager deleted their Sawyer account", showing CLOSED on a live project. The server now marks that copy `pmHid52` (PM withheld) and flags a project whose owner really is gone with `ownerGone34`; `v34Gone` only closes a project for the latter. Guests see "Hiring crew" and a generic "Project manager" label.
+- **New pro's /dash stuck on gray skeleton cards.** A pro who posted a project manages it but isn't on one of its roles, so the dashboard's Project crews rows threw `Cannot read properties of undefined (reading 'filled')` (in the browser and in the server's /dash prerender), leaving the skeleton up. Those rows now read "You manage this · N of M hired" with a Managing badge, and `myProjects` tolerates partial project records.
+- **Offline invoice links.** `/i/<token>` with no connection showed "Opening the link… One moment." forever. It now says "You're offline — try again when you're back" with Try again, and opens the invoice by itself when the connection returns. If the link still hasn't loaded after its one reload, it says so with Try again instead of spinning.
+- **Sign-in titles.** A signed-out (or offline) visit to a private page (`/office/*`, `/dash`, `/invoice/…`, …) shows the sign-in card; the tab now says "Sign in or join free · Sawyer" to match instead of "The Office · Sawyer". Signed-in titles are unchanged.
+- **Punch-list deep links on phones.** `/project/<id>?tab=punch` at phone width now scrolls the project tabs to just under the header so the Punch list is on screen (desktop unchanged).
+- Budget: nine more server-only helpers become stubs in the browser copy (lib/strip-server.js), so app JS stays under 1.12 MB.
+- Tests: `node test/v52-e2e.js` (self-contained) is in `test/run-all.sh` (now 50 suites). `v51-e2e` accepts SW caches `sawyer-v52` and later and the sign-out reload. Version 2.35.0, SW cache `sawyer-v52`.
 
 ## v51: service worker no longer keeps a signed-in Office page (SW-108)
 

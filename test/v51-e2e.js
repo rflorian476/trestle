@@ -119,7 +119,7 @@ const SERVERS=[];let br=null;
  const swRes=await req(L.port,"GET","/sw.js");
  const hz=(await req(L.port,"GET","/healthz")).json||{};
  ok(/^2\.(3[4-9]|[4-9]\d)\.\d+-sawyer$/.test(hz.v||""),"healthz reports a Sawyer version from 2.34.0 on",J(hz));
- ok(swRes.status===200&&/const C="sawyer-v(51|[6-9]\d)"/.test(swRes.body),"service worker cache is sawyer-v51 or later");
+ ok(swRes.status===200&&/const C="sawyer-v(5[1-9]|[6-9]\d)"/.test(swRes.body),"service worker cache is sawyer-v51 or later");
  ok(/function noStore/.test(swRes.body)&&/\bno-store\|private\b/.test(swRes.body),"SW refuses Cache-Control no-store and private");
  ok(/function privPath/.test(swRes.body)&&/office\|project\|dash\|i\|/.test(swRes.body),"SW lists /office, /project, /dash and /i as private navigations");
  ok(/credentials:"omit"/.test(swRes.body)&&/sawyer-clear/.test(swRes.body),"public shell is fetched without credentials, and sign-out can clear the caches");
@@ -173,7 +173,7 @@ const SERVERS=[];let br=null;
  {const env=await boot(swRes.body,{pages,seed:{"sawyer-v50":{"/":{url:ORIGIN+"/",status:200,cc:"no-cache",body:OFFICE_HTML}},"sawyer-v49":{"/x":{url:ORIGIN+"/x",status:200,cc:"no-cache",body:"old"}}}});
   // boot already fired activate; old caches should be gone
   const names=[...env.store.keys()];
-  ok(names.every(n=>n!=="sawyer-v50"&&n!=="sawyer-v49")&&names.some(n=>n==="sawyer-v51"||/^sawyer-v(51|[6-9]\d)$/.test(n)),"activate deletes every older cache name",J(names));
+  ok(names.every(n=>n!=="sawyer-v50"&&n!=="sawyer-v49")&&names.some(n=>n==="sawyer-v51"||/^sawyer-v(5[1-9]|[6-9]\d)$/.test(n)),"activate deletes every older cache name",J(names));
  }
  {const env=await boot(swRes.body,{pages});
   // poison the current cache, then sign-out
@@ -234,7 +234,9 @@ const SERVERS=[];let br=null;
   ok(root.length===0||root.some(e=>/Find trusted local contractors|Pros pay a flat/i.test(e.body)||(/Sawyer/.test(e.body)&&!/The Office/.test(e.body))),"SW-108: if / is cached, it is the public shell",J(root.map(e=>({title:(e.body.match(/<title>([^<]+)/)||[])[1],snip:e.body.replace(/\s+/g," ").slice(0,160)}))));
   await p.screenshot({path:path.join(SH,"v51-office-reports-390.png"),fullPage:false});
   // sign out must clear private cache entries (and recache only the public shell)
-  await p.evaluate(async()=>{if(typeof A==="object"&&A.logout)await A.logout();else await fetch("/api/logout",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"});await new Promise(r=>setTimeout(r,800))});
+  // v52 (SW-109): sign-out now reloads the tab to "/" once the caches are cleared, so the page context may go away mid-evaluate
+  await p.evaluate(async()=>{if(typeof A==="object"&&A.logout)await A.logout();else await fetch("/api/logout",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"});await new Promise(r=>setTimeout(r,800))}).catch(()=>{});
+  await p.waitForLoadState("networkidle").catch(()=>{});await p.waitForTimeout(500);
   const after=await dumpCaches(p);
   ok(leaksOf(after,needles).length===0,"after sign-out, Cache Storage still has no signed-in Office content",J(leaksOf(after,needles).map(e=>({path:e.path,cache:e.cache}))));
   await c.close()}
