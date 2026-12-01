@@ -182,6 +182,16 @@ function pubProject(p){const c=Object.assign({},p);c.desc="";c.notes="";c.pm=nul
 // v34 (SW-072): a project whose owner deleted their account is never a public listing. Only its crew, applicants and staff
 // still get the (closed, anonymized) record. Also covers owners deleted before v34 or a missing account row.
 function ownerGone(p,d){if(!p)return true;if(p.ownerGone34)return true;if(!p.pm)return !p.demo;const u=(d.users||[]).find(x=>x.id===p.pm);return !u||u.role==="deleted"}
+// v53 (QA v52 idea 1): a bookmarked /project/<id> whose project manager deleted their account explains why it's gone
+// instead of a generic "Page not found". Projects nobody was hired onto are deleted with the account (v34), so their ids
+// are kept here (ids only, no title or owner; newest 5,000) to tell "closed because the PM left" apart from a mistyped link.
+// Staffed ones stay as the closed record (ownerGone34) for their crew, applicants and staff; everyone else gets the page.
+// It's a 410 Gone, noindex, never cached, and never in a listing or the sitemap.
+const PGONE53=(()=>{try{const a=JSON.parse((getKV.get("pgone53")||{}).v||"[]");return new Set(Array.isArray(a)?a.filter(x=>typeof x==="string"):[])}catch(e){return new Set()}})();
+function pgone53Add(ids){let n=0;for(const id of ids)if(typeof id==="string"&&id&&!PGONE53.has(id)){PGONE53.add(id);n++}if(!n)return;const a=[...PGONE53].slice(-5000);if(a.length<PGONE53.size){PGONE53.clear();a.forEach(x=>PGONE53.add(x))}setKV.run("pgone53",JSON.stringify(a),Date.now())}
+function projGone53(id,uid,d){const p=(d.projects||[]).find(x=>x&&x.id===id);if(!p)return PGONE53.has(id);if(p.demo||!ownerGone(p,d))return false;
+ if(!uid)return true;const u=(d.users||[]).find(x=>x.id===uid);return !(u&&u.staff)&&!onProject(p,uid)}
+function projGone53Page(res){return htmlPage(res,410,"This project is closed","<p>Its project manager deleted their Sawyer account, so this project no longer takes applications and isn't listed on Sawyer anymore.</p><p><a href=\"/projects\">See projects that need crews</a></p><p><a href=\"/find\">Find a pro near you</a></p>",{desc:"This crew project is closed: its project manager deleted their Sawyer account. See other projects that need crews on Sawyer."})}
 function pubLodging(l){const c=Object.assign({},l);c.notes="";if(!l.demo){c.loc="";c.near=""}return c}
 /* ---- user-scoped snapshot: no password data, no other people's private messages/emails ---- */
 function snapshot(uid){const d=DB();const own=a=>uid?(a||[]).filter(x=>x.by===uid):[];const crewOf=p=>(p.roles||[]).flatMap(r=>r.filled||[]);
@@ -788,6 +798,8 @@ const server=http.createServer(async(req,res)=>{
    // v45: trade + city pages (/hire/<trade>/<city>), prerendered, with structured data once indexing is on
    if(v==="hire"){const hp=p.replace(/^\/hire\/?/,"").replace(/\/$/,"");const H=SEO45.hire(req,hp);if(!H){res.setHeader("X-Robots-Tag","noindex, nofollow");return htmlPage(res,404,"Page not found","<p>That page doesn't exist. <a href=\"/hire\">Browse pros by trade and city</a></p>");}
     if(H.noindex)res.setHeader("X-Robots-Tag","noindex, nofollow");const html=withMeta(req,{title:H.title,desc:H.desc,path:"/hire"+(hp?"/"+hp:""),noindex:H.noindex,ld:H.ld,img:H.img});return sendHtml(res,req,200,preHire(req,html,hp))}
+   // v53: a project whose PM deleted their account (see projGone53)
+   if(v==="project"){const gm=/^\/project\/([\w.-]{1,60})\/?$/.exec(p);if(gm&&projGone53(gm[1],sessionUid(req),DB()))return projGone53Page(res)}
    if(v&&PRIV_V45.has(v))res.setHeader("X-Robots-Tag","noindex, nofollow");
    if(v){const mm=VIEW_META[v],sub47=(/^\/[a-z0-9]{2,20}\/([^/?]{1,120})/.exec(p)||[])[1]||null;let sub47d=sub47;try{sub47d=sub47&&decodeURIComponent(sub47)}catch(e){}let html=withMeta(req,{title:TITLE(v,sub47),desc:DESC(v,sub47d)||(mm?mm[1]:"Hire licensed local pros on Sawyer. Free for customers; pros pay a flat $20/mo with no lead fees."),path:v==="traveling"?"/travel":v==="tcall"&&sub47?"/t/"+sub47:p.replace(/\/$/,""),noindex:pathDemo(p)||PRIV_V45.has(v),ld:SEO45.view(req,v,p)});
     const dash=v==="dash"&&!!sessionUid(req)&&/^\/dash\/?$/.test(p)&&!url.search;
@@ -862,7 +874,9 @@ const server=http.createServer(async(req,res)=>{
  // (reviews stay, credited to "Former Sawyer member"). Shared demo accounts can't be deleted.
  if(p==="/api/account/delete"){if(!uid)return send(res,401,{error:"Sign in first"});if(String(b.confirm||"")!=="DELETE")return send(res,400,{error:'Type DELETE to confirm.'});
   const u=DB().users.find(x=>x.id===uid);if(!u)return send(res,404,{error:"Account not found"});if(u.demo)return send(res,400,{error:"Demo accounts are shared, so they can't be deleted. Create your own account to try this."});
+  const mine53=(DB().projects||[]).filter(x=>x&&x.pm===uid&&!x.demo).map(x=>x.id);
   const r=run(uid,"__delete13",[]);if(!r||!r.ok)return send(res,400,{error:(r&&r.msg)||"Couldn't delete the account."});
+  pgone53Add(mine53.filter(id=>!(DB().projects||[]).some(x=>x&&x.id===id)));// v53: remember the deleted projects' ids for the closed page
   const a=db.prepare("SELECT email,phone FROM accounts WHERE uid=?").get(uid)||{};
   for(const up of db.prepare("SELECT name FROM uploads WHERE uid=?").all(uid)){try{fs.unlinkSync(path.join(UPLOADS,up.name))}catch(e){}}
   db.prepare("DELETE FROM uploads WHERE uid=?").run(uid);db.prepare("DELETE FROM pviews WHERE pid=?").run(uid);db.prepare("DELETE FROM pushsubs WHERE uid=?").run(uid);db.prepare("DELETE FROM pushprefs WHERE uid=?").run(uid);db.prepare("DELETE FROM sessions WHERE uid=?").run(uid);db.prepare("DELETE FROM accounts WHERE uid=?").run(uid);

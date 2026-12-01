@@ -62,7 +62,7 @@ let LOCAL=null,br=null;
   const lg=await login(P(),"demo-pm@sawyer.test");ok(!(lg.st.projects||[]).some(p=>p.id===pid),"…and from another PM's state");
   {const {DatabaseSync}=require("node:sqlite");const db=new DatabaseSync(path.join(LOCAL.dir,"sawyer.db"));const pj=JSON.parse(db.prepare("SELECT v FROM appdata WHERE k='projects'").get().v),pm=JSON.parse(db.prepare("SELECT v FROM appdata WHERE k='pmsgs'").get().v);db.close();
    ok(!pj.some(p=>p.id===pid)&&!pm.some(m=>m.pid===pid),"an unstaffed project is hard-deleted from the database, with its crew chat",J({p:pj.filter(p=>p.id===pid).length,m:pm.filter(m=>m.pid===pid).length}))}
-  const pp=await page(1440,X.ck);await pp.goto(LOCAL.B+"/project/"+pid,{waitUntil:"networkidle"});const t=await pp.evaluate(()=>document.querySelector("h1")&&document.querySelector("h1").textContent);ok(/not found/i.test(t||""),"its page now says Page not found",t);await pp.context().close();
+  const pp=await page(1440,X.ck);await pp.goto(LOCAL.B+"/project/"+pid,{waitUntil:"networkidle"});const t=await pp.evaluate(()=>document.querySelector("h1")&&document.querySelector("h1").textContent);ok(/not found|This project is closed/i.test(t||""),"its page is no longer the project (v53: a 'This project is closed' page)",t);await pp.context().close();
  }
  {const PM=await signupPm("staffed"),C1=await signupPro("crew"),C2=await signupPro("pending"),Y=await signupPro("stranger");
   const a=await act(P(),PM.ck,"postProject",[proj("staffed")]);const pid=a.res.id;
