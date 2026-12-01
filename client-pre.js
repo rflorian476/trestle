@@ -2,7 +2,11 @@
 const PREFKEY="sawyer_prefs";let LIVEV=0;
 function __prefs(){try{return JSON.parse(localStorage.getItem(PREFKEY))||{}}catch(e){return{}}}
 function save(){try{if(DB)localStorage.setItem(PREFKEY,JSON.stringify({recent:DB.recent||[]}))}catch(e){}}
-function __xhr(method,url,body){const o={method:method,credentials:"same-origin"};if(body){o.headers={"Content-Type":"application/json"};o.body=JSON.stringify(body)}return fetch(url,o).then(function(x){return x.json().then(function(r){return r},function(){return{error:"Server error ("+x.status+")"}})}).catch(function(){return{error:"Network error, please try again"}})}
+// v53 (QA v52 idea 2): once sign-out starts (window.__out53, set by A.logout) no other API call goes out, so nothing
+// reaches the server after the session is gone (that showed as a 401 in the console). Calls already on the way are
+// tracked in __FL53 and A.logout waits for them (1.5 s at most) before ending the session.
+const __FL53=new Set();
+function __xhr(method,url,body){if(window.__out53&&url!=="/api/logout")return new Promise(function(){});const o={method:method,credentials:"same-origin"};if(body){o.headers={"Content-Type":"application/json"};o.body=JSON.stringify(body)}const p=fetch(url,o).then(function(x){return x.json().then(function(r){return r},function(){return{error:"Server error ("+x.status+")"}})}).catch(function(){return{error:"Network error, please try again"}});__FL53.add(p);p.then(function(){__FL53.delete(p)});return p}
 function __when(r,fn){return r&&typeof r.then==="function"?r.then(fn):fn(r)}
 function __applyState(st){if(!st)return;if(!st.partial)__PART=null;const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:[];DB=st;LIVEV=st._v||0}
 // v16 (SW-018): a signed-out /p/<id> page arrives with only that profile's data (state.partial = the pro id). The full

@@ -30,7 +30,7 @@ const J=o=>JSON.stringify(o),JH={"Content-Type":"application/json"};
 const stateOf=r=>(r.json&&(r.json.state||r.json))||{};
 const sigCk=r=>(String(r.headers["set-cookie"]||"").match(/swsid=[^;]+/)||[])[0];
 
-const SERVERS=[];let br=null;
+const SERVERS=[];let br=null,PA_GONE=null;
 (async()=>{try{
  const run=Math.random().toString(36).slice(2,8);
  const SH=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),"v53-shots-"));fs.mkdirSync(SH,{recursive:true});
@@ -88,12 +88,45 @@ const SERVERS=[];let br=null;
    const d=await p.evaluate(()=>({h:(document.querySelector("h1")||{}).textContent,t:document.title,sw:document.documentElement.scrollWidth,iw:innerWidth,font:getComputedStyle(document.body).fontFamily,bg:getComputedStyle(document.body).backgroundColor,logo:!!document.querySelector("a.brand svg")}));
    ok(resp.status()===410&&d.h==="This project is closed"&&d.t==="This project is closed · Sawyer"&&d.sw<=d.iw&&/Plus Jakarta Sans/.test(d.font)&&d.bg==="rgb(247, 246, 243)"&&d.logo,w+": the closed page fits, uses the Sawyer look (house logo, linen background, Plus Jakarta Sans) and its title says closed",J(d));
    await p.screenshot({path:path.join(SH,"v53-project-closed-"+w+".png")});await c.close()}
-  // survives a restart (ids kept in the database)
-  {await stopApp(L,true);const L2=await startApp(null,L.dir);SERVERS.push(L2);const r=await req(L2.port,"GET","/project/"+PA,H);ok(r.status===410,"after a restart the deleted project's link still says closed",r.status);
-   Object.assign(L,{child:L2.child,port:L2.port,B:L2.B,log:L2.log});SERVERS.pop()}}
+  PA_GONE=PA}
 
- //@@F2@@
+
+ // --- QA v52 idea 2: once sign-out starts, no authed request goes out after the session ends (no 401 in the console)
+ {const PRO=await signup("out");ok(PRO.ck,"a pro signs up for the sign-out checks",PRO.error);
+  const watch=p=>{const ev=[];p.on("request",q=>{const u=new URL(q.url());if(u.pathname.startsWith("/api/"))ev.push(["req",q.method(),u.pathname,Date.now()])});
+   p.on("response",r=>{const u=new URL(r.url());if(u.pathname.startsWith("/api/"))ev.push(["res",r.status(),u.pathname,Date.now()])});
+   p.on("console",m=>{if(m.type()==="error")ev.push(["console",m.text()])});return ev};
+  for(const [w,path_] of [[1300,"/office/reports"],[1300,"/dash"],[390,"/office"]]){
+   const ck=await login(PRO.email);const {c,p,errs}=await page(w,ck);const ev=watch(p);
+   // the account button warms GET /api/account; hold it 0.6 s on the way (Playwright sends it on, with the page's cookie, the
+   // way a slow network would) so it reaches the server after a quick Sign out ended the session unless sign-out waits for it
+   const acc=[];await p.route("**/api/account",async r=>{await new Promise(z=>setTimeout(z,600));try{const resp=await r.fetch();acc.push([resp.status(),Date.now()]);await r.fulfill({response:resp}).catch(()=>{})}catch(e){acc.push(["err",String(e).slice(0,80),0])}});
+   await p.goto(L.B+path_,{waitUntil:"load"});await p.waitForTimeout(300);
+   if(w>=1000){await p.click("#acctBtn");await p.click("#logoutBtn")}else{await p.evaluate(()=>{__xhr("GET","/api/account");A.logout()})}
+   await p.waitForURL(u=>new URL(u).pathname==="/",{timeout:10000}).catch(()=>{});await p.waitForTimeout(2500);
+   const bad=acc.filter(e=>e[0]!==200).concat(ev.filter(e=>(e[0]==="res"&&e[1]>=400)||(e[0]==="console"&&/401|Failed to load/.test(e[1]))));
+   const lo=ev.find(e=>e[0]==="req"&&e[2]==="/api/logout"),loRes=ev.find(e=>e[0]==="res"&&e[2]==="/api/logout");
+   const accRes=acc;
+   const after=lo?ev.slice(ev.indexOf(lo)+1).filter(e=>e[0]==="req"&&e[2]!=="/api/logout"&&ev.indexOf(e)<ev.indexOf(loRes)):[];
+   ok(lo&&loRes&&loRes[1]===200&&!bad.length,w+" "+path_+": signing out shows no 401 (or other failed API call) in the console",J(bad));
+   ok(accRes.length>=1&&accRes.every(e=>e[0]===200&&e[1]<=lo[3]),w+" "+path_+": the /api/account call already on the way finished (200) before the session ended",J(accRes.map(e=>[e[0],e[1]-(lo||[0,0,0,0])[3]])));
+   ok(!after.length,w+" "+path_+": no other API request goes out while sign-out is running",J(after));
+   const a=await p.evaluate(biz=>({path:location.pathname,me:typeof me==="function"?me():"?",has:document.body.innerText.includes(biz)}),PRO.biz);
+   ok(a.path==="/"&&a.me===null&&!a.has&&!errs.length,w+" "+path_+": it still ends on the public / with nothing from the account (v52)",J([a,errs]));
+   await c.close()}
+  // sign-out that fails (no connection) leaves the page working: the flag is cleared and API calls go out again
+  {const ck=await login(PRO.email);const {c,p}=await page(390,ck);await p.goto(L.B+"/dash",{waitUntil:"networkidle"});await ready(p);
+   await p.route("**/api/logout",r=>r.abort());const r=await p.evaluate(async()=>{await A.logout();const s=await __xhr("GET","/api/state");return{flag:!!window.__out53,me:!!(s&&s.state&&s.state.me)}});
+   ok(!r.flag&&r.me,"when the sign-out request fails, API calls work again and the session is still there",J(r));await c.close()}
+  // the poller and alerts calls respect the flag (source)
+  {const post=fs.readFileSync(path.join(ROOT,"client-post.js"),"utf8"),pre=fs.readFileSync(path.join(ROOT,"client-pre.js"),"utf8"),v32=fs.readFileSync(path.join(ROOT,"src/v32.js"),"utf8");
+   ok(/setInterval\(\(\)=>\{if\(busy\|\|document\.hidden\|\|window\.__out53\)return/.test(post)&&/A\.logout=\(\)=>\{window\.__out53=1/.test(post)&&/if\(window\.__out53&&url!=="\/api\/logout"\)/.test(pre)&&/v32Post\(p,o\)\{if\(window\.__out53\)/.test(v32),"the 4-second state poll, __xhr and the alerts calls stop once sign-out starts")}}
+
  //@@F3@@
+
+
+ // --- v53 closed project: survives a restart (the ids are kept in the database)
+ {await stopApp(L,true);const L2=await startApp(null,L.dir);SERVERS.push(L2);const r=await req(L2.port,"GET","/project/"+PA_GONE,H);ok(r.status===410,"after a restart the deleted project's link still says closed",r.status)}
 
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v53-e2e");
