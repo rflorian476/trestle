@@ -122,7 +122,42 @@ const SERVERS=[];let br=null,PA_GONE=null;
   {const post=fs.readFileSync(path.join(ROOT,"client-post.js"),"utf8"),pre=fs.readFileSync(path.join(ROOT,"client-pre.js"),"utf8"),v32=fs.readFileSync(path.join(ROOT,"src/v32.js"),"utf8");
    ok(/setInterval\(\(\)=>\{if\(busy\|\|document\.hidden\|\|window\.__out53\)return/.test(post)&&/A\.logout=\(\)=>\{window\.__out53=1/.test(post)&&/if\(window\.__out53&&url!=="\/api\/logout"\)/.test(pre)&&/v32Post\(p,o\)\{if\(window\.__out53\)/.test(v32),"the 4-second state poll, __xhr and the alerts calls stop once sign-out starts")}}
 
- //@@F3@@
+
+ // --- Terms of Service and Privacy Policy: static pages, footer links, sign-up consent
+ for(const k of ["terms","privacy"]){const r=await req(L.port,"GET","/"+k,H),b=r.body||"";
+  const T=k==="terms"?"Terms of Service":"Privacy Policy";
+  ok(r.status===200&&new RegExp("<h1>"+T+"</h1>").test(b)&&/Last updated December 1, 2026/.test(b)&&new RegExp("<title>"+T+" · Sawyer</title>").test(b)&&/<meta name="description" content="[^"]{60,}">/.test(b)&&b.includes('<link rel="canonical" href="http://127.0.0.1:'+L.port+"/"+k+'">'),"/"+k+": 200 with its heading, date, title, description and canonical",r.status);
+  ok(!/<script/i.test(b)&&/default-src 'none'/.test(r.headers["content-security-policy"]||"")&&!/script-src/.test(r.headers["content-security-policy"]||""),"/"+k+": no scripts at all, strict CSP");
+  ok(/noindex/.test(r.headers["x-robots-tag"]||"")&&/<meta name="robots" content="noindex, nofollow">/.test(b),"/"+k+": noindex while the beta isn't indexable");
+  ok(/href="\/terms"/.test(b)&&/href="\/privacy"/.test(b)&&/href="\/"/.test(b)&&/test mode/.test(b),"/"+k+": links home, to both policies and says payments are in test mode");
+  const ids=[...b.matchAll(/<a href="#([a-z0-9-]+)">/g)].map(m=>m[1]);ok(ids.length>=8&&ids.every(i=>b.includes('id="'+i+'"')),"/"+k+": every table-of-contents link has its section",ids.length);
+  {const r2=await req(L.port,"GET","/"+k+"/",H);ok(r2.status===200,"/"+k+"/ (trailing slash) works too",r2.status);const r3=await req(L.port,"GET","/"+k+"/x",H);ok(r3.status===404,"/"+k+"/x is a 404",r3.status);const r4=await req(L.port,"HEAD","/"+k);ok(r4.status===200,"HEAD /"+k+" is 200",r4.status)}}
+ {const t=(await req(L.port,"GET","/terms",H)).body;
+  for(const [re,nm] of [[/Sawyer does not do the work/,"Sawyer is a marketplace, not the contractor"],[/isn't responsible for the work itself/,"not liable for the work"],[/\$20 a month, or \$199 a year/,"the flat plan price"],[/no lead fees, click fees or commissions/,"no lead fees"],[/Customers use Sawyer free/,"free for customers"],[/Cancel any time in one click/,"one-click cancel"],[/don't remove a review just because it's negative/,"the review-moderation policy"],[/Only a customer who hired a pro through Sawyer can review/,"verified-review rule"],[/Payments are in test mode/,"payments in test mode"],[/State of Michigan/,"governing law"],[/at least 18/,"age"],[/not tax, legal or accounting advice/i,"business tools disclaimer"]])ok(re.test(t),"terms: "+nm)}
+ {const t=(await req(L.port,"GET","/privacy",H)).body;
+  for(const [re,nm] of [[/never sell your personal information/,"no selling"],[/one cookie<\/b>, to keep you signed in/,"one sign-in cookie"],[/don't use advertising cookies or third-party trackers/,"no trackers"],[/scrypt/,"password hashing"],[/download/,"data export"],[/Former Sawyer member/,"what deletion keeps"],[/data may be reset/,"beta resets"],[/under 18/,"children"]])ok(re.test(t),"privacy: "+nm)}
+ {const I2=await startApp({SAWYER_INDEXABLE:"1",SAWYER_BASE_URL:"https://sawyer.example"});SERVERS.push(I2);
+  const r=await req(I2.port,"GET","/terms",H);ok(r.status===200&&!/noindex/.test(r.headers["x-robots-tag"]||"")&&!/name="robots"/.test(r.body)&&/<link rel="canonical" href="https:\/\/sawyer\.example\/terms">/.test(r.body),"indexing on: /terms is indexable with the canonical origin",J(r.headers["x-robots-tag"]));
+  const sm=(await req(I2.port,"GET","/sitemap.xml")).body;ok(/<loc>https:\/\/sawyer\.example\/terms<\/loc>/.test(sm)&&/<loc>https:\/\/sawyer\.example\/privacy<\/loc>/.test(sm),"indexing on: both pages are in the sitemap");await stopApp(I2);SERVERS.pop()}
+ for(const w of [390,1300])for(const k of ["terms","privacy"]){const {c,p}=await page(w,null);await p.goto(L.B+"/"+k,{waitUntil:"load"});
+  const d=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,font:getComputedStyle(document.body).fontFamily,bg:getComputedStyle(document.body).backgroundColor,logo:!!document.querySelector(".brand svg"),h1:getComputedStyle(document.querySelector("h1")).fontSize}));
+  ok(d.sw<=d.iw&&/Plus Jakarta Sans/.test(d.font)&&d.bg==="rgb(247, 246, 243)"&&d.logo,w+" /"+k+": fits the width, Linen background, Plus Jakarta Sans, house logo",J(d));
+  await p.click('.toc a[href="#reviews"], .toc a[href="#who-can-see-what"]');await p.waitForTimeout(300);const y=await p.evaluate(()=>{const e=document.querySelector(location.hash);return e?Math.round(e.getBoundingClientRect().top):-1});
+  ok(y>=0&&y<120,w+" /"+k+": a table-of-contents link scrolls to its section",y);
+  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:path.join(SH,"v53-"+k+"-"+w+".png")});await c.close()}
+ // footer and sign-up
+ {const {c,p}=await page(1300,null);await p.goto(L.B+"/",{waitUntil:"networkidle"});await ready(p);
+  const f=await p.evaluate(()=>[...document.querySelectorAll("footer a")].map(a=>a.getAttribute("href")));ok(f.includes("/terms")&&f.includes("/privacy"),"the site footer links Terms and Privacy",J(f));
+  await p.evaluate(()=>document.querySelector('footer a[href="/terms"]').scrollIntoView());await p.click('footer a[href="/terms"]');await p.waitForURL(u=>new URL(u).pathname==="/terms",{timeout:8000}).catch(()=>{});
+  ok(/Terms of Service/.test(await p.title()),"clicking Terms in the footer opens the Terms page",await p.title());await c.close()}
+ for(const w of [390,1300]){const {c,p,errs}=await page(w,null);await p.goto(L.B+"/signup",{waitUntil:"networkidle"});await ready(p);
+  const d=await p.evaluate(()=>[...document.querySelectorAll("#app .v53t")].map(e=>({t:e.textContent,in:(e.closest("form")||e.closest("#authBox")||{}).id||"",oa:!!(e.previousElementSibling&&e.previousElementSibling.matches(".v3oauth")),links:[...e.querySelectorAll("a")].map(a=>a.getAttribute("href")).join(" ")})));
+  ok(d.length===3&&d.every(x=>/By continuing you agree to Sawyer's Terms and Privacy Policy/.test(x.t)&&x.links==="/terms /privacy")&&J(d.map(x=>x.in).sort())===J(["authBox","cuf","pmsf"])&&d.find(x=>x.in==="authBox").oa,w+" /signup: the consent line sits under the Continue with Google/Apple/... buttons (before the one-time code), Create free account and Create PM account",J(d));
+  if(w===390){await p.evaluate(()=>{document.documentElement.style.scrollBehavior="auto";document.querySelector("#authBox .v53t").scrollIntoView({block:"center"})});await p.waitForTimeout(400);await p.screenshot({path:path.join(SH,"v53-signup-consent-390.png")})}
+  await p.goto(L.B+"/join",{waitUntil:"networkidle"});await ready(p);const j=await p.evaluate(()=>{const e=document.querySelector("#app .v53t");const b=document.getElementById("obNext");return e&&b?{t:e.textContent,below:e.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1}:null});
+  ok(j&&/Terms and Privacy Policy/.test(j.t)&&j.below&&!errs.length,w+" /join: the pro wizard shows the line under Continue",J([j,errs]));await c.close()}
+ {const r=await req(L.port,"GET","/signup",H);ok((r.body.match(/class="muted small v53t"/g)||[]).length===3,"the prerendered /signup already has the consent lines")}
+
 
 
  // --- v53 closed project: survives a restart (the ids are kept in the database)

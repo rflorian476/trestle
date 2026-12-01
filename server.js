@@ -27,6 +27,7 @@ const IMGSAFE=require("./lib/imgsafe.js");
 const LIMITS=require("./lib/limits.js");
 const mailer=require("./lib/mailer");
 const WEBPUSH=require("./lib/webpush.js");
+const LEGAL53=require("./lib/legal.js");
 
 /* ---- shared business rules: the same A.* actions the UI was built on, run server-side ---- */
 let VER=Date.now(),allowAuto=false,dirty=false,PUB_ST={t:0,s:"",v:0};
@@ -435,7 +436,7 @@ const SEO45=(()=>{const V=n=>{try{return vm.runInContext(n,ctx)}catch(e){return 
     {"@type":"FAQPage",mainEntity:faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}];
    /* thin-page guard: a city page with no real (non-demo) pro stays noindex and carries no schema */
    return{title,desc,noindex:!real.length,ld:real.length?{"@context":"https://schema.org","@graph":g}:null}},
-  staticUrls:()=>["/find","/prices","/pros","/pricing","/faq","/about","/travel","/jobs","/projects","/hire"],
+  staticUrls:()=>["/find","/prices","/pros","/pricing","/faq","/about","/travel","/jobs","/projects","/hire","/terms","/privacy"],
   hireUrls:()=>{const out=[],T=V("h45Trades"),C=V("h45Cities"),slug=V("h45Slug");if(!T||!C)return out;const cities=C();
    for(const t of T()){let any=false;for(const c of cities)if(realPros(t,c).length){out.push("/hire/"+slug(t)+"/"+c.s);any=true}if(any)out.push("/hire/"+slug(t))}for(const c of cities)if(T().some(t=>realPros(t,c).length))out.push("/hire/"+c.s);return out}}})();
 // v41 perf: a signed-in /dash is prerendered from that person's snapshot so the first HTML already has the
@@ -768,6 +769,11 @@ const server=http.createServer(async(req,res)=>{
   let html=withMeta(req,{title:g.title+" · "+BRAND.name,desc:g.desc,path:"/i/"+g.tok,noindex:true});html=html.replace(/<meta name="viewport"[^>]*>/,x=>x+"<script>window.__INV48="+js+"</script>");
   return sendHtml(res,req,200,preInv(req,html,g),NOI)}}
  {const em=/^\/embed\/([A-Za-z0-9_-]{1,40})$/.exec(p);if(req.method==="GET"&&em)return embedPage(req,res,em[1],url)}
+ // v53: Terms of Service and Privacy Policy (lib/legal.js). Static, server-rendered, no app JS; indexable with the rest of
+ // the public pages once SAWYER_INDEXABLE is on (noindex in the beta like everything else).
+ {const lm=/^\/(terms|privacy)\/?$/.exec(p);if((req.method==="GET"||req.method==="HEAD")&&lm){const noi=!indexable();
+  const hd={"Cache-Control":"public, max-age=600","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};if(noi)hd["X-Robots-Tag"]="noindex, nofollow";
+  return sendHtml(res,req,200,LEGAL53.page(lm[1],{origin:ORIGIN(req),noindex:noi,brand:BRAND.name}),hd)}}
  if(req.method==="GET"&&p==="/favicon.ico"){res.writeHead(200,{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"});return res.end(fs.readFileSync(path.join(__dirname,"public/icons/favicon-32.png")))}
  if(req.method==="GET"&&p==="/healthz")return send(res,200,{ok:true,v:APP_VERSION,app:BRAND.name,data:VER,persistent:STORE.persistent,freshDb:FRESH_DB,dbSince:new Date(BOOT34.since).toISOString(),boots:BOOT34.boots});// v34: storage flags (no paths)
  if(req.method==="GET"&&/^\/u\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(p)){const name=path.basename(p);if(isCoiName(name))return send(res,404,{error:"Not found"});return serveUpload(res,name,{"Cache-Control":"public, max-age=31536000, immutable"})}
