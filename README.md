@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.35.0
+# Sawyer (beta) — v2.36.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.35.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.36.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,14 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v53: a closed page for a deleted PM's project, a quiet sign-out, Terms and Privacy
+
+- **Closed project page (QA v52 idea 1).** After a project manager deletes their account, a bookmarked `/project/<id>` used to be the generic "Page not found". It's now a **410** page, "This project is closed — its project manager deleted their Sawyer account, so this project no longer takes applications", with links to other crew projects and Find a pro (house logo, Linen & Navy; `noindex`, `no-store`, never listed or in the sitemap; no project title or owner on it). Unstaffed projects are still deleted with the account (v34); only their ids are kept (`appdata` key `pgone53`, newest 5,000) so a mistyped id stays a plain not-found. Staffed projects stay the closed record for their crew, applicants and staff, who still get the app page with the closed note; everyone else gets the 410. Demo projects are never affected.
+- **Quiet sign-out (QA v52 idea 2).** The account button warms `GET /api/account`; a quick Sign out could end the session before that request reached the server, which showed as a 401 in the console. `A.logout` now sets `window.__out53`, waits (1.5 s at most) for API calls already on the way (`__FL53`, tracked by `__xhr`), then ends the session. After that `__xhr`, the 4-second `/api/state` poll and the phone-alert calls (`v32Post`) send nothing. If sign-out fails (no connection) the flag is cleared and the app keeps working.
+- **Terms of Service and Privacy Policy** (`/terms`, `/privacy`, `lib/legal.js`). Plain-English beta versions written to match the app as it is (LAUNCH_PLAN §5): Sawyer is a marketplace, not the contractor, and isn't liable for the work; customers free, pros $20/mo or $199/yr with no lead fees and one-click Cancel plan; who can review and the moderation policy; test-mode payments and beta resets; the Office isn't tax advice; Michigan law. The Privacy Policy covers what's collected, the one sign-in cookie (no trackers), who sees what, no selling, export and delete. Static and server-rendered (no app JS, strict CSP), `noindex` in the beta and listed in the sitemap once `SAWYER_INDEXABLE=1`. The footer links both, and sign-up shows "By continuing you agree to Sawyer's Terms and Privacy Policy" under the Google/Apple/Microsoft/Facebook/passkey buttons, Create free account, Create PM account and the pro wizard's Continue. **Have a Michigan attorney review both before public launch, and add a contact address** (both pages say one will be listed before launch). Bump `UPDATED` in `lib/legal.js` when the text changes.
+- Budget: `lib/strip-server.js` also turns fourteen top-level constants that only server code uses into `null` in the browser copy (`SERVER_VARS`: the old `LOGO` markup, `badgeChips`, `respLine`, `v7Lines`, `v37Who`, `v19St`, `v8T`, `tStr`, `c11Hrs`, `T_STAGES`, `mineJob`, `V10SIGPATH`, `v11Esc`, `v12E`); only side-effect-free initializers at Program level, and the build fails if one goes missing. App JS is 1,119,523 bytes (budget 1,120,000).
+- Tests: `node test/v53-e2e.js [shots dir]` (self-contained) is in `test/run-all.sh` (now 51 suites). `v34-e2e` accepts the closed page for a deleted project. Version 2.36.0, SW cache `sawyer-v53`.
 
 ## v52: sign-out clears the screen, honest project status for guests, offline invoice links, new-pro dashboard
 

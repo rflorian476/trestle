@@ -57,6 +57,14 @@ const SERVERS=[];let br=null,PA_GONE=null;
  const txt=p=>p.evaluate(()=>(document.getElementById("app")||document.body).innerText.replace(/\s+/g," "));
 
 
+ // --- bundle: JS budget, browser-copy stubs for the server-only constants, the sign-out guard is in the build
+ {const files=fs.readdirSync(path.join(ROOT,"public/js"));const js=files.filter(f=>/^a\d+\./.test(f)).map(f=>fs.readFileSync(path.join(ROOT,"public/js",f),"utf8")).join("\n");
+  const all=js+"\n"+files.filter(f=>/^lz/.test(f)).map(f=>fs.readFileSync(path.join(ROOT,"public/js",f),"utf8")).join("\n");
+  const tot=files.filter(f=>/^a\d+\./.test(f)).reduce((n,f)=>n+fs.statSync(path.join(ROOT,"public/js",f)).size,0);ok(tot<1120000,"app JS stays under the 1.12 MB budget",tot);
+  for(const n of ["LOGO","badgeChips","respLine","v7Lines","v37Who","v19St","v8T","tStr","c11Hrs","T_STAGES","mineJob","V10SIGPATH","v11Esc","v12E"]){const c=(all.match(new RegExp("(?<![\\w$])"+n+"(?![\\w$])","g"))||[]).length;ok(c===1&&new RegExp("(?<![\\w$])"+n+"=null[,;]").test(all),"server-only constant "+n+" is null in the browser copy and nothing there uses it",c)}
+  const lg=fs.readFileSync(path.join(ROOT,"app-logic.js"),"utf8");ok(/LOGO=`<svg/.test(lg)&&/T_STAGES=\["pending"/.test(lg),"app-logic.js (the server copy) keeps the real values");
+  ok(/__out53/.test(js)&&/__FL53/.test(js)&&/V53T/.test(js),"the built app has the sign-out guard and the consent line")}
+
  // --- QA v52 idea 1: a bookmarked project whose PM deleted their account is a friendly closed page, not a generic 404
  {const PM=await signup("pm");const PM2=await signup("pm2");const CREW=await signup("crew",{trade:"Siding & Exterior"});const CU=await signup("cu",null,"customer");
   ok(PM.ck&&PM2.ck&&CREW.ck&&CU.ck,"a PM, a second PM, a crew pro and a customer sign up",J([PM.error,PM2.error,CREW.error,CU.error]));
