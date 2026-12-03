@@ -1964,7 +1964,7 @@ if(typeof DB!=="undefined"&&DB&&DB.users&&!Array.isArray(DB.bills)){try{seedV7()
 const OTABS=[["home","Overview","grid"],["invoices","Invoices","receipt"],["estimates","Estimates","doc"],["customers","Customers","users"],["money","Expenses & mileage","wallet"],["time","Timesheets","timer"],["compliance","Licenses & COIs","shield"],["templates","Lien waivers & COs","edit"],["reports","Reports & export","chart"]];
 const v7Demo=x=>x&&x.demo?`<span class="tag7" title="Sample data so you can see how it works">sample</span>`:"";
 const TESTNOTE=`<div class="test7" role="note">${I("lock",14)}<span><b>Test mode.</b> No real money moves. At launch, payments run through Stripe Connect and go straight to the pro's own Stripe account. Sawyer never holds funds.</span></div>`;
-function oShell(tab,body,m){return`<section class="o7"><div class="o7-top"><div class="o7-wrap"><div class="o7-hd"><div><span class="eyebrow">${I("brief",14)}The Office · included in your $20/mo</span><h1>${esc(m.biz||nameOf(m))}</h1><p class="muted">Bid it, bill it, get paid, and keep the records your accountant and your GCs ask for.</p></div><div class="o7-cta"><a class="btn" href="${href("invedit","new",{type:"est"})}">${I("doc",16)}New estimate</a><a class="btn primary" href="${href("invedit","new",{type:"inv"})}">${I("plus",16)}New invoice</a></div></div>
+function oShell(tab,body,m){return`<section class="o7"><div class="o7-top"><div class="o7-wrap"><div class="o7-hd"><div><span class="eyebrow">${I("brief",14)}The Office · ${m&&m.role==="pm"?"free for project managers":"included in your $20/mo"}</span><h1>${esc(m.biz||nameOf(m))}</h1><p class="muted">Bid it, bill it, get paid, and keep the records your accountant and your GCs ask for.</p></div><div class="o7-cta"><a class="btn" href="${href("invedit","new",{type:"est"})}">${I("doc",16)}New estimate</a><a class="btn primary" href="${href("invedit","new",{type:"inv"})}">${I("plus",16)}New invoice</a></div></div>
  <nav class="o7-tabs" aria-label="Office sections">${OTABS.map(([k,t,ic])=>`<a href="${href("office",k==="home"?null:k)}" class="${tab===k?"on":""}" ${tab===k?'aria-current="page"':""}>${I(ic,16)}<span>${t}</span></a>`).join("")}</nav></div></div><div class="o7-wrap o7-body">${body}</div></section>`}
 function oKpi(ic,val,lab,sub,cls){return`<div class="o7k ${cls||""}"><span class="o7k-i">${I(ic,18)}</span><b>${val}</b><small>${lab}</small>${sub?`<em>${sub}</em>`:""}</div>`}
 function oInvRow(b){const c=billCalc(b);const due=b.type==="inv"?(b.due?fmtD(b.due):""):(b.valid?"Valid to "+fmtD(b.valid):"");
@@ -5574,7 +5574,7 @@ const V37_PROPS_MAX=10,V37_NOTES_MAX=200;
 function v37H(m){const h=m&&m.home37&&typeof m.home37==="object"?m.home37:{};return{props:Array.isArray(h.props)?h.props:[],as:h.as&&typeof h.as==="object"?h.as:{},notes:Array.isArray(h.notes)?h.notes:[]}}
 function v37HomeOk(m){return!!(m&&m.role!=="contractor"&&m.role!=="deleted"&&!m.staff)}
 const v37Zip=s=>((String(s||"").match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/)||[])[1]||"");
-function v37Props(m){if(!m)return[];const biz=m.acct==="business";const out=[{id:"main",name:biz?(m.biz||"Your business"):"Your home",addr:townOf(m.zip||"")+(m.zip?" "+m.zip:""),zip:String(m.zip||""),main:true}];
+function v37Props(m){if(!m)return[];const biz=m.acct==="business";const out=[{id:"main",name:biz?(m.biz||"Your business"):"Your home",addr:(m.zip&&townOf(m.zip)!==String(m.zip)?townOf(m.zip)+" "+m.zip:String(m.zip||"")),zip:String(m.zip||""),main:true}];
  if(biz)(m.locations||[]).forEach(l=>{if(l&&l.id)out.push({id:"loc:"+l.id,name:l.name||"Location",addr:l.addr||"",zip:v37Zip(l.addr),loc:true})});
  v37H(m).props.forEach(p=>{if(p&&p.id)out.push({id:p.id,name:p.name,addr:p.addr||"",zip:p.zip||"",own:true})});return out}
 function v37JobsOf(m){return(DB.jobs||[]).filter(j=>j&&j.cust===m.id&&j.hired&&["hired","completed"].includes(j.status))}
@@ -7013,6 +7013,19 @@ const V53T=`<p class="muted small v53t" style="margin:10px 0 0">By continuing yo
    passkey-only card had no line. Same markup on the server prerender and in the browser. */
 {const w=(k,re)=>{const ov=VIEWS[k];if(ov)VIEWS[k]=function(){const h=ov.apply(this,arguments);return typeof h=="string"?h.replace(re,m=>m+V53T):h}};
  w("signup",/<span>Sign in with a passkey<\/span><\/button><\/div>|>Create free account<\/button>|>Create PM account<\/button>/g);w("join",/id="obNext">[\s\S]*?<\/button><\/div>/)}
+
+/* ===== v55 ===== */
+/* Offline pages keep an honest, public title. With no connection the app shell (the only cached document) can't know
+   about pages it didn't load, so instead of "Page not found" (a project, the contact form, any page the app can't
+   draw without the network) it says "You're offline", with Try again; coming back online reloads the page by itself.
+   The guest invoice link's offline card (v52) gets the public title "Invoice link · Sawyer" instead of the home title. */
+const V55OFF=()=>typeof navigator!=="undefined"&&navigator.onLine===false;
+if(VIEWS.notfound){const onf=VIEWS.notfound;VIEWS.notfound=function(){if(V55OFF())return`<section class="page narrow" id="off55">${empty("map","You're offline","This page needs a connection. It opens as soon as you're back online.",`<button class="btn primary" id="off55Go">Try again</button> <a class="btn" href="/">Go home</a>`)}</section>`;return onf.apply(this,arguments)}}
+if(typeof sawyerTitle==="function"){const st55=sawyerTitle;sawyerTitle=function(v,p){try{if(typeof document!=="undefined"){if(document.getElementById("off55"))return"You're offline · Sawyer";if(v==="i"&&document.getElementById("i52"))return"Invoice link · Sawyer"}}catch(e){}return st55.apply(this,arguments)}}
+if(typeof document!=="undefined"){
+ {const or=render;render=function(){const r=or.apply(this,arguments);try{const t=document.getElementById("off55")?"You're offline · Sawyer":(document.getElementById("i52")?"Invoice link · Sawyer":"");if(t){if(document.title!==t)document.title=t;const h=document.querySelector("#app h1[data-h13]");if(h)h.textContent=t.split(" · ")[0]}const b=document.getElementById("off55Go");if(b&&!b.dataset.w)b.dataset.w=1,b.onclick=()=>location.reload()}catch(e){}return r}}
+ addEventListener("online",()=>{if(document.getElementById("off55"))location.reload()});
+}
 
 boot();
 ;globalThis.__api={get DB(){return DB},set DB(v){DB=v},A,seed,KEY,VIEWS};

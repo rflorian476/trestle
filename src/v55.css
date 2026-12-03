@@ -1,0 +1,10 @@
+/* ===== v55: touch polish. On phones and tablets (coarse pointers) the small buttons, tabs, footer links and
+   check boxes get bigger hit areas (44 px buttons and tabs, 24 px check boxes), with no change to desktop layout. */
+@media (pointer:coarse){
+.btn.sm{min-height:44px}
+.n11-tab,.n11-un{min-height:44px}
+.footin a,.footin .linkbtn{margin:0;padding:8px 0}
+.linkbtn.small{min-height:44px;display:inline-flex;align-items:center}
+input[type=checkbox],input[type=radio]{min-width:22px;min-height:22px}
+.c11-t{min-height:44px}
+}

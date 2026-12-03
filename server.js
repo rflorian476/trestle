@@ -615,7 +615,7 @@ function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\
 // navigation (including /office/*, /project/*, /dash, /i/*) under "/". The only document in the
 // cache is the public signed-out shell, fetched without credentials. activate drops every older
 // cache name; a "sawyer-clear" message (sent on sign-out) deletes this cache too, then recaches the shell.
-const SW_JS=`const C="sawyer-v54";const SHELL=["/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
+const SW_JS=`const C="sawyer-v55";const SHELL=["/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
 function noStore(x){const h=(x&&x.headers&&x.headers.get("Cache-Control")||"").toLowerCase();return /(?:^|,)\\s*(?:no-store|private)\\b/.test(h)}
 function pubPath(u){try{const p=new URL(u,location.origin).pathname;return p==="/"||p==="/index.html"}catch(e){return false}}
 function privPath(u){try{return /^\\/(office|project|dash|i|account|invedit|invoice|pay|bills|msgs|inbox|saved|welcome|schedule|track|case|consults|homelog|board|mod|verify|statement|myhome|lodging|wallet|perdiem|tdash|travme|newtravel|newproject|estimate|cmp|ref)(\\/|$)/.test(new URL(u,location.origin).pathname)}catch(e){return true}}
@@ -683,7 +683,7 @@ function contact54(req,res,p,url){const staffPath=p.startsWith("/staff");const n
   return(async()=>{let f={};try{f=await formBody(req)}catch(e){return out(413,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:"That message is too long."}))}
    const signedEmail=u&&u.role!=="deleted"&&/@/.test(u.email||"")?String(u.email).toLowerCase():"";
    const chk=CONTACT54.validate(f,signedEmail);
-   if(chk.err)return out(400,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:chk.err,v:chk.v}));
+   if(chk.err)return out(400,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:chk.err,v:chk.v,field:chk.field}));
    // a filled honeypot is a bot: answer like a success, keep nothing
    if(String(f.website||"").trim()){res.writeHead(303,{Location:"/contact?sent="+CONTACT54.newRef()+"#sent","Cache-Control":"no-store"});return res.end()}
    if(limited("c54:"+ip(req),5,10*60e3)||limited("c54e:"+chk.v.email,5,60*60e3)||limited("c54all",300,24*3600e3))return out(429,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:"You've sent several messages in a short time. Please wait a few minutes and try again.",v:chk.v}));

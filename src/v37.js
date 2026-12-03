@@ -114,7 +114,7 @@ const V37_PROPS_MAX=10,V37_NOTES_MAX=200;
 function v37H(m){const h=m&&m.home37&&typeof m.home37==="object"?m.home37:{};return{props:Array.isArray(h.props)?h.props:[],as:h.as&&typeof h.as==="object"?h.as:{},notes:Array.isArray(h.notes)?h.notes:[]}}
 function v37HomeOk(m){return!!(m&&m.role!=="contractor"&&m.role!=="deleted"&&!m.staff)}
 const v37Zip=s=>((String(s||"").match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/)||[])[1]||"");
-function v37Props(m){if(!m)return[];const biz=m.acct==="business";const out=[{id:"main",name:biz?(m.biz||"Your business"):"Your home",addr:townOf(m.zip||"")+(m.zip?" "+m.zip:""),zip:String(m.zip||""),main:true}];
+function v37Props(m){if(!m)return[];const biz=m.acct==="business";const out=[{id:"main",name:biz?(m.biz||"Your business"):"Your home",addr:(m.zip&&townOf(m.zip)!==String(m.zip)?townOf(m.zip)+" "+m.zip:String(m.zip||"")),zip:String(m.zip||""),main:true}];
  if(biz)(m.locations||[]).forEach(l=>{if(l&&l.id)out.push({id:"loc:"+l.id,name:l.name||"Location",addr:l.addr||"",zip:v37Zip(l.addr),loc:true})});
  v37H(m).props.forEach(p=>{if(p&&p.id)out.push({id:p.id,name:p.name,addr:p.addr||"",zip:p.zip||"",own:true})});return out}
 function v37JobsOf(m){return(DB.jobs||[]).filter(j=>j&&j.cust===m.id&&j.hired&&["hired","completed"].includes(j.status))}
