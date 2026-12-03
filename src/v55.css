@@ -3,8 +3,10 @@
 @media (pointer:coarse){
 .btn.sm{min-height:44px}
 .n11-tab,.n11-un{min-height:44px}
-.footin a,.footin .linkbtn{margin:0;padding:8px 0}
+.footin a,.footin .linkbtn{margin:0;padding:0;min-height:44px;display:flex;align-items:center}
 .linkbtn.small{min-height:44px;display:inline-flex;align-items:center}
 input[type=checkbox],input[type=radio]{min-width:22px;min-height:22px}
 .c11-t{min-height:44px}
 }
+/* SW-117: the home hero search fields get the same navy focus ring as the rest of the app */
+#hq:focus-visible,#hz:focus-visible{box-shadow:var(--ring)!important;border-radius:8px}

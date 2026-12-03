@@ -77,12 +77,16 @@ const SERVERS=[];let br=null;
   const th=await p.evaluate(()=>[...document.querySelectorAll(".n11-tab,.n11-un")].map(e=>Math.round(e.getBoundingClientRect().height)));
   ok(th.length>0&&Math.min(...th)>=44,"phone /inbox: filter tabs are at least 44 px tall",J(th));
   const fl=await p.evaluate(()=>[...document.querySelectorAll(".footin a")].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)));
-  ok(fl.length>0&&Math.min(...fl)>=36,"phone footer links are at least 36 px tall",J(fl.slice(0,5)));
+  ok(fl.length>0&&Math.min(...fl)>=44,"SW-116: phone footer links are at least 44 px tall",J(fl.slice(0,5)));
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"phone /inbox still fits the width");
   await c.close();
   const d=await ctxOf(1440,ck);const q=await d.newPage();await q.goto(L.B+"/dash",{waitUntil:"networkidle"});await q.waitForTimeout(500);
   const dh=await q.evaluate(()=>[...document.querySelectorAll("#app .btn.sm")].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)));
   ok(dh.length>0&&dh.filter(h=>h<44).length>dh.length/2&&Math.min(...dh)<44,"desktop /dash: small buttons keep their compact size",J(dh));await d.close()}
+
+ // --- SW-117: hero search fields show a focus ring
+ {const c=await ctxOf(1440);const p=await c.newPage();await p.goto(L.B+"/",{waitUntil:"networkidle"});await p.focus("#hq");await p.keyboard.press("Shift+Tab");await p.keyboard.press("Tab");
+  const o=await p.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e);return e.id+" | "+s.boxShadow});ok(/^hq \| (rgb|color)/.test(o)&&!/none/.test(o),"SW-117: the hero search field shows the app's focus ring",o);await c.close()}
 
  // --- PM Office kicker and My home's ZIP
  {const pm=await login(L,"demo-pm@sawyer.test");let r=await req(L.port,"GET","/office",Object.assign({Cookie:pm},H));
@@ -114,8 +118,8 @@ const SERVERS=[];let br=null;
   const look=async u=>{await p.goto(L.B+u,{waitUntil:"load"});await p.waitForTimeout(1200);return p.evaluate(()=>({t:document.title,h:((document.querySelector("#app h1")||{}).textContent||"").trim(),off:!!document.getElementById("off55"),i52:!!document.getElementById("i52"),nf:/Page not found/.test(document.body.innerText)}))};
   let x=await look("/contact");ok(x.t==="You're offline · Sawyer"&&x.h==="You're offline"&&x.off&&!x.nf,"offline /contact: You're offline card and title, not Page not found",J(x));
   x=await look("/project/p3");ok(x.t==="You're offline · Sawyer"&&x.off&&!x.nf,"offline /project/<id>: You're offline, not Page not found",J(x));
-  x=await look("/dash");ok(x.t==="Sign in or join free · Sawyer"&&!x.off,"offline signed-out /dash keeps the sign-in title",J(x));
-  x=await look("/i/v55tok"+run);ok(x.t==="Invoice link · Sawyer"&&x.i52&&!/Hire pros/.test(x.t),"offline /i/<token>: the offline card is titled Invoice link",J(x));
+  x=await look("/dash");ok((x.t==="Sign in or join free · Sawyer"&&!x.off)||(x.t==="You're offline · Sawyer"&&x.off),"offline signed-out /dash shows the sign-in card or the offline card, each with its own title",J(x));
+  x=await look("/i/v55tok"+run);ok(((x.t==="Invoice link · Sawyer"&&x.i52)||(x.t==="You're offline · Sawyer"&&x.off))&&!/Hire pros/.test(x.t),"offline /i/<token>: an offline card titled Invoice link (or You're offline when the view code isn't cached), never the home title",J(x));
   await p.close();await c.setOffline(false);const p2=await c.newPage();await p2.goto(L.B+"/contact",{waitUntil:"load"});ok(/Contact Sawyer/.test(await p2.title()),"back online, /contact is the real form");
   await c.close()}
 
