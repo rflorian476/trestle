@@ -805,7 +805,12 @@ const server=http.createServer(async(req,res)=>{
    if(v==="hire"){const hp=p.replace(/^\/hire\/?/,"").replace(/\/$/,"");const H=SEO45.hire(req,hp);if(!H){res.setHeader("X-Robots-Tag","noindex, nofollow");return htmlPage(res,404,"Page not found","<p>That page doesn't exist. <a href=\"/hire\">Browse pros by trade and city</a></p>");}
     if(H.noindex)res.setHeader("X-Robots-Tag","noindex, nofollow");const html=withMeta(req,{title:H.title,desc:H.desc,path:"/hire"+(hp?"/"+hp:""),noindex:H.noindex,ld:H.ld,img:H.img});return sendHtml(res,req,200,preHire(req,html,hp))}
    // v53: a project whose PM deleted their account (see projGone53)
-   if(v==="project"){const gm=/^\/project\/([\w.-]{1,60})\/?$/.exec(p);if(gm&&projGone53(gm[1],sessionUid(req),DB()))return projGone53Page(res)}
+   // v54 (QA v53 idea 3): an id that was never a project is a real 404 (noindex) with the app's "Page not found" card;
+   // deleted-PM projects keep the 410 above and real projects stay 200.
+   if(v==="project"){const gm=/^\/project\/([\w.-]{1,60})\/?$/.exec(p);if(gm&&projGone53(gm[1],sessionUid(req),DB()))return projGone53Page(res)
+    const pid54=gm?gm[1]:(/^\/project\/([^/?]+)\/?$/.exec(p)||[])[1];
+    if(pid54&&!(DB().projects||[]).some(x=>x&&x.id===pid54)){const html=withMeta(req,{title:"Page not found · Sawyer",desc:"That page doesn't exist on Sawyer. Find licensed local pros or browse projects that need crews.",path:p.replace(/\/$/,""),noindex:true});
+     return sendHtml(res,req,404,html,{"X-Robots-Tag":"noindex, nofollow","Cache-Control":"no-store"})}}
    if(v&&PRIV_V45.has(v))res.setHeader("X-Robots-Tag","noindex, nofollow");
    if(v){const mm=VIEW_META[v],sub47=(/^\/[a-z0-9]{2,20}\/([^/?]{1,120})/.exec(p)||[])[1]||null;let sub47d=sub47;try{sub47d=sub47&&decodeURIComponent(sub47)}catch(e){}let html=withMeta(req,{title:TITLE(v,sub47),desc:DESC(v,sub47d)||(mm?mm[1]:"Hire licensed local pros on Sawyer. Free for customers; pros pay a flat $20/mo with no lead fees."),path:v==="traveling"?"/travel":v==="tcall"&&sub47?"/t/"+sub47:p.replace(/\/$/,""),noindex:pathDemo(p)||PRIV_V45.has(v),ld:SEO45.view(req,v,p)});
     const dash=v==="dash"&&!!sessionUid(req)&&/^\/dash\/?$/.test(p)&&!url.search;
