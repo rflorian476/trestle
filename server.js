@@ -436,7 +436,7 @@ const SEO45=(()=>{const V=n=>{try{return vm.runInContext(n,ctx)}catch(e){return 
     {"@type":"FAQPage",mainEntity:faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}];
    /* thin-page guard: a city page with no real (non-demo) pro stays noindex and carries no schema */
    return{title,desc,noindex:!real.length,ld:real.length?{"@context":"https://schema.org","@graph":g}:null}},
-  staticUrls:()=>["/find","/prices","/pros","/pricing","/faq","/about","/travel","/jobs","/projects","/hire","/terms","/privacy"],
+  staticUrls:()=>["/find","/prices","/pros","/pricing","/faq","/about","/travel","/jobs","/projects","/hire","/terms","/privacy","/contact"],
   hireUrls:()=>{const out=[],T=V("h45Trades"),C=V("h45Cities"),slug=V("h45Slug");if(!T||!C)return out;const cities=C();
    for(const t of T()){let any=false;for(const c of cities)if(realPros(t,c).length){out.push("/hire/"+slug(t)+"/"+c.s);any=true}if(any)out.push("/hire/"+slug(t))}for(const c of cities)if(T().some(t=>realPros(t,c).length))out.push("/hire/"+c.s);return out}}})();
 // v41 perf: a signed-in /dash is prerendered from that person's snapshot so the first HTML already has the
@@ -664,6 +664,44 @@ function serveUpload(res,name,extra){const f=path.join(UPLOADS,path.basename(nam
 // SW-040: border-box sizing (the 100%-wide card plus its padding overflowed by 8px at 390px), long words wrap,
 // and the page carries the brand: house mark, Plus Jakarta Sans (self-hosted, font-src 'self'), linen + navy.
 // v48: error pages (4xx/5xx) are never indexed: a robots meta + X-Robots-Tag, and an optional description of their own.
+// v54: contact messages, newest KEEP (2,000) in appdata "contact54". No IP is stored.
+const CONTACT54=require("./lib/contact.js");
+let C54=(()=>{try{const a=JSON.parse((getKV.get("contact54")||{}).v||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x==="object"&&typeof x.id==="string"):[]}catch(e){return[]}})();
+function c54Save(){if(C54.length>CONTACT54.KEEP)C54=C54.slice(-CONTACT54.KEEP);setKV.run("contact54",JSON.stringify(C54),Date.now())}
+function contact54(req,res,p,url){const staffPath=p.startsWith("/staff");const noi=!indexable();
+ const CSP="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+ const uid=sessionUid(req),u=uid&&(DB().users||[]).find(x=>x.id===uid);
+ const out=(code,html,extra)=>sendHtml(res,req,code,html,Object.assign({"Content-Security-Policy":CSP,"Cache-Control":"no-store","Referrer-Policy":"same-origin"},noi||staffPath||code>=400?{"X-Robots-Tag":"noindex, nofollow"}:{},extra||{}));
+ const sameOrigin=()=>{const o=req.headers.origin;if(o&&o!=="null"){try{return new URL(o).host===req.headers.host}catch(e){return false}}const rf=req.headers.referer;if(rf){try{return new URL(rf).host===req.headers.host}catch(e){return false}}return true};
+ const isForm=()=>/application\/x-www-form-urlencoded/.test(req.headers["content-type"]||"");
+ if(!staffPath){
+  if(req.method==="GET"||req.method==="HEAD"){const sent=/^C-[A-Z2-9]{6}$/.test(url.searchParams.get("sent")||"")?url.searchParams.get("sent"):null;
+   return out(200,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,email:u&&u.role!=="deleted"?u.email:"",sent}))}
+  if(req.method!=="POST")return htmlPage(res,405,"Method not allowed","");
+  if(!isForm())return htmlPage(res,415,"Bad request","<p>Send the form from the <a href=\"/contact\">contact page</a>.</p>");
+  if(!sameOrigin())return htmlPage(res,403,"Blocked","<p>Cross-site form post refused.</p>");
+  return(async()=>{let f={};try{f=await formBody(req)}catch(e){return out(413,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:"That message is too long."}))}
+   const signedEmail=u&&u.role!=="deleted"&&/@/.test(u.email||"")?String(u.email).toLowerCase():"";
+   const chk=CONTACT54.validate(f,signedEmail);
+   if(chk.err)return out(400,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:chk.err,v:chk.v}));
+   // a filled honeypot is a bot: answer like a success, keep nothing
+   if(String(f.website||"").trim()){res.writeHead(303,{Location:"/contact?sent="+CONTACT54.newRef()+"#sent","Cache-Control":"no-store"});return res.end()}
+   if(limited("c54:"+ip(req),5,10*60e3)||limited("c54e:"+chk.v.email,5,60*60e3)||limited("c54all",300,24*3600e3))return out(429,CONTACT54.formPage({origin:ORIGIN(req),noindex:noi,brand:BRAND.name,err:"You've sent several messages in a short time. Please wait a few minutes and try again.",v:chk.v}));
+   const v=chk.v,ref=CONTACT54.newRef();
+   const acct=u&&u.role!=="deleted"?((u.biz||u.name||"Account")+" ("+(u.role==="contractor"?"pro":u.role||"customer")+", "+u.id+")"):"";
+   C54.push({id:"c54"+require("crypto").randomBytes(6).toString("hex"),ref,at:Date.now(),topic:v.topic,name:v.name||(u&&u.role!=="deleted"&&u.name)||"",email:v.email,msg:v.msg,uid:u?u.id:null,acct,status:"open"});c54Save();
+   const to=String(process.env.CONTACT_TO||"").trim();
+   if(to&&mailer.configured()&&mailer.mailable(to)){const mail=mailer.noticeEmail({brand:BRAND.name,heading:"New contact message "+ref+": "+CONTACT54.TOPIC[v.topic],body:"From "+(v.name||"(no name)")+" <"+v.email+">"+(acct?" · signed in as "+acct:"")+"\n\n"+v.msg,ctaUrl:ORIGIN(req)+"/staff/contact",ctaLabel:"Open contact messages"});
+    mailer.send({to,subject:mail.subject,text:mail.text,html:mail.html}).catch(()=>{})}
+   res.writeHead(303,{Location:"/contact?sent="+ref+"#sent","Cache-Control":"no-store"});return res.end()})()}
+ // staff page
+ if(!u||!u.staff){if(!u)return htmlPage(res,401,"Trust team only","<p>Sign in with a Sawyer trust team account to read contact messages.</p><p><a href=\"/signup\">Sign in</a>, then open this page again.</p>");return htmlPage(res,404,"Page not found","<p>That page doesn't exist. <a href=\"/\">Go to the home page</a></p>")}
+ if(req.method==="GET"||req.method==="HEAD")return out(200,CONTACT54.staffPage({origin:ORIGIN(req),brand:BRAND.name,items:C54,tab:url.searchParams.get("t")==="done"?"done":"open",persistent:!!STORE.persistent}));
+ if(req.method!=="POST")return htmlPage(res,405,"Method not allowed","");
+ if(!isForm()||!sameOrigin())return htmlPage(res,403,"Blocked","<p>Cross-site form post refused.</p>");
+ return(async()=>{let f={};try{f=await formBody(req)}catch(e){f={}}const x=C54.find(m=>m.id===String(f.id||""));
+  if(x&&(f.do==="done"||f.do==="reopen")){x.status=f.do==="done"?"done":"open";if(f.do==="done"){x.doneAt=Date.now();x.doneBy=u.id}else{delete x.doneAt;delete x.doneBy}c54Save()}
+  res.writeHead(303,{Location:"/staff/contact"+(f.do==="reopen"?"?t=done":"")+(x?"#m-"+x.id:""),"Cache-Control":"no-store"});return res.end()})()}
 function htmlPage(res,code,title,inner,opt){const e=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const hd48={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'"};if(code>=400)hd48["X-Robots-Tag"]="noindex, nofollow";res.writeHead(code,hd48);
  const head48=(code>=400?'<meta name="robots" content="noindex, nofollow">':"")+(opt&&opt.desc?'<meta name="description" content="'+e(opt.desc)+'">':"");
  res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7F6F3"><title>${e(title)} · ${BRAND.name}</title>${head48}<style>@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/plus-jakarta-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/plus-jakarta-sans-700.woff2) format("woff2");font-weight:700;font-display:swap}*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}body{font:16px/1.55 "Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;background:#F7F6F3;color:#0E1B2B;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px 16px}main{background:#fff;max-width:420px;width:100%;padding:28px 24px;border-radius:16px;border:1px solid #E4E0D6;box-shadow:0 10px 40px -20px rgba(14,27,43,.3);overflow-wrap:anywhere}.brand{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-weight:700;font-size:18px;color:#0E1B2B;text-decoration:none;letter-spacing:-.01em}h1{font-size:22px;line-height:1.25;margin:0 0 12px}.demo{background:#FFF4D6;border:1px solid #E8C25A;color:#6B4E00;font-weight:700;font-size:13px;letter-spacing:.04em;padding:8px 12px;border-radius:8px;margin-bottom:14px}label{display:block;font-weight:600;font-size:14px;margin:12px 0 0}input{display:block;width:100%;padding:11px 12px;margin-top:6px;border:1px solid #C9CFD4;border-radius:10px;font:inherit}button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;background:#0E1B2B;color:#fff;font:700 16px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}a{color:#1D4E89}</style></head><body><main><a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="31.5" y="6.5" width="5" height="9" rx="1.2" fill="#B5532F"/><path d="M24 5.2L42.5 19.4V39A4 4 0 0 1 38.5 43H9.5A4 4 0 0 1 5.5 39V19.4Z" fill="#0E1B2B" stroke="#0E1B2B" stroke-width="1.6" stroke-linejoin="round"/><path d="M29.6 22.2A5.1 4.6 0 1 0 24 26.4A5.1 4.6 0 1 1 18.4 30.6" fill="none" stroke="#F7F6F3" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${BRAND.name}</a><h1>${e(title)}</h1>${inner}</main></body></html>`)}
@@ -774,6 +812,8 @@ const server=http.createServer(async(req,res)=>{
  {const lm=/^\/(terms|privacy)\/?$/.exec(p);if((req.method==="GET"||req.method==="HEAD")&&lm){const noi=!indexable();
   const hd={"Cache-Control":"public, max-age=600","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};if(noi)hd["X-Robots-Tag"]="noindex, nofollow";
   return sendHtml(res,req,200,LEGAL53.page(lm[1],{origin:ORIGIN(req),noindex:noi,brand:BRAND.name}),hd)}}
+ // v54: Contact Sawyer (lib/contact.js). A plain form, no app JS; messages go to the trust team's /staff/contact page.
+ if(/^\/contact\/?$/.test(p)||/^\/staff\/contact\/?$/.test(p))return await contact54(req,res,p,url)
  if(req.method==="GET"&&p==="/favicon.ico"){res.writeHead(200,{"Content-Type":"image/png","Cache-Control":"public, max-age=86400"});return res.end(fs.readFileSync(path.join(__dirname,"public/icons/favicon-32.png")))}
  if(req.method==="GET"&&p==="/healthz")return send(res,200,{ok:true,v:APP_VERSION,app:BRAND.name,data:VER,persistent:STORE.persistent,freshDb:FRESH_DB,dbSince:new Date(BOOT34.since).toISOString(),boots:BOOT34.boots});// v34: storage flags (no paths)
  if(req.method==="GET"&&/^\/u\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(p)){const name=path.basename(p);if(isCoiName(name))return send(res,404,{error:"Not found"});return serveUpload(res,name,{"Cache-Control":"public, max-age=31536000, immutable"})}
