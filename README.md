@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.36.0
+# Sawyer (beta) — v2.37.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.36.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.37.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,16 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v54: a contact form, the consent line under the passkey button, real 404s for unknown projects
+
+- **Contact Sawyer** (`/contact`, `lib/contact.js`). Until a public email address is chosen (Terms and Privacy still say one is coming before launch), people can reach the team through a plain server-rendered form: what it's about (account, plans and billing, a review or pro, privacy or data, Terms, something broken, other), an optional name, an email for the reply (filled in from the account when signed in) and a 10–2,000 character message, with shortcuts for common asks (message the pro, Report a review, Account → Your data, FAQ/Pricing). No app JS, strict CSP (`form-action 'self'`), the legal pages' look (house logo, Linen & Navy, Plus Jakarta Sans). Same-origin form posts only, a honeypot field (a bot gets a fake success and nothing is kept), 5 messages per 10 minutes per IP and per email (friendly 429), and no IP address is stored. Success lands on `/contact?sent=C-XXXXXX` with a reference.
+- **Contact messages for the trust team** (`/staff/contact`, staff only; signed out 401, anyone else 404; noindex, no-store). Oldest open message first with topic, reference, time (ET), sender, whether they were signed in (and as whom), the escaped message, **Reply by email** (mailto with the reference in the subject) and **Mark handled** / **Reopen** (same-origin form posts). The moderation queue (`/mod`) has a **Contact messages** tab (lazy chunk, no app-JS cost). Messages live in `appdata` (`contact54`, newest 2,000), so they survive restarts, but **not deploys on Render until a persistent disk is attached (SW-071)**; the page says so while `persistent` is false. Optional: set `CONTACT_TO` (an address Robert picks) with email configured and each new message is also forwarded there. The site footer, the Terms/Privacy footers and both policies' Questions sections link the form; Privacy lists "Messages to us" under what's collected and the Security section's "tell us" links it. No email address was added to either policy.
+- **SW-111.** The "By continuing you agree to Sawyer's Terms and Privacy Policy" line on `/signup` is now keyed on the end of the `.v3oauth` block (the OAuth and passkey buttons). It used to be inserted before `<div class="v3or">`, which `src/v39.js` folds away while sign-in codes can't be delivered, so the live passkey-only card had no line. Same in the prerender and the browser.
+- **Unknown projects are a real 404 (QA v53 idea 3).** `/project/<id>` for an id that was never a project returns **404** (`noindex` header and meta, `no-store`) with the app's Page not found card. A deleted-PM project keeps the v53 **410** closed page; real projects stay 200.
+- **Legal copy (QA v53 ideas 2 and 4).** The Privacy Policy's beta note says "This beta policy is reviewed…" (Terms keep "These beta terms are…"). Punctuation right after a bold phrase now sits inside the bold ("…just because it's negative," and "$199 a year."), so no gap shows before it; "one cookie to keep you signed in" lost its comma. Last updated December 3, 2026.
+- Budget: app JS is 1,119,571 bytes (budget 1,120,000).
+- Tests: `node test/v54-e2e.js [shots dir]` (self-contained) is in `test/run-all.sh` (now 52 suites). `v53-e2e` accepts any December update date and the reworded cookie line. Version 2.37.0, SW cache `sawyer-v54`.
 
 ## v53: a closed page for a deleted PM's project, a quiet sign-out, Terms and Privacy
 

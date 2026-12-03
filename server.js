@@ -615,7 +615,7 @@ function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\
 // navigation (including /office/*, /project/*, /dash, /i/*) under "/". The only document in the
 // cache is the public signed-out shell, fetched without credentials. activate drops every older
 // cache name; a "sawyer-clear" message (sent on sign-out) deletes this cache too, then recaches the shell.
-const SW_JS=`const C="sawyer-v53";const SHELL=["/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
+const SW_JS=`const C="sawyer-v54";const SHELL=["/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
 function noStore(x){const h=(x&&x.headers&&x.headers.get("Cache-Control")||"").toLowerCase();return /(?:^|,)\\s*(?:no-store|private)\\b/.test(h)}
 function pubPath(u){try{const p=new URL(u,location.origin).pathname;return p==="/"||p==="/index.html"}catch(e){return false}}
 function privPath(u){try{return /^\\/(office|project|dash|i|account|invedit|invoice|pay|bills|msgs|inbox|saved|welcome|schedule|track|case|consults|homelog|board|mod|verify|statement|myhome|lodging|wallet|perdiem|tdash|travme|newtravel|newproject|estimate|cmp|ref)(\\/|$)/.test(new URL(u,location.origin).pathname)}catch(e){return true}}
