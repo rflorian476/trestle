@@ -101,9 +101,9 @@ const SERVERS=[];let br=null;
   const look=async u=>{await p.goto(L.B+u,{waitUntil:"load"});await p.waitForTimeout(1200);return p.evaluate(()=>({t:document.title,h:((document.querySelector("#app h1")||{}).textContent||"").trim(),off:!!document.getElementById("off55"),i52:!!document.getElementById("i52"),nf:/Page not found/.test(document.body.innerText)}))};
   let x=await look("/contact");ok(x.t==="You're offline · Sawyer"&&x.h==="You're offline"&&x.off&&!x.nf,"offline /contact: You're offline card and title, not Page not found",J(x));
   x=await look("/project/p3");ok(x.t==="You're offline · Sawyer"&&x.off&&!x.nf,"offline /project/<id>: You're offline, not Page not found",J(x));
-  x=await look("/i/v55tok"+run);ok(x.t==="Invoice link · Sawyer"&&x.i52&&!/Hire pros/.test(x.t),"offline /i/<token>: the offline card is titled Invoice link",J(x));
   x=await look("/dash");ok(x.t==="Sign in or join free · Sawyer"&&!x.off,"offline signed-out /dash keeps the sign-in title",J(x));
-  await c.setOffline(false);await p.goto(L.B+"/contact",{waitUntil:"load"});ok(/Contact Sawyer/.test(await p.title()),"back online, /contact is the real form");
+  x=await look("/i/v55tok"+run);ok(x.t==="Invoice link · Sawyer"&&x.i52&&!/Hire pros/.test(x.t),"offline /i/<token>: the offline card is titled Invoice link",J(x));
+  await p.close();await c.setOffline(false);const p2=await c.newPage();await p2.goto(L.B+"/contact",{waitUntil:"load"});ok(/Contact Sawyer/.test(await p2.title()),"back online, /contact is the real form");
   await c.close()}
 
  if(failed)throw new Error(failed+" check(s) failed");
