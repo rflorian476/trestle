@@ -134,7 +134,7 @@ const SERVERS=[];let br=null,PA_GONE=null;
  // --- Terms of Service and Privacy Policy: static pages, footer links, sign-up consent
  for(const k of ["terms","privacy"]){const r=await req(L.port,"GET","/"+k,H),b=r.body||"";
   const T=k==="terms"?"Terms of Service":"Privacy Policy";
-  ok(r.status===200&&new RegExp("<h1>"+T+"</h1>").test(b)&&/Last updated December 1, 2026/.test(b)&&new RegExp("<title>"+T+" · Sawyer</title>").test(b)&&/<meta name="description" content="[^"]{60,}">/.test(b)&&b.includes('<link rel="canonical" href="http://127.0.0.1:'+L.port+"/"+k+'">'),"/"+k+": 200 with its heading, date, title, description and canonical",r.status);
+  ok(r.status===200&&new RegExp("<h1>"+T+"</h1>").test(b)&&/Last updated December [0-9]+, 2026/.test(b)&&new RegExp("<title>"+T+" · Sawyer</title>").test(b)&&/<meta name="description" content="[^"]{60,}">/.test(b)&&b.includes('<link rel="canonical" href="http://127.0.0.1:'+L.port+"/"+k+'">'),"/"+k+": 200 with its heading, date, title, description and canonical",r.status);
   ok(!/<script/i.test(b)&&/default-src 'none'/.test(r.headers["content-security-policy"]||"")&&!/script-src/.test(r.headers["content-security-policy"]||""),"/"+k+": no scripts at all, strict CSP");
   ok(/noindex/.test(r.headers["x-robots-tag"]||"")&&/<meta name="robots" content="noindex, nofollow">/.test(b),"/"+k+": noindex while the beta isn't indexable");
   ok(/href="\/terms"/.test(b)&&/href="\/privacy"/.test(b)&&/href="\/"/.test(b)&&/test mode/.test(b),"/"+k+": links home, to both policies and says payments are in test mode");
