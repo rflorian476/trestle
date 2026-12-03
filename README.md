@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.37.0
+# Sawyer (beta) — v2.38.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.37.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.38.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,16 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v55: contact form focus, honest offline pages, bigger tap targets on phones
+
+- **Contact form focus (QA v54 idea 1).** After a failed send, `/contact` puts `autofocus` and `tabindex="-1"` on the `#cfErr` alert, so keyboard and screen-reader users land on it; the field at fault gets `aria-invalid="true"` and `aria-describedby="cfErr"`. After a good send, focus lands on the thanks box (`#sent`). Still no JS on the page.
+- **Offline pages (src/v55.js).** With no connection the service worker serves the cached public shell, which can't draw pages it never loaded. Those (a project, `/contact`, any page that needs the network) now say **You're offline** with Try again (and reload by themselves when the connection is back) instead of "Page not found", titled "You're offline · Sawyer". The `/i/<token>` offline card is titled "Invoice link · Sawyer" instead of the home title. Only when `navigator.onLine` is false, so server first-HTML titles are unchanged.
+- **Touch targets (src/v55.css).** On coarse pointers only: small buttons, inbox filter tabs, "Hide this" and Compare buttons are at least 44 px tall, footer links get 8 px of padding, check boxes are 22 px. The legal and contact pages' header and footer links get bigger hit areas too. Desktop layout is unchanged.
+- **Copy.** A PM's Office says "free for project managers" (it said "included in your $20/mo"). My home no longer shows an unknown ZIP twice ("49660 49660").
+- **QA deep batch 1.** **SW-112 (High):** the PM project board threw `RangeError: Invalid time value` (and stayed on Loading) when a project had no real dates (empty or "Flexible"); `VIEWS.board` now draws such a project from its post date for 60 days, and `postProject` stores non-dates as empty instead of the raw text. **SW-114:** `postJob` refuses titles under 4 characters. `/bills` says "From pros who bill you through Sawyer" (a pro can bill a saved customer who never hired them).
+- **JS budget.** An older `VIEWS.pro` in `src/app.html` that the PROFILE view always replaced was removed; app JS is 1,116,370 bytes (budget 1,120,000).
+- Tests: `node test/v55-e2e.js` (self-contained) is in `test/run-all.sh` (now 53 suites). `SELF="..."` / `SUITES="..."` pick which suites run, so the two halves can run side by side. Version 2.38.0, SW cache `sawyer-v55`.
 
 ## v54: a contact form, the consent line under the passkey button, real 404s for unknown projects
 

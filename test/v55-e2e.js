@@ -94,6 +94,19 @@ const SERVERS=[];let br=null;
   const c3=await ctxOf(390,hc);const p3=await c3.newPage();await p3.goto(L.B+"/myhome",{waitUntil:"networkidle"});await p3.waitForTimeout(400);
   const t=await p3.evaluate(()=>document.querySelector("#v37home").innerText);ok(su.status===200&&!/49660 49660/.test(t)&&/49660/.test(t),"My home shows an unknown ZIP once, not twice",t.slice(0,120));await c3.close()}
 
+ // --- SW-112: a project with flexible (unparsable) dates doesn't break the PM board; SW-114: a 1-character job title is refused
+ {const act=(ck,name,args)=>req(L.port,"POST","/api/act",Object.assign({Cookie:ck},JH),J({name,args}));
+  const su=await req(L.port,"POST","/api/signup",JH,J({kind:"pm",password:"v55-correct-horse",data:{name:"Eden Cole",email:"v55pm-"+run+"@example.com",zip:"78704",biz:"Cole Build "+run,phone:"5125550142"}}));const pm=sigCk(su);
+  let r=await act(pm,"postProject",[{title:"Flexible porch "+run,type:"custom",zip:"78704",start:"Flexible",end:"",when:"Flexible",roles:[{trade:"Siding & Exterior",need:1}]}]);
+  const pid=r.json&&r.json.res&&r.json.res.id;ok(su.status===200&&!!pid,"a new PM posts a project with start: Flexible",J(r.json&&r.json.res));
+  const P=(stateOf(r).projects||[]).find(x=>x.id===pid)||{};ok(P.start===""&&P.end==="","a non-date start/end is stored empty, not as \"Flexible\"",J([P.start,P.end]));
+  for(const w of [1440,390]){const c=await ctxOf(w,pm);const p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+   await p.goto(L.B+"/board",{waitUntil:"networkidle"});await p.waitForTimeout(1200);
+   const t=await p.evaluate(()=>document.querySelector("#app").innerText);ok(errs.length===0&&t.includes("Flexible porch")&&!/Loading/.test(t),w+" /board renders the flexible-date project with no page error",J(errs)+" "+t.slice(0,120));await c.close()}
+  const ho=sigCk(await req(L.port,"POST","/api/signup",JH,J({kind:"customer",password:"v55-correct-horse",data:{name:"Maya Trent",email:"v55ho-"+run+"@example.com",zip:"78704"}})));
+  r=await act(ho,"postJob",[{title:"x",cat:"Plumbing",sub:"Drain cleaning",desc:"x",zip:"78704"}]);ok(r.json&&r.json.res&&r.json.res.ok===false&&/at least 4 characters/.test(r.json.res.msg),"a 1-character job title is refused",J(r.json&&r.json.res));
+  r=await act(ho,"postJob",[{title:"Leak",cat:"Plumbing",sub:"Drain cleaning",desc:"Under the sink.",zip:"78704"}]);ok(r.json&&r.json.res&&r.json.res.ok===true,"a 4-character title still posts",J(r.json&&r.json.res))}
+
  // --- offline: public titles and an honest card instead of "Page not found"
  {const c=await ctxOf(390,null,true);const p=await c.newPage();await p.goto(L.B+"/",{waitUntil:"networkidle"});await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload({waitUntil:"networkidle"});await p.waitForTimeout(800);
   await p.goto(L.B+"/project/nope55",{waitUntil:"networkidle"});await p.waitForTimeout(500);{const tt=await p.title();ok(/Page not found/.test(tt)||/Page not found/.test(await p.evaluate(()=>document.body.innerText)),"online, an unknown project is still Page not found",tt)}
