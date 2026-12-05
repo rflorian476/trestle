@@ -615,7 +615,15 @@ function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\
 // navigation (including /office/*, /project/*, /dash, /i/*) under "/". The only document in the
 // cache is the public signed-out shell, fetched without credentials. activate drops every older
 // cache name; a "sawyer-clear" message (sent on sign-out) deletes this cache too, then recaches the shell.
-const SW_JS=`const C="sawyer-v55";const SHELL=["/icons/icon-192.png","/img/hero.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
+// v56 SW-118: a failed navigation (offline, or the server can't be reached) for a private page while someone is signed in
+// gets the "You're offline" card (lib/offline56.js) with the signed-in header, never the guest shell. The app tells the worker
+// whether someone is signed in (and their first name) with a "sawyer-session" message; the flag lives in this cache under
+// /__s56 and goes away with sign-out's "sawyer-clear". Every other failed navigation (/ included) still gets the cached public
+// shell, now marked data-off56 with a slim "You're offline" bar so it doesn't pretend to be live.
+const OFF56_HTML=require("./lib/offline56.js").page(BRAND.name);
+const OFF56_CSP="default-src 'none'; script-src '"+"sha256-"+crypto.createHash("sha256").update(/<script>([\s\S]*?)<\/script>/.exec(OFF56_HTML)[1],"utf8").digest("base64")+"'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const OFF56_BAR='<div id="off56b" role="status" style="background:#0E1B2B;color:#F7F6F3;font:600 14px/1.4 \'Plus Jakarta Sans\',system-ui,sans-serif;text-align:center;padding:8px 12px">You\'re offline. Showing what was already loaded.</div>';
+const SW_JS=`const C="sawyer-v56";const OFF56=${JSON.stringify(OFF56_HTML)},OFF56_CSP=${JSON.stringify(OFF56_CSP)},OFF56_BAR=${JSON.stringify(OFF56_BAR)};const SHELL=["/icons/icon-192.png","/img/hero.webp","/img/hero-sm.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
 function noStore(x){const h=(x&&x.headers&&x.headers.get("Cache-Control")||"").toLowerCase();return /(?:^|,)\\s*(?:no-store|private)\\b/.test(h)}
 function pubPath(u){try{const p=new URL(u,location.origin).pathname;return p==="/"||p==="/index.html"}catch(e){return false}}
 function privPath(u){try{return /^\\/(office|project|dash|i|account|invedit|invoice|pay|bills|msgs|inbox|saved|welcome|schedule|track|case|consults|homelog|board|mod|verify|statement|myhome|lodging|wallet|perdiem|tdash|travme|newtravel|newproject|estimate|cmp|ref)(\\/|$)/.test(new URL(u,location.origin).pathname)}catch(e){return true}}
@@ -623,14 +631,22 @@ function putIf(c,req,x){return x&&x.ok&&!noStore(x)?c.put(req,x):Promise.resolve
 function shell(){return caches.open(C).then(c=>Promise.all([c.addAll(SHELL).catch(()=>{}),fetch(new Request("/",{credentials:"omit",cache:"no-store"})).then(x=>putIf(c,"/",x)).catch(()=>{})]))}
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(shell())});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("message",e=>{if(e.data&&e.data.type==="sawyer-clear")e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>shell()))});
+self.addEventListener("message",e=>{if(e.data&&e.data.type==="sawyer-clear")e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).then(()=>shell()));
+ if(e.data&&e.data.type==="sawyer-session"){const n=String(e.data.n||"").replace(/[^\\p{L}\\p{M}' .-]/gu,"").trim().slice(0,24);e.waitUntil(caches.open(C).then(c=>e.data.on?c.put("/__s56",new Response(JSON.stringify({on:1,n}),{headers:{"Content-Type":"application/json","Cache-Control":"no-cache"}})):c.delete("/__s56")))}});
+function sess56(){return caches.open(C).then(c=>c.match("/__s56")).then(x=>x?x.json():null).catch(()=>null)}
+function esc56(s){return String(s).replace(/[&<>"']/g,ch=>"&#"+ch.charCodeAt(0)+";")}
+function offPage56(s){const n=s&&s.n?esc56(s.n):"";const who=s&&s.on?'<span class="who"><span class="av" aria-hidden="true">'+(n?n.charAt(0).toUpperCase():"✓")+'</span><span>'+(n||"Your account")+'<small>Signed in</small></span></span>':"";
+ const msg=s&&s.on?"You're still signed in. This page needs a connection, so it opens as soon as you're back online.":"This page needs a connection. It opens as soon as you're back online.";
+ return new Response(OFF56.replace("%WHO%",who).replace("%MSG%",msg),{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":OFF56_CSP}})}
+function mark56(x){return x.text().then(t=>{const h=new Headers(x.headers);h.delete("content-length");h.delete("content-encoding");return new Response(t.replace("<html",'<html data-off56=""').replace("<body>","<body>"+OFF56_BAR),{status:x.status,statusText:x.statusText,headers:h})})}
+function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):caches.match("/").then(x=>x?mark56(x):offPage56(s)))}
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():""}}
  e.waitUntil(self.registration.showNotification(String(d.title||"Sawyer").slice(0,80),{body:String(d.body||"").slice(0,240),icon:"/icons/icon-192.png",badge:"/icons/favicon-48.png",tag:d.tag||undefined,renotify:!!d.tag,data:{url:typeof d.url==="string"&&d.url.charAt(0)==="/"&&d.url.charAt(1)!=="/"?d.url:"/inbox"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=new URL((e.notification.data&&e.notification.data.url)||"/inbox",location.origin).href;
  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.indexOf(location.origin)===0&&"focus" in c){return c.focus().then(w=>w&&w.navigate?w.navigate(u):w).catch(()=>self.clients.openWindow(u))}}return self.clients.openWindow(u)}))});
 self.addEventListener("pushsubscriptionchange",e=>{e.waitUntil(fetch("/api/push/key").then(r=>r.json()).then(k=>{const b=atob(k.key.replace(/-/g,"+").replace(/_/g,"/"));const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:a})}).then(s=>fetch("/api/push/subscribe",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub:s.toJSON()})})).catch(()=>{}))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin||u.pathname.startsWith("/api/")||u.pathname.startsWith("/auth/"))return;
- if(r.mode==="navigate"){e.respondWith(fetch(r).then(x=>{if(pubPath(r.url)&&!privPath(r.url)&&!noStore(x))fetch(new Request("/",{credentials:"omit",cache:"no-store"})).then(y=>caches.open(C).then(c=>putIf(c,"/",y))).catch(()=>{});return x}).catch(()=>caches.match("/")));return}
+ if(r.mode==="navigate"){e.respondWith(fetch(r).then(x=>{if(pubPath(r.url)&&!privPath(r.url)&&!noStore(x))fetch(new Request("/",{credentials:"omit",cache:"no-store"})).then(y=>caches.open(C).then(c=>putIf(c,"/",y))).catch(()=>{});return x}).catch(()=>offNav56(r)));return}
  if(/^\\/(img|icons|u|fonts|js|css)\\//.test(u.pathname))e.respondWith(caches.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok&&!noStore(x)){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x})))});`;
 const SEC={"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"same-origin","Permissions-Policy":"geolocation=(), camera=(), microphone=()"};
 // SW-003: app pages get a strict CSP. Inline boot scripts are allowed by their exact sha256 hash (computed per response),
