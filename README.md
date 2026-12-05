@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.38.0
+# Sawyer (beta) — v2.39.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.38.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.39.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,14 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v56: honest offline pages for signed-in people, offline bar, home photo polish, "Dates not set"
+
+- **SW-118: offline reload of a private page (server.js SW, lib/offline56.js, src/v56.js).** After a signed-in visit, a hard reload of `/bills`, `/invoice/<id>`, `/dash` or any other private page with no connection (or when the server can't be reached) used to show the guest "Sign in or join free" wall. The service worker now answers with a "You're offline" card in Linen & Navy (house logo, Plus Jakarta Sans, its own CSP) that keeps the signed-in header with the person's first name, has Try again and Home, and reloads by itself when the connection is back. The app tells the worker who is signed in with a `sawyer-session` message (first name only, kept in the worker's cache under `/__s56`); sign-out's `sawyer-clear` removes it, so a signed-out offline reload still shows the sign-in card. Other failed navigations, `/` included, get the cached home marked `data-off56` with a slim "You're offline" bar instead of pretending to be live. SW cache `sawyer-v56`.
+- **Offline bar during in-app navigation (QA v55 idea 1).** When the app draws pages from memory while offline, a slim navy "You're offline. Showing what was already loaded." bar sits at the top; it goes away when the connection returns.
+- **Home photos (QA v55 ideas 2 and 3).** The "What it looks like when it works" photos have short descriptive alt text, and the lazy-loaded home photos (those three and the travel band) show a two-color placeholder taken from their own photo in their reserved space, so they no longer flash empty.
+- **"Dates not set" on the PM board (QA v55 idea 4).** A project posted with Flexible or empty dates shows a "Dates not set" chip instead of a made-up date range, its placeholder bars are faded and striped, and the hint says so.
+- **Tests.** `test/v56-e2e.js` (54 suites in `test/run-all.sh`).
 
 ## v55: contact form focus, honest offline pages, bigger tap targets on phones
 
