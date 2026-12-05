@@ -1,0 +1,3 @@
+/* ===== v56: lazy marketing photos show a color placeholder (their own two main colors, set inline) in the space reserved
+   for them until they load (QA v55 idea 3) */
+.ph56{background-color:#E9E4DA;background-size:cover}

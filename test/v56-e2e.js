@@ -106,8 +106,8 @@ const SERVERS=[];let br=null;
   await p.evaluate(()=>document.getElementById("homeProof").scrollIntoView());await p.waitForTimeout(400);
   const im=await p.evaluate(()=>[...document.querySelectorAll("#homeProof img, .t5home-img img")].map(e=>({alt:e.alt,st:e.getAttribute("style")||"",h:Math.round(e.getBoundingClientRect().height),bg:getComputedStyle(e).backgroundImage.slice(0,30),done:e.complete&&e.naturalWidth>0})));
   ok(im.length===4&&im.every(o=>o.alt.length>=12),"the 'What it looks like when it works' photos (and the travel photo) have descriptive alt text",J(im.map(o=>o.alt)));
-  if(0)ok(im.every(o=>/^background:linear-gradient\(#[0-9a-f]{6},#[0-9a-f]{6}\)$/.test(o.st)),"each photo carries its own two-color placeholder",J(im.map(o=>o.st)));
-  if(0)ok(im.length===4&&im.every(o=>o.h>=150&&/gradient/.test(o.bg)&&o.alt),"phone: before the photos arrive, each tile keeps its space and shows its color placeholder",J(im));
+  ok(im.every(o=>/^background:linear-gradient\(#[0-9a-f]{6},#[0-9a-f]{6}\)$/.test(o.st)),"each photo carries its own two-color placeholder",J(im.map(o=>o.st)));
+  ok(im.length===4&&im.every(o=>o.h>=150&&/gradient/.test(o.bg)&&o.alt),"phone: before the photos arrive, each tile keeps its space and shows its color placeholder",J(im));
   await p.screenshot({path:path.join(SH,"v56-home-placeholders-390.png")});await c.close()}
 
  if(failed)throw new Error(failed+" check(s) failed");
