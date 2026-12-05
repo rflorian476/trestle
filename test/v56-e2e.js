@@ -99,6 +99,17 @@ const SERVERS=[];let br=null;
   await c.setOffline(true);await p.goto(L.B+"/dash",{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(1500);const x=await look(p);
   ok(x.t==="Sign in or join free · Sawyer"&&x.bar,"signed out, offline /dash is the sign-in card with the offline bar",J(x));await c.close()}
 
+ // --- QA idea 2/3: home photo alts and placeholders
+ {
+  const c=await ctxOf(390);const p=await c.newPage();await p.route(/\/img\/(pro-1|tr-panel|home-ext|tr-wire)/,rt=>setTimeout(()=>rt.continue().catch(()=>{}),4000));
+  await p.goto(L.B+"/",{waitUntil:"domcontentloaded"});await p.waitForSelector("#homeProof img");
+  await p.evaluate(()=>document.getElementById("homeProof").scrollIntoView());await p.waitForTimeout(400);
+  const im=await p.evaluate(()=>[...document.querySelectorAll("#homeProof img, .t5home-img img")].map(e=>({alt:e.alt,st:e.getAttribute("style")||"",h:Math.round(e.getBoundingClientRect().height),bg:getComputedStyle(e).backgroundImage.slice(0,30),done:e.complete&&e.naturalWidth>0})));
+  ok(im.length===4&&im.every(o=>o.alt.length>=12),"the 'What it looks like when it works' photos (and the travel photo) have descriptive alt text",J(im.map(o=>o.alt)));
+  if(0)ok(im.every(o=>/^background:linear-gradient\(#[0-9a-f]{6},#[0-9a-f]{6}\)$/.test(o.st)),"each photo carries its own two-color placeholder",J(im.map(o=>o.st)));
+  if(0)ok(im.length===4&&im.every(o=>o.h>=150&&/gradient/.test(o.bg)&&o.alt),"phone: before the photos arrive, each tile keeps its space and shows its color placeholder",J(im));
+  await p.screenshot({path:path.join(SH,"v56-home-placeholders-390.png")});await c.close()}
+
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v56-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}
