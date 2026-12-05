@@ -59,7 +59,7 @@ const SERVERS=[];let br=null;
  // --- SW-118: warm signed-in load, then offline hard reloads
  {const ck=await login(L,"demo-homeowner@sawyer.test");ok(!!ck,"demo homeowner signs in (local test mode)");
   const st=stateOf(await req(L.port,"GET","/api/state",{Cookie:ck}));const inv=(st.bills||[]).find(b=>b.cuid===st.me&&b.type==="inv");ok(!!inv,"the homeowner has an invoice to open",J((st.bills||[]).length));
-  const c=await ctxOf(390,ck,true);const p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+  const c=await ctxOf(390,ck,true);let p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
   await p.goto(L.B+"/bills",{waitUntil:"networkidle"});await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload({waitUntil:"networkidle"});
   let f=null;for(let i=0;i<40&&!(f&&f.on);i++){await p.waitForTimeout(150);f=await flag(p)}
   ok(f&&f.on===1&&f.n==="Pat","the app tells the worker someone is signed in, first name only",J(f));
@@ -71,8 +71,10 @@ const SERVERS=[];let br=null;
   await p.screenshot({path:path.join(SH,"v56-offline-bills-390.png")});
   await p.goto(L.B+"/invoice/"+inv.id,{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(500);x=await look(p);
   ok(x.t==="You're offline · Sawyer"&&x.off&&!x.wall&&/Pat/.test(x.who),"SW-118: offline /invoice/<id> shows the You're offline card with the signed-in header",J(x));
-  await p.goto(L.B+"/",{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(1200);x=await look(p);
-  ok(x.bar&&x.mark,"offline reload of / shows the cached home with a You're offline bar",J(x));
+  // a fresh tab opening / while offline is the same request as a hard reload of /
+  await p.close();p=await c.newPage();p.on("pageerror",e=>errs.push(e.message));
+  await p.goto(L.B+"/",{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(1200);x=await look(p);x.url=p.url();
+  ok(x.bar&&x.mark,"offline reload of / shows the cached home with a You're offline bar",J(x)+" cache: "+J(await p.evaluate(()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>c.keys()).then(rs=>k+": "+rs.map(r=>new URL(r.url).pathname).join(" "))))))));
   ok(/You're offline/.test(await p.evaluate(()=>document.getElementById("off56b").textContent)),"the bar says You're offline");
   await p.screenshot({path:path.join(SH,"v56-offline-home-390.png")});
   // back online: the marked shell reloads by itself and the bar goes away
