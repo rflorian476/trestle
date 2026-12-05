@@ -1,3 +1,7 @@
 /* ===== v56: lazy marketing photos show a color placeholder (their own two main colors, set inline) in the space reserved
-   for them until they load (QA v55 idea 3) */
+   for them until they load (QA v55 idea 3); the PM board marks projects posted with flexible dates "Dates not set" and fades
+   their placeholder bars (QA v55 idea 4). */
 .ph56{background-color:#E9E4DA;background-size:cover}
+.b12-nd{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:#FFF4E5;color:#7A4100;border:1px solid #F0D9B5;font-weight:700;font-size:12px;line-height:1.6;white-space:nowrap}
+.b12-nd svg{flex:none}
+.b12-flex .b12-track .b12-bar{opacity:.6;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px)}

@@ -110,6 +110,17 @@ const SERVERS=[];let br=null;
   ok(im.length===4&&im.every(o=>o.h>=150&&/gradient/.test(o.bg)&&o.alt),"phone: before the photos arrive, each tile keeps its space and shows its color placeholder",J(im));
   await p.screenshot({path:path.join(SH,"v56-home-placeholders-390.png")});await c.close()}
 
+ // --- QA idea 4: "Dates not set" on the PM board
+ {const su=await req(L.port,"POST","/api/signup",JH,J({kind:"pm",password:"v56-correct-horse",data:{name:"Nora Pike",email:"v56pm-"+run+"@example.com",zip:"78704",biz:"Pike Build "+run,phone:"5125550143"}}));const pm=sigCk(su);
+  let r=await act(pm,"postProject",[{title:"Flexible patio "+run,type:"custom",zip:"78704",start:"Flexible",end:"",when:"Flexible",roles:[{trade:"Siding & Exterior",need:1}]}]);ok(r.json&&r.json.res&&r.json.res.id,"a PM posts a project with flexible dates",J(r.json&&r.json.res));
+  const d0=new Date(Date.now()+20*864e5).toISOString().slice(0,10),d1=new Date(Date.now()+50*864e5).toISOString().slice(0,10);
+  r=await act(pm,"postProject",[{title:"Dated garage "+run,type:"custom",zip:"78704",start:d0,end:d1,roles:[{trade:"Siding & Exterior",need:1}]}]);ok(r.json&&r.json.res&&r.json.res.id,"and one with real dates",J(r.json&&r.json.res));
+  for(const w of [390,1440]){const c=await ctxOf(w,pm);const p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));await p.goto(L.B+"/board",{waitUntil:"networkidle"});await p.waitForTimeout(1200);
+   const o=await p.evaluate(()=>[...document.querySelectorAll(".b12-proj")].map(e=>({t:(e.querySelector(".b12-pt b")||{}).textContent,nd:!!e.querySelector(".b12-nd"),flex:e.classList.contains("b12-flex"),txt:(e.querySelector(".b12-nd")||{}).textContent||""})));
+   const fx=o.find(x=>/Flexible patio/.test(x.t)),dt=o.find(x=>/Dated garage/.test(x.t));
+   ok(fx&&fx.nd&&fx.flex&&/Dates not set/.test(fx.txt)&&dt&&!dt.nd&&!dt.flex&&errs.length===0,w+" /board: the flexible project shows 'Dates not set' with faded bars; the dated one doesn't",J(o)+J(errs));
+   if(w===390)await p.screenshot({path:path.join(SH,"v56-board-dates-not-set-390.png"),fullPage:false});await c.close()}}
+
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v56-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}
