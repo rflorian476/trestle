@@ -81,6 +81,12 @@ const SERVERS=[];let br=null;
   // offline card on /bills recovers by itself too
   await c.setOffline(true);await p.goto(L.B+"/bills",{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(400);ok((await look(p)).off,"offline /bills card again");
   await c.setOffline(false);await p.waitForTimeout(2500);x=await look(p);ok(!x.off&&!x.wall&&/bills|invoice/i.test(x.t+" "+x.h),"back online, /bills reloads into the real page",J(x));
+  // QA idea 1: in-app navigation while offline keeps drawing from memory, with a slim bar
+  await p.goto(L.B+"/bills",{waitUntil:"networkidle"});await p.waitForTimeout(500);
+  await c.setOffline(true);await p.evaluate(()=>go("dash"));await p.waitForTimeout(800);x=await look(p);
+  ok(x.bar&&!x.wall&&!x.off,"in-app navigation while offline: the page draws from memory with the You're offline bar",J(x));
+  await p.screenshot({path:path.join(SH,"v56-offline-nav-bar-390.png")});
+  await c.setOffline(false);await p.waitForTimeout(600);x=await look(p);ok(!x.bar,"back online, the bar goes away without a reload",J(x));
   ok(errs.length===0,"no page errors in the offline checks",J(errs));
   // sign-out drops the worker's flag; an offline reload of /bills then is the honest signed-out wall
   await p.evaluate(()=>A.logout());await p.waitForTimeout(1500);f=await flag(p);ok(!f,"sign-out removes the worker's signed-in flag",J(f));
