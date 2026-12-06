@@ -386,7 +386,10 @@ function prePrices(req,h){if(sessionUid(req)||!PRE_TOP)return h;const body=price
 // the browser runs, from the public signed-out snapshot only) plus the site header inside <main>, so the heading paints
 // before the app JS. Without it the mobile Lighthouse LCP (the hero subtitle) waits on the app bundle and lands near 3.6 s.
 // v38 perf: signed-out /myhome (the sign-in card) is prerendered the same way, with the same sign-in methods the page carries.
-let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash"]);
+let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate"]);
+// v57 (QA deep batch 2 idea 1): /estimate (photo-to-quote) is prerendered too, signed out from the public snapshot and signed in
+// (/estimate and /estimate/<id>) from that person's own snapshot like /office (mobile Lighthouse was 87-88, LCP ~3.9 s).
+const EST57_RESET='ESTF={cat:"",size:"medium",urg:"soon",zip:"",desc:""};ESTPHOTO=null';
 // v40: signed-out /signup is prerendered too, so its first HTML carries the same honest sign-in card the app renders.
 const PRE_AUTHV=new Set(["myhome","signup","dash"]);
 // v47 perf: signed-out /dash is the same sign-in card, so it is prerendered too (mobile Lighthouse was 88-89, LCP ~3.8 s, waiting on app JS).
@@ -396,6 +399,7 @@ const PRE_LOGINF=(()=>{try{const m=/const LOGINF=`([^`$]*)`;/.exec(fs.readFileSy
 function viewHtml(v,sub){if(PRE_VIEW.v!==VER)PRE_VIEW={v:VER,m:new Map()};if(PRE_VIEW.m.size>400)PRE_VIEW.m.clear();/* v39: the sign-in card copy depends on whether codes can be delivered right now */const ck=PRE_AUTHV.has(v)?v+"|"+JSON.stringify(AUTH.methods()):sub?v+"|"+sub:v;if(PRE_VIEW.m.has(ck))return PRE_VIEW.m.get(ck);const save=api.DB;let h=null;
  try{if((PRE_VIEWS.has(v)||v==="hire")&&api.VIEWS&&api.VIEWS[v]){try{vm.runInContext("V4N={};V4Q=0",ctx)}catch(e){}
   if(PRE_AUTHV.has(v)){try{vm.runInContext("AUTHM="+JSON.stringify(AUTH.methods()),ctx)}catch(e){}}
+  if(v==="estimate"){try{vm.runInContext(EST57_RESET,ctx)}catch(e){}}
   const s=JSON.parse(JSON.stringify(snapshot(null)));s.me=null;s.theme="light";s.recent=[];api.DB=s;
   let out=String(api.VIEWS[v](sub||null,{})||"");if(PRE_AUTHV.has(v)){if(v==="signup"&&PRE_LOGINF&&!out.includes('id="loginf"')){const k=out.indexOf('<div class="authgrid');if(k>=0)out=out.slice(0,k)+PRE_LOGINF+out.slice(k)}
    // the same password fields build-live.js adds to the browser's sign-up forms (cu-p, pms-p), so the first paint matches
@@ -460,9 +464,9 @@ function preDash(req,h){if(!sessionUid(req))return h;const body=dashHtml(req);if
 // v50 perf: signed-in /office/<tab> and /project/<id> get the same treatment as a signed-in /dash (mobile Lighthouse was
 // 83-85 on Office > Reports and a project page, LCP ~4.3 s: the page text waited for all app JS). Rendered by the same
 // VIEWS the browser runs, from that person's own snapshot (the same data /api/state sends them). Never cached.
-const PRE_SIGNED=new Set(["office","project"]);
+const PRE_SIGNED=new Set(["office","project","estimate"]);
 function signedHtml(req,v,arg,q){const uid=sessionUid(req);if(!uid||!PRE_SIGNED.has(v)||!api.VIEWS||!api.VIEWS[v])return null;const save=api.DB;let h=null;
- try{try{vm.runInContext("V4N={};V4Q=0",ctx)}catch(e){}
+ try{try{vm.runInContext("V4N={};V4Q=0",ctx)}catch(e){}if(v==="estimate"){try{vm.runInContext(EST57_RESET,ctx)}catch(e){}}
   const st=JSON.parse(JSON.stringify(snapshot(uid)));st.theme="light";if(!Array.isArray(st.recent))st.recent=[];api.DB=st;
   const out=String(api.VIEWS[v](arg,q)||"");
   if(out&&!/<script/i.test(out)&&/<h1[\s>]/.test(out))h=prettyHrefs(typeof ctx.IMGSET==="function"?String(ctx.IMGSET(out)):out)}
@@ -874,6 +878,7 @@ const server=http.createServer(async(req,res)=>{
     const sg=!dash&&PRE_SIGNED.has(v)&&!!sessionUid(req)&&(/^\/(office|project)\/([\w-]{1,40})\/?$/.exec(p)||[])[2];let sgq=null;
     if(sg){sgq={};for(const [k,val] of url.searchParams){if(k in sgq||val.length>80||!/^[a-z]{1,12}$/.test(k)){sgq=null;break}sgq[k]=val}}
     if(sg&&sgq)return sendHtml(res,req,200,preSigned(req,html,v,sg,sgq),{"Cache-Control":"no-store"});
+    if(v==="estimate"&&sessionUid(req)&&!url.search){const em=/^\/estimate(?:\/([\w-]{1,40}))?\/?$/.exec(p);if(em)return sendHtml(res,req,200,preSigned(req,html,"estimate",em[1]||null,{}),{"Cache-Control":"no-store"})}
     // v42 (SW-101): signed-in /account fetches its sign-in methods from <head> next to /api/state (the client used to block on a synchronous XHR for them).
     if(v==="account"&&sessionUid(req)&&/^\/account\/?$/.test(p)){const hk='<script>window.__STP=fetch(';const k=html.indexOf(hk);if(k>=0)html=html.slice(0,k)+'<script>window.__ACP=fetch("/api/account",{credentials:"same-origin"}).then(function(r){return r.json()}).catch(function(){return null})</script>'+html.slice(k)}
     return sendHtml(res,req,200,dash?preDash(req,html):v==="prices"?prePrices(req,html):v==="find"&&/^\/find\/?$/.test(p)?preFind(req,html,url.search):PRE_VIEWS.has(v)&&/^\/[a-z]+\/?$/.test(p)&&!url.search?preView(req,html,v):html,dash?{"Cache-Control":"no-store"}:undefined)}

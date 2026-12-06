@@ -105,6 +105,20 @@ const SERVERS=[];let br=null;
   const g=await p.evaluate(()=>{const o=[];for(const cat of Object.keys(EST_BASE))for(const size of ["small","medium","large","major"]){const r=estimateRange({cat,size,urg:"soon",zip:"78704"});o.push([cat,size,r.low,r.high])}return o});
   ok(g.every(([,,l,h])=>l>0&&h>=l&&h/l<=2.7),"every trade and size gives a range about 2.6x wide at most (rounding)",J(g.filter(([,,l,h])=>!(l>0&&h/l<=2.7)).slice(0,5)));
   await c.close()}
+
+ // --- QA deep batch 2 idea 1: /estimate paints from the first HTML (signed out and signed in), and the form still works
+ {let r=await req(L.port,"GET","/estimate",H);ok(r.status===200&&/<div id="pre11"><section class="v2page">/.test(r.body)&&/Snap it\. Describe it\. Get a ballpark\./.test(r.body)&&/id="estf"/.test(r.body),"signed-out /estimate arrives prerendered (heading and form in the first HTML)");
+  const ck=await login(L,"demo-homeowner@sawyer.test");const st=stateOf(await req(L.port,"GET","/api/state",{Cookie:ck}));const e=(st.estimates||[]).find(x=>x.uid===st.me);
+  r=await req(L.port,"GET","/estimate/"+e.id,Object.assign({Cookie:ck},H));ok(r.status===200&&/<div id="pre11">/.test(r.body)&&/Your ballpark estimate/.test(r.body)&&/id="estOut"/.test(r.body)&&/no-store/.test(r.headers["cache-control"]||""),"signed-in /estimate/<id> arrives prerendered from that person's data, no-store",r.headers["cache-control"]);
+  // the form's default ZIP is each person's own (the server's form state is reset per page)
+  const su=await req(L.port,"POST","/api/signup",JH,J({kind:"customer",password:"v57-correct-horse",data:{name:"Sea Tull",email:"v57ho-"+run+"@example.com",zip:"98101"}}));const ck2=sigCk(su);
+  const sel=b=>(/<select id="es-zip"[\s\S]*?<\/select>/.exec(b)||[""])[0].match(/<option[^>]*selected[^>]*value="(\d+)"|<option[^>]*value="(\d+)"[^>]*selected/)||[];
+  const z2=sel((await req(L.port,"GET","/estimate",Object.assign({Cookie:ck2},H))).body),z1=sel((await req(L.port,"GET","/estimate",Object.assign({Cookie:ck},H))).body);
+  ok(ck2&&(z2[1]||z2[2])==="98101"&&(z1[1]||z1[2])==="78704","each signed-in prerender picks that person's own ZIP",J([z2,z1]));
+  const c=await ctxOf(390,ck);const p=await c.newPage();const errs=[];p.on("pageerror",x=>errs.push(x.message));await p.goto(L.B+"/estimate",{waitUntil:"networkidle"});await p.waitForTimeout(800);
+  await p.selectOption("#es-cat","Siding & Exterior");await p.fill("#es-desc","Fascia board pulling away over the garage");await p.waitForTimeout(900);
+  const tx=await p.evaluate(()=>(document.getElementById("estOut")||{}).innerText||"");ok(/fascia and soffit repair/i.test(tx)&&!errs.length,"after the app takes over, the form updates the live estimate",tx.slice(0,200)+J(errs));
+  await c.close()}
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v57-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}
