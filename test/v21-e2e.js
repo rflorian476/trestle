@@ -91,7 +91,7 @@ let LOCAL=null,PUB=null,br=null;
   const cm=home.match(/<link rel="stylesheet" href="(\/css\/app\.[0-9a-f]{10}\.css)">/);ok(!!cm,"home links one hashed stylesheet",home.slice(0,400));
   if(cm){const c=await req(LOCAL.port,"GET",cm[1],{"Accept-Encoding":"br"});ok(c.status===200&&/text\/css/.test(c.headers["content-type"])&&/max-age=31536000/.test(c.headers["cache-control"])&&/immutable/.test(c.headers["cache-control"]),"stylesheet is served as immutable text/css",c.status+" "+c.headers["cache-control"]);
    const css=c.body;ok(/--bg:#F(8F6F1|7F6F3)/i.test(css)&&/--acc:#AE4718/i.test(css)&&/#0F2A44/i.test(css)&&/Plus Jakarta Sans/.test(css),"final Linen & Navy tokens and Plus Jakarta Sans are in the CSS");
-   ok(!/--bg:#F7F6F3/i.test(css)&&!/--bg:#FFFFFF/i.test(css)&&!/--acc:#B5532F/i.test(css)&&!/--acc:#C2531E/i.test(css),"historic :root theme values that were always overridden are gone");
+   ok((css.match(/--bg:#/gi)||[]).length===1&&!/--bg:#FFFFFF/i.test(css)&&!/--acc:#B5532F/i.test(css)&&!/--acc:#C2531E/i.test(css),"historic :root theme values that were always overridden are gone");
    ok(/font-family:"?Sawyer WM"?[^}]*font-display:swap/.test(css)&&!/font-display:block/.test(css),"Sawyer wordmark font uses font-display: swap");
    const bad=await req(LOCAL.port,"GET","/css/app.0000000000.css");ok(bad.status===404,"unknown stylesheet hash is 404")}
   const im=await req(LOCAL.port,"GET","/img/t-roofing-sm.webp");const ma=+((im.headers["cache-control"]||"").match(/max-age=(\d+)/)||[])[1];

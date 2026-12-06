@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.39.0
+# Sawyer (beta) — v2.40.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.39.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.40.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,18 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v57: signed-in offline home, one offline message, faster photo-to-quote, tighter ballparks, clearer traveler sign-up
+
+- **One offline message (QA v56 idea 1, src/v8.js).** The old "You're offline. Saved pages still open…" toast is retired; the slim navy "You're offline" bar (v56) says it and stays until the connection is back. "Back online" still toasts (not on the marked offline shell, which reloads itself).
+- **Offline home keeps you signed in (QA v56 idea 2, server.js SW, src/v57.js).** An offline reload of `/` (or any public page) while signed in still serves the cached public shell (the worker never stores a signed-in page, SW-108), now marked `data-s57="<first name>"` from the v56 `sawyer-session` flag. The app swaps the guest Sign in / Join as a pro links (header, menu, phone tabs) for a small signed-in chip (initial and first name, linking to `/dash`). Sign-out clears it as before. SW cache `sawyer-v57`.
+- **Photo placeholder shimmer (QA v56 idea 3, src/v57.css).** While a lazy home photo is still loading, its two-color placeholder gets a light moving shimmer (a mask band; `.ph57` only on images not yet loaded). None with `prefers-reduced-motion`; loaded photos don't animate.
+- **Faster /estimate (QA deep batch 2 idea 1).** Photo-to-quote is prerendered: signed out from the public snapshot (like `/signup`), signed in (`/estimate`, `/estimate/<id>`) from that person's own snapshot (like `/office`, `no-store`), with the server's form state reset per page. Local mobile Lighthouse 87-88 (LCP ~3.9 s) -> 100 (LCP ~1.1 s).
+- **Tighter ballparks (QA deep batch 2 idea 2).** 15 more common jobs have their own typical installed cost (fascia/soffit, gutters, siding repair vs replacement, roof repair, interior/exterior painting, drywall patch, fixtures/drains, outlets/fixtures, HVAC repair, new deck vs deck repair, masonry repair, windows). The final range is the usual spread for the size picked and never wider than about 2.6x; the breakdown says so. A matched job also keeps the description factors (height/access, permit, older home, premium materials, hidden damage) that v14's job ranges used to drop. A medium fascia job in Austin is $760-$1,650 (was $1,450-$8,650). Same rules feed the price guide, request wizard and quote check.
+- **Traveler profile (QA deep batch 2 idea 3).** "States you'll work in" and Availability are labeled Required with a hint; a first submit with either missing flags both inline, scrolls to the first and focuses it, and sends nothing.
+- **Quick fixes (QA deep batch 1).** One house linen `#F7F6F3` (the app used `#F8F6F1`); `/login` and `/signin` 301 to `/signup` (keeping `?next=`); `/jobs/new` 301s to `/post`.
+- **JS budget.** The first `VIEWS.travel` / `tcall` / `traveler` in `src/v5.js` (always replaced by `v6.js`) are removed; app JS 1,113,964 bytes (budget 1,120,000).
+- **Tests.** `test/v57-e2e.js` (55 suites in `test/run-all.sh`). Version 2.40.0.
 
 ## v56: honest offline pages for signed-in people, offline bar, home photo polish, "Dates not set"
 

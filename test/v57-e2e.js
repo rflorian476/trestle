@@ -1,6 +1,8 @@
 // v57 end-to-end. Self-contained. Covers health 2.40.0-sawyer / SW cache sawyer-v57 (or later) and the v57 round:
 // QA v56 ideas (no old offline toast next to the navy bar; an offline reload of / while signed in keeps signed-in chrome; a light
-// shimmer on the home photo placeholders, off with reduced motion).
+// shimmer on the home photo placeholders, off with reduced motion); QA deep batch 2 (tighter photo-to-quote ranges, /estimate
+// prerendered signed out and signed in, traveler profile states/availability marked required and flagged together); QA deep
+// batch 1 quick fixes (one house linen #F7F6F3, /login and /signin -> /signup, /jobs/new -> /post).
 // Usage: node test/v57-e2e.js [shots dir]
 const {spawn}=require("child_process"),http=require("http"),fs=require("fs"),os=require("os"),path=require("path"),zlib=require("zlib"),vm=require("vm"),{chromium}=require("playwright");
 const ROOT=path.join(__dirname,"..");
@@ -41,8 +43,9 @@ const SERVERS=[];let br=null;
 
  // --- version / SW cache / SW logic
  {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));
-  ok(/^2\.(39|[4-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports the package.json Sawyer version, 2.39.0 or later",J(hz));
-  const sw=await req(L.port,"GET","/sw.js");ok(sw.status===200&&/const C="sawyer-v(5[6-9]|[6-9]\d)"/.test(sw.body),"service worker cache is sawyer-v56 or later");
+  ok(/^2\.([4-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports the package.json Sawyer version, 2.40.0 or later",J(hz));
+  const sw=await req(L.port,"GET","/sw.js");ok(sw.status===200&&/const C="sawyer-v(5[7-9]|[6-9]\d)"/.test(sw.body),"service worker cache is sawyer-v57 or later");
+  ok(/data-s57/.test(sw.body)&&/mark56\(x,s\)/.test(sw.body),"the worker marks the offline public shell with the signed-in first name");
   ok(/sawyer-session/.test(sw.body)&&/offNav56/.test(sw.body)&&!/\.catch\(\(\)=>caches\.match\("\/"\)\)\);return\}/.test(sw.body),"SW-118: a failed navigation goes through offNav56 (no bare fallback to the public shell)");
   ok(/You're offline · Sawyer/.test(sw.body)&&/Content-Security-Policy/.test(sw.body),"the worker carries the themed offline page with its own CSP")}
 
