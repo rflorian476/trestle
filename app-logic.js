@@ -7033,7 +7033,8 @@ if(typeof document<"u"&&document.addEventListener){
    the whole Siding & Exterior spread. (1) More common jobs get their own typical installed cost (added to v14's V14JOBS, so the
    request wizard, price guide, stored job range and quote check keep agreeing). (2) The final range is the usual spread for the
    size picked: a matched job uses the low, middle or high part of its range by size; a trade-wide range keeps its middle; and no
-   range is wider than 2.6x (high / low). The breakdown says so. */
+   range is wider than 2.6x (high / low). The breakdown says so. A matched job also keeps the description factors v14 dropped
+   (height / access, permit, older home, premium materials, hidden damage; not repair/replace, which the job already says). */
 if(typeof V14JOBS!=="undefined")V14JOBS.push([["Siding & Exterior","Carpentry","Roofing"],/fascia|soffit/,600,2400,"fascia and soffit repair"],[["Siding & Exterior","Roofing"],/gutter/,700,2400,"gutter work"],
  [["Siding & Exterior"],/(replace|new|full|whole)\b.{0,24}siding|siding (replace|replacement|install)/,9000,22000,"siding replacement"],[["Siding & Exterior"],/siding/,500,2200,"siding repair"],
  [["Roofing"],/leak|shingle|flashing|repair/,400,1800,"roof repair"],[["Painting"],/exterior|whole house|outside/,3000,8000,"exterior painting"],[["Painting"],/\broom\b|bedroom|interior|\bwalls?\b|ceiling/,400,1400,"interior room painting"],
@@ -7041,7 +7042,7 @@ if(typeof V14JOBS!=="undefined")V14JOBS.push([["Siding & Exterior","Carpentry","
  [["HVAC"],/repair|not (cooling|heating)|tune[- ]?up|service/,200,900,"HVAC repair or tune-up"],[["Decks & Docks"],/new deck|deck (build|install)|build a deck/,8000,24000,"new deck"],[["Decks & Docks"],/deck (repair|boards?)|rotten board/,500,2500,"deck repair"],
  [["Concrete & Masonry"],/tuck ?point|chimney|brick repair/,600,3000,"masonry repair"],[["Windows & Glass"],/window (replace|replacement)|new windows?/,600,1500,"window replacement (each)"]);
 if(typeof estimateRange==="function"){const oe57=estimateRange,B57={small:[0,.55],medium:[.2,.75],large:[.45,1],major:[.6,1]};
- estimateRange=function(o){const r=oe57(o);try{o=o||{};const lo=r.low,hi=r.high;if(!(lo>0&&hi>lo*1.6))return r;const b=r.job?B57[o.size]||B57.medium:[.15,.85],R=hi/lo,rd=n=>n<1000?Math.round(n/10)*10:Math.round(n/50)*50;
+ estimateRange=function(o){const r=oe57(o);try{o=o||{};if(r.job&&!r.kw57){const d=String(o.desc||"").toLowerCase();let k=1;EST_KW.forEach(([re,x,t],i)=>{if(i!==3&&i!==4&&re.test(d)){k*=x;r.factors.push({k:"From your description: "+t,x})}});if(k!==1){const rd=n=>n<1000?Math.round(n/10)*10:Math.round(n/50)*50;r.low=rd(r.low*k);r.high=rd(r.high*k);r.mult=Math.round(r.mult*k*100)/100}r.kw57=1}const lo=r.low,hi=r.high;if(!(lo>0&&hi>lo*1.6))return r;const b=r.job?B57[o.size]||B57.medium:[.15,.85],R=hi/lo,rd=n=>n<1000?Math.round(n/10)*10:Math.round(n/50)*50;
   let L=lo*Math.pow(R,b[0]),H=lo*Math.pow(R,b[1]);if(H/L>2.6){const g=Math.sqrt(L*H);L=g/1.59;H=g*1.59}
   r.low=rd(L);r.high=rd(H);r.factors=(r.factors||[]).concat([{k:"Usual spread for "+(r.job&&EST_SIZE[o.size]?"a "+EST_SIZE[o.size][1].split(" /")[0].toLowerCase()+" job":"this job"),v:money(r.low)+"–"+money(r.high)}])}catch(e){}return r}}
 /* QA deep batch 2 idea 3: the traveler profile's "States you'll work in" chip grid and "Available now" / date are required, but
@@ -7052,7 +7053,7 @@ if(typeof VIEWS!=="undefined"&&VIEWS.travme){const vt57=VIEWS.travme;VIEWS.travm
   .replace(`<fieldset data-field="states"><legend>States you'll work in</legend>`,`<fieldset data-field="states" aria-describedby="s57h"><legend>States you'll work in <span class="req57">Required</span></legend><p class="small muted h57" id="s57h">Pick at least one state, or Anywhere.</p>`)
   .replace(`<fieldset><legend>Availability</legend>`,`<fieldset data-field="avail57" aria-describedby="a57h"><legend>Availability <span class="req57">Required</span></legend><p class="small muted h57" id="a57h">Switch on Available now, or pick the date you're free.</p>`)}}
 if(typeof AFTER!=="undefined"&&AFTER.travme&&typeof document<"u"){const at57=AFTER.travme;AFTER.travme=function(){const r=at57.apply(this,arguments);try{const f=document.getElementById("tmf");if(!f||!f.onsubmit||f.__t57)return r;f.__t57=1;const os=f.onsubmit;
-  const G=[["states",()=>!f.querySelector('input[name="states"]:checked'),"Pick at least one state you'll work in, or Anywhere."],["avail57",()=>!f.querySelector('input[name="availNow"]:checked')&&!(f.querySelector('input[name="availDate"]')||{}).value,"Switch on Available now, or add the date you're available."]];
+  const G=[["states",()=>!f.querySelector('input[name="states"]:checked'),"Pick the states you'll work in, or Anywhere."],["avail57",()=>!f.querySelector('input[name="availNow"]:checked')&&!(f.querySelector('input[name="availDate"]')||{}).value,"Switch on Available now, or add the date you're available."]];
   const clr=fs=>{fs.removeAttribute("aria-invalid");const x=fs.querySelector(".e57");if(x)x.remove();fs.setAttribute("aria-describedby",fs.getAttribute("aria-describedby").replace(/ ?e57-\w+/,""))};
   f.addEventListener("change",e=>{const fs=e.target.closest&&e.target.closest("fieldset[aria-invalid]");if(fs&&fs.querySelector(".e57"))clr(fs)});
   f.onsubmit=function(e){let first=null;for(const [k,miss,msg] of G){const fs=f.querySelector(`fieldset[data-field="${k}"]`);if(!fs)continue;if(fs.querySelector(".e57"))clr(fs);if(!miss())continue;
