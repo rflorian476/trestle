@@ -94,7 +94,8 @@
 @media(max-width:600px){.o7-body{padding-top:14px}}
 .nf13{text-align:center;padding:72px 16px}.nf13 h1{font-size:clamp(26px,3vw,34px);margin:12px 0 6px}.nf13 .row{justify-content:center;margin-top:18px}.nf13>svg{color:#C2531E}
 /* QA SW-013: Linen & Navy is the last word in the light theme (linen page, white cards, navy ink, copper accent) */
-:root:root{--bg:#F8F6F1;--surface2:#F2EFE8;--acc:#C2531E;--line:#E6E1D8}
+/* v57: one house linen, #F7F6F3 (it was #F8F6F1 here and #F7F6F3 on the legal, contact and offline pages and in theme-color) */
+:root:root{--bg:#F7F6F3;--surface2:#F2EFE8;--acc:#C2531E;--line:#E6E1D8}
 :root:root body{background:var(--bg)}
 .v4hero{background:radial-gradient(1200px 520px at 85% 10%,rgba(194,83,30,.07),transparent 60%),linear-gradient(180deg,#F6F1E8 0%,var(--bg) 100%)}
 .v13band{background:#fff}

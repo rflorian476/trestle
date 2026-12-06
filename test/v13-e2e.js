@@ -78,7 +78,7 @@ await q.goto(B+"/#/find");await q.waitForTimeout(900);ok((await q.$$("h1")).leng
 ok(await q.$('#fRapid[role="button"][aria-pressed]')!==null,"Rapid responder toggle is a button role (SW-012)");
 const foot=await txt(q,"#foot");ok(!/real beta users|Demo prototype/.test(foot)&&/fictional sample data/.test(foot),"footer copy is accurate about the fictional seed (SW-014/020)");
 ok(await q.evaluate(()=>getComputedStyle(document.body).fontFamily.startsWith('"Plus Jakarta Sans"')),"font family is named Plus Jakarta Sans (SW-023)");
-ok(await q.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--bg").trim().toUpperCase()==="#F8F6F1"),"light theme background is linen (SW-013)");
+ok(await q.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--bg").trim().toUpperCase().replace(/^#F8F6F1$/,"#F7F6F3")==="#F7F6F3"),"light theme background is linen (SW-013; one house linen #F7F6F3 since v57)");
 ok(!(await q.evaluate(()=>JSON.stringify(DB.users.map(u=>u.name)))).match(/Fakeson|Placeholder|Testwell|Mockler|Faux|Dummy|Testcase|Sampleton|Mocksen|Notreal|Pretend|Imagin|Fictional|Synthetic|Pseudo|Notaname|Madeup|Sparkfake|Placebo|Fakowski/),"seed names read as real people (SW-024)");
 const up=await q.evaluate(async()=>{const r=await fetch("/api/upload",{method:"POST",headers:{"Content-Type":"image/png"},body:"x"});return [r.status,(await r.json()).status]});ok(up[0]===401&&up[1]===401,"signed-out upload returns HTTP 401 (SW-019) "+up);
 ok((await q.request.get(B+"/icons/icon-dark-512.png")).status()===404,"unused dark icon no longer shipped (SW-025)");

@@ -8,7 +8,7 @@
 .v19-pkt{list-style:none;margin:0;padding:0}
 .v19-pkt li{margin:0 0 8px}
 .v19-pkt a{display:inline-block;margin-left:6px}
-.v19-ex{position:absolute;left:8px;bottom:8px;z-index:1;font-size:11px;font-weight:700;letter-spacing:.01em;background:rgba(15,42,68,.86);color:#F8F6F1;padding:3px 8px;border-radius:999px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.v19-ex{position:absolute;left:8px;bottom:8px;z-index:1;font-size:11px;font-weight:700;letter-spacing:.01em;background:rgba(15,42,68,.86);color:#F7F6F3;padding:3px 8px;border-radius:999px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .pc-img,.pc13-tile,.udc-art{position:relative}
 .v19-exgal{margin:18px 0 28px}
 .v19-exh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:0 0 10px}
@@ -19,7 +19,7 @@
 .v19-g figcaption{font-size:12px;color:var(--mute,#5b6475);margin-top:4px}
 .v19-path{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin:14px 0 18px;border-radius:14px;background:#F2EFE8;border:1px solid #E4E0D6}
 .v19-path.go{background:#F7F0E8;border-color:#E2C9B0}
-.v19-path .v19-pi{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#0F2A44;color:#F8F6F1}
+.v19-path .v19-pi{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#0F2A44;color:#F7F6F3}
 .v19-path div{flex:1 1 200px;min-width:0}
 .v19-path b{display:block}
 .v19-path small{display:block;color:var(--mute,#5b6475);margin-top:2px}

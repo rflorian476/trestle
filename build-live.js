@@ -85,7 +85,7 @@ html=rep(html,"</style></head>",`.betabar{text-align:center;padding:7px 12px}
 // (lib/css-dedupe.js), so the final Linen & Navy tokens are the only ones left. Repeat views reuse the cached file.
 {const m=html.match(/<style>([\s\S]*?)<\/style>/);if(!m)throw new Error("style block missing");
  const r=require("./lib/css-dedupe.js").dedupe(m[1]);let css=r.css;
- if(!/--bg:#F8F6F1/i.test(css)||!/--acc:#AE4718/i.test(css)||!/#0F2A44/i.test(css))throw new Error("final Linen & Navy tokens missing from CSS");
+ if(!/--bg:#F7F6F3/i.test(css)||!/--acc:#AE4718/i.test(css)||!/#0F2A44/i.test(css))throw new Error("final Linen & Navy tokens missing from CSS");
  if(/font-family:"?Sawyer WM"?[^}]*font-display:block/.test(css))throw new Error("wordmark font must not use font-display:block");
  const dir=path.join(__dirname,"public/css");fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
  const f="app."+require("crypto").createHash("sha256").update(css).digest("hex").slice(0,10)+".css";fs.writeFileSync(path.join(dir,f),css);

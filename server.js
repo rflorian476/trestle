@@ -854,6 +854,9 @@ const server=http.createServer(async(req,res)=>{
   // when that page exists, keeping the query string. Anything that still doesn't parse falls through to the real 404.
   if((req.method==="GET"||req.method==="HEAD")&&/^\/hire(\/|$)/i.test(p)&&/[A-Z]/.test(p)){const hp=p.toLowerCase().replace(/^\/hire\/?/,"").split("/").filter(Boolean).join("/");let parse=null;try{parse=vm.runInContext("h45Parse",ctx)}catch(e){}
    let okp=false;try{okp=!!(parse&&parse(hp))}catch(e){}if(okp&&/^[a-z0-9/-]*$/.test(hp)){res.writeHead(301,{Location:"/hire"+(hp?"/"+hp:"")+(url.search||""),"Cache-Control":"public, max-age=3600"});return res.end()}}
+  // v57 (QA deep batch 1 ideas 8 and 9): /login (and /signin) go to the sign-in page, /jobs/new to the request form, instead of a 404
+  // and a soft-200 copy of the job board. The query string is kept (e.g. ?next=).
+  if((req.method==="GET"||req.method==="HEAD")&&/^\/(?:log-?in|sign-?in|jobs\/new)\/?$/i.test(p)){res.writeHead(301,{Location:(/jobs/i.test(p)?"/post":"/signup")+(url.search||""),"Cache-Control":"public, max-age=3600"});return res.end()}
   if(req.method==="GET"){const v=viewRoute(p);
    // v22: /pro/<id> is the same profile as /p/<id> (title, description, cover prerender, slim state); canonical stays /p/<id>
    if(v==="pro"){const pm=/^\/pro\/([A-Za-z0-9_-]{1,40})\/?$/.exec(p);if(pm){const html=SEO_PAGE(req,"p",pm[1]);if(html)return sendHtml(res,req,200,html)}}

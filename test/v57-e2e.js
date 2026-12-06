@@ -134,6 +134,14 @@ const SERVERS=[];let br=null;
   o=await p.evaluate(()=>document.querySelectorAll("#tmf .e57").length);ok(o===0,"picking a state and Available now clears both messages",o);
   await p.click("#tmGo");await p.waitForTimeout(1500);o=await p.evaluate(()=>({u:location.pathname,trav:!!(me()&&me().trav)}));
   ok(o.trav&&/\/traveler\//.test(o.u)&&!errs.length,"then the profile saves",J(o)+J(errs));await c.close()}
+
+ // --- QA deep batch 1 ideas 5, 8, 9: one house linen; /login and /jobs/new go somewhere useful
+ {for(const [u,to] of [["/login","/signup"],["/login?next=/bills","/signup?next=/bills"],["/signin","/signup"],["/jobs/new","/post"]]){const r=await req(L.port,"GET",u,H);ok(r.status===301&&r.headers.location===to,u+" -> 301 "+to,r.status+" "+r.headers.location)}
+  ok((await req(L.port,"GET","/jobs",H)).status===200,"/jobs is still the job board");
+  const html=(await req(L.port,"GET","/",H)).body;const cssf=(/\/css\/app\.[0-9a-f]{10}\.css/.exec(html)||[])[0];const css=(await req(L.port,"GET",cssf)).body;
+  ok(/--bg:#F7F6F3/i.test(css)&&!/#F8F6F1/i.test(css),"the app CSS uses the one house linen #F7F6F3 (no #F8F6F1 left)");
+  const c=await ctxOf(390);const p=await c.newPage();const bg=[];for(const u of ["/","/contact","/terms"]){await p.goto(L.B+u,{waitUntil:"domcontentloaded"});await p.waitForTimeout(300);bg.push(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor))}
+  ok(bg.every(x=>x==="rgb(247, 246, 243)"),"home, contact and terms share the same linen background",J(bg));await c.close()}
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v57-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}
