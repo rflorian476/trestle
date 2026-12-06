@@ -7021,6 +7021,14 @@ if(typeof document<"u"&&typeof window<"u"&&document.getElementById){
  if(typeof SHELL==="function"){const sh57=SHELL;SHELL=function(){const r=sh57.apply(this,arguments);s57();return r}}
  if(typeof natTabs==="function"){const nt57=natTabs;natTabs=function(){const r=nt57.apply(this,arguments);s57();return r}}
  window.__s57=s57}
+/* QA v56 idea 3: while a lazy home photo is still on its way, its two-color placeholder (v56 .ph56) gets a slow, light shimmer so
+   it reads as loading rather than a stuck block. Only images still loading get .ph57 (so a photo never shimmers once it is
+   there); it comes off on load or error. No shimmer at all with prefers-reduced-motion (src/v57.css). */
+if(typeof document<"u"&&document.addEventListener){
+ const off57=e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("ph57"))t.classList.remove("ph57")};
+ document.addEventListener("load",off57,true);document.addEventListener("error",off57,true);
+ const ph57=()=>{try{document.querySelectorAll("img.ph56:not(.ph57)").forEach(i=>{if(!(i.complete&&i.naturalWidth))i.classList.add("ph57")})}catch(e){}};
+ const or57b=render;render=function(){const r=or57b.apply(this,arguments);ph57();return r};window.__ph57=ph57}
 
 boot();
 ;globalThis.__api={get DB(){return DB},set DB(v){DB=v},A,seed,KEY,VIEWS};

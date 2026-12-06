@@ -79,6 +79,19 @@ const SERVERS=[];let br=null;
   ok(x.mark&&x.s57===null&&!x.chip,"after sign-out, offline / is the plain guest home (no name)",J(x));
   await c.close()}
 
+ // --- QA v56 idea 3: shimmer on the photo placeholders while loading, none with reduced motion, none once loaded
+ for(const rm of ["no-preference","reduce"]){
+  const c=await ctxOf(390);const p=await c.newPage();await p.emulateMedia({reducedMotion:rm});
+  let release;const gate=new Promise(r=>release=r);await p.route(/\/img\/(pro-1|tr-panel|home-ext|tr-wire)/,rt=>gate.then(()=>rt.continue().catch(()=>{})));
+  await p.goto(L.B+"/",{waitUntil:"domcontentloaded"});await p.waitForSelector("#homeProof img");await p.waitForFunction(()=>typeof window.__ph57==="function");
+  await p.evaluate(()=>document.getElementById("homeProof").scrollIntoView());await p.waitForTimeout(500);
+  const im=()=>p.evaluate(()=>[...document.querySelectorAll("#homeProof img")].map(e=>({c:e.className,an:getComputedStyle(e).animationName,st:e.getAttribute("style")||""})));
+  let a=await im();
+  if(rm==="no-preference"){ok(a.length===3&&a.every(o=>/ph57/.test(o.c)&&o.an==="ph57"&&/^background:linear-gradient/.test(o.st)),"loading photos shimmer over their own color placeholder",J(a));await p.screenshot({path:path.join(SH,"v57-shimmer-390.png")})}
+  else ok(a.length===3&&a.every(o=>o.an==="none"),"prefers-reduced-motion: no shimmer",J(a));
+  release();await p.waitForFunction(()=>[...document.querySelectorAll("#homeProof img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});await p.waitForTimeout(300);a=await im();
+  ok(a.every(o=>!/ph57/.test(o.c)&&o.an==="none"),rm+": once the photos arrive, no shimmer",J(a));await c.close()}
+
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v57-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}

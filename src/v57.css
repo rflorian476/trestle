@@ -1,0 +1,6 @@
+/* ===== v57: a light shimmer on the home photo placeholders while the photo is still loading (QA v56 idea 3). A moving mask band
+   lets the card behind show through a little; it is only on images that haven't arrived (.ph57, src/v57.js) and is off for
+   anyone who prefers reduced motion. */
+@media (prefers-reduced-motion:no-preference){.ph56.ph57{-webkit-mask-image:linear-gradient(100deg,#000 38%,rgba(0,0,0,.7) 50%,#000 62%);mask-image:linear-gradient(100deg,#000 38%,rgba(0,0,0,.7) 50%,#000 62%);-webkit-mask-size:300% 100%;mask-size:300% 100%;animation:ph57 1.6s linear infinite}}
+@keyframes ph57{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.ph56:not(.ph57){animation:none}
