@@ -92,6 +92,19 @@ const SERVERS=[];let br=null;
   release();await p.waitForFunction(()=>[...document.querySelectorAll("#homeProof img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});await p.waitForTimeout(300);a=await im();
   ok(a.every(o=>!/ph57/.test(o.c)&&o.an==="none"),rm+": once the photos arrive, no shimmer",J(a));await c.close()}
 
+
+ // --- QA deep batch 2 idea 2: tighter photo-to-quote ranges
+ {const ck=await login(L,"demo-homeowner@sawyer.test");
+  const r=await act(ck,"saveEstimate",[{cat:"Siding & Exterior",size:"medium",urg:"soon",zip:"78704",desc:"Fascia board pulling away from the roof edge over the garage"}]);const id=r.json&&r.json.res&&r.json.res.id;
+  const e=(stateOf(await req(L.port,"GET","/api/state",{Cookie:ck})).estimates||[]).find(x=>x.id===id);
+  ok(e&&e.low>=500&&e.high<=2500&&e.high/e.low<=2.6,"a medium fascia job gets a fascia-sized range, at most 2.6x wide (was $1,450–$8,650)",J(e&&{low:e.low,high:e.high}));
+  const c=await ctxOf(390,ck);const p=await c.newPage();await p.goto(L.B+"/estimate/"+id,{waitUntil:"networkidle"});await p.waitForTimeout(600);
+  const tx=await p.evaluate(()=>(document.getElementById("estOut")||document.body).innerText);
+  ok(/fascia and soffit repair/i.test(tx)&&/Usual spread for a medium job/.test(tx),"the breakdown names the matched job and the size spread",tx.slice(0,300));
+  await p.screenshot({path:path.join(SH,"v57-estimate-fascia-390.png")});
+  const g=await p.evaluate(()=>{const o=[];for(const cat of Object.keys(EST_BASE))for(const size of ["small","medium","large","major"]){const r=estimateRange({cat,size,urg:"soon",zip:"78704"});o.push([cat,size,r.low,r.high])}return o});
+  ok(g.every(([,,l,h])=>l>0&&h>=l&&h/l<=2.7),"every trade and size gives a range about 2.6x wide at most (rounding)",J(g.filter(([,,l,h])=>!(l>0&&h/l<=2.7)).slice(0,5)));
+  await c.close()}
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v57-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}

@@ -7029,6 +7029,21 @@ if(typeof document<"u"&&document.addEventListener){
  document.addEventListener("load",off57,true);document.addEventListener("error",off57,true);
  const ph57=()=>{try{document.querySelectorAll("img.ph56:not(.ph57)").forEach(i=>{if(!(i.complete&&i.naturalWidth))i.classList.add("ph57")})}catch(e){}};
  const or57b=render;render=function(){const r=or57b.apply(this,arguments);ph57();return r};window.__ph57=ph57}
+/* QA deep batch 2 idea 2: tighter photo-to-quote (and price guide) ranges. A "medium fascia" request came back $1,450-$8,650,
+   the whole Siding & Exterior spread. (1) More common jobs get their own typical installed cost (added to v14's V14JOBS, so the
+   request wizard, price guide, stored job range and quote check keep agreeing). (2) The final range is the usual spread for the
+   size picked: a matched job uses the low, middle or high part of its range by size; a trade-wide range keeps its middle; and no
+   range is wider than 2.6x (high / low). The breakdown says so. */
+if(typeof V14JOBS!=="undefined")V14JOBS.push([["Siding & Exterior","Carpentry","Roofing"],/fascia|soffit/,600,2400,"fascia and soffit repair"],[["Siding & Exterior","Roofing"],/gutter/,700,2400,"gutter work"],
+ [["Siding & Exterior"],/(replace|new|full|whole)\b.{0,24}siding|siding (replace|replacement|install)/,9000,22000,"siding replacement"],[["Siding & Exterior"],/siding/,500,2200,"siding repair"],
+ [["Roofing"],/leak|shingle|flashing|repair/,400,1800,"roof repair"],[["Painting"],/exterior|whole house|outside/,3000,8000,"exterior painting"],[["Painting"],/\broom\b|bedroom|interior|\bwalls?\b|ceiling/,400,1400,"interior room painting"],
+ [["Drywall & Plaster"],/patch|hole|crack/,200,700,"drywall patch"],[["Plumbing"],/faucet|toilet|clog|drain|disposal/,150,550,"fixture or drain repair"],[["Electrical"],/outlet|switch|fixture|ceiling fan|\blights?\b/,150,650,"outlet, switch or fixture"],
+ [["HVAC"],/repair|not (cooling|heating)|tune[- ]?up|service/,200,900,"HVAC repair or tune-up"],[["Decks & Docks"],/new deck|deck (build|install)|build a deck/,8000,24000,"new deck"],[["Decks & Docks"],/deck (repair|boards?)|rotten board/,500,2500,"deck repair"],
+ [["Concrete & Masonry"],/tuck ?point|chimney|brick repair/,600,3000,"masonry repair"],[["Windows & Glass"],/window (replace|replacement)|new windows?/,600,1500,"window replacement (each)"]);
+if(typeof estimateRange==="function"){const oe57=estimateRange,B57={small:[0,.55],medium:[.2,.75],large:[.45,1],major:[.6,1]};
+ estimateRange=function(o){const r=oe57(o);try{o=o||{};const lo=r.low,hi=r.high;if(!(lo>0&&hi>lo*1.6))return r;const b=r.job?B57[o.size]||B57.medium:[.15,.85],R=hi/lo,rd=n=>n<1000?Math.round(n/10)*10:Math.round(n/50)*50;
+  let L=lo*Math.pow(R,b[0]),H=lo*Math.pow(R,b[1]);if(H/L>2.6){const g=Math.sqrt(L*H);L=g/1.59;H=g*1.59}
+  r.low=rd(L);r.high=rd(H);r.factors=(r.factors||[]).concat([{k:"Usual spread for "+(r.job&&EST_SIZE[o.size]?"a "+EST_SIZE[o.size][1].split(" /")[0].toLowerCase()+" job":"this job"),v:money(r.low)+"–"+money(r.high)}])}catch(e){}return r}}
 
 boot();
 ;globalThis.__api={get DB(){return DB},set DB(v){DB=v},A,seed,KEY,VIEWS};
