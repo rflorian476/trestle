@@ -620,6 +620,7 @@ function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\
 // whether someone is signed in (and their first name) with a "sawyer-session" message; the flag lives in this cache under
 // /__s56 and goes away with sign-out's "sawyer-clear". Every other failed navigation (/ included) still gets the cached public
 // shell, now marked data-off56 with a slim "You're offline" bar so it doesn't pretend to be live.
+// v57 (QA v56 idea 2): that public shell carries data-s57="<first name>" when someone is signed in, so the app swaps its guest chrome for a signed-in chip.
 const OFF56_HTML=require("./lib/offline56.js").page(BRAND.name);
 const OFF56_CSP="default-src 'none'; script-src '"+"sha256-"+crypto.createHash("sha256").update(/<script>([\s\S]*?)<\/script>/.exec(OFF56_HTML)[1],"utf8").digest("base64")+"'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const OFF56_BAR='<div id="off56b" role="status" style="background:#0E1B2B;color:#F7F6F3;font:600 14px/1.4 \'Plus Jakarta Sans\',system-ui,sans-serif;text-align:center;padding:8px 12px">You\'re offline. Showing what was already loaded.</div>';
@@ -638,8 +639,8 @@ function esc56(s){return String(s).replace(/[&<>"']/g,ch=>"&#"+ch.charCodeAt(0)+
 function offPage56(s){const n=s&&s.n?esc56(s.n):"";const who=s&&s.on?'<span class="who"><span class="av" aria-hidden="true">'+(n?n.charAt(0).toUpperCase():"✓")+'</span><span>'+(n||"Your account")+'<small>Signed in</small></span></span>':"";
  const msg=s&&s.on?"You're still signed in. This page needs a connection, so it opens as soon as you're back online.":"This page needs a connection. It opens as soon as you're back online.";
  return new Response(OFF56.replace("%WHO%",who).replace("%MSG%",msg),{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":OFF56_CSP}})}
-function mark56(x){return x.text().then(t=>{const h=new Headers(x.headers);h.delete("content-length");h.delete("content-encoding");return new Response(t.replace("<html",'<html data-off56=""').replace("<body>","<body>"+OFF56_BAR),{status:x.status,statusText:x.statusText,headers:h})})}
-function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):caches.match("/").then(x=>x?mark56(x):offPage56(s)))}
+function mark56(x,s){const who=s&&s.on?' data-s57="'+esc56(s.n||"")+'"':"";return x.text().then(t=>{const h=new Headers(x.headers);h.delete("content-length");h.delete("content-encoding");return new Response(t.replace("<html",'<html data-off56=""'+who).replace("<body>","<body>"+OFF56_BAR),{status:x.status,statusText:x.statusText,headers:h})})}
+function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):caches.match("/").then(x=>x?mark56(x,s):offPage56(s)))}
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():""}}
  e.waitUntil(self.registration.showNotification(String(d.title||"Sawyer").slice(0,80),{body:String(d.body||"").slice(0,240),icon:"/icons/icon-192.png",badge:"/icons/favicon-48.png",tag:d.tag||undefined,renotify:!!d.tag,data:{url:typeof d.url==="string"&&d.url.charAt(0)==="/"&&d.url.charAt(1)!=="/"?d.url:"/inbox"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=new URL((e.notification.data&&e.notification.data.url)||"/inbox",location.origin).href;
