@@ -2445,7 +2445,7 @@ natTabs=function(){if(typeof document==="undefined")return;let t=document.getEle
 function v8Install(){const e=window.__bip;if(!e)return toast("Use your browser's menu: Add to Home Screen");e.prompt();e.userChoice.finally(()=>{window.__bip=null;SHELL()})}
 if(typeof window!=="undefined"&&window.addEventListener){window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;try{SHELL()}catch(x){}});
  if("serviceWorker"in navigator&&location.protocol!=="file:"){const reg=()=>navigator.serviceWorker.register("/sw.js").catch(()=>{});document.readyState==="complete"?setTimeout(reg,1500):window.addEventListener("load",reg)}
- window.addEventListener("offline",()=>toast("You're offline. Saved pages still open; changes need a connection."));window.addEventListener("online",()=>toast("Back online"))}
+ /* v57: the offline toast is retired; the slim navy "You're offline" bar (v56 #off56b) says it and stays until the connection is back */window.addEventListener("online",()=>{if(!document.documentElement.hasAttribute("data-off56"))toast("Back online")})}
 /* ---- messages: job context, photo attachments, quick replies ---- */
 const V8IMG=/^(?:📎 Photo: )?(\/u\/[a-f0-9]{32}\.(?:jpg|png|webp))$/;
 function v8Ctx(m,o){if(!m||!o)return null;const cu=m.role==="contractor"?o.id:m.id,pr=m.role==="contractor"?m.id:o.id;
