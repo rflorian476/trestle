@@ -119,6 +119,21 @@ const SERVERS=[];let br=null;
   await p.selectOption("#es-cat","Siding & Exterior");await p.fill("#es-desc","Fascia board pulling away over the garage");await p.waitForTimeout(900);
   const tx=await p.evaluate(()=>(document.getElementById("estOut")||{}).innerText||"");ok(/fascia and soffit repair/i.test(tx)&&!errs.length,"after the app takes over, the form updates the live estimate",tx.slice(0,200)+J(errs));
   await c.close()}
+
+ // --- QA deep batch 2 idea 3: traveler profile states and availability are marked required and flagged together on submit
+ {const su=await req(L.port,"POST","/api/signup",JH,J({kind:"customer",password:"v57-correct-horse",data:{name:"Tess Volt",email:"v57tr-"+run+"@example.com",zip:"78704"}}));const ck=sigCk(su);
+  const c=await ctxOf(390,ck);const p=await c.newPage();const errs=[];p.on("pageerror",x=>errs.push(x.message));await p.goto(L.B+"/travme",{waitUntil:"networkidle"});await p.waitForTimeout(700);
+  let o=await p.evaluate(()=>[...document.querySelectorAll("#tmf .req57")].map(e=>e.closest("fieldset").getAttribute("data-field")));
+  ok(o.includes("states")&&o.includes("avail57"),"states and availability groups are labeled Required with a hint",J(o));
+  await p.selectOption("#tm-ls0","TX").catch(()=>{});
+  await p.click("#tmGo");await p.waitForTimeout(500);
+  o=await p.evaluate(()=>({errs:[...document.querySelectorAll("#tmf .e57")].map(e=>e.textContent),inv:[...document.querySelectorAll('#tmf fieldset[aria-invalid="true"]')].map(e=>e.getAttribute("data-field")),focus:document.activeElement&&document.activeElement.name,listed:!!(typeof me==="function"&&me()&&me().trav)}));
+  ok(o.errs.length===2&&o.inv.join()==="states,avail57"&&o.focus==="states"&&!o.listed,"a first submit flags both missing groups inline, focuses the states grid and sends nothing",J(o));
+  await p.screenshot({path:path.join(SH,"v57-traveler-required-390.png")});
+  await p.check('#tmf input[name="states"][value="TX"]',{force:true});await p.check('#tmf input[name="availNow"]',{force:true});await p.waitForTimeout(200);
+  o=await p.evaluate(()=>document.querySelectorAll("#tmf .e57").length);ok(o===0,"picking a state and Available now clears both messages",o);
+  await p.click("#tmGo");await p.waitForTimeout(1500);o=await p.evaluate(()=>({u:location.pathname,trav:!!(me()&&me().trav)}));
+  ok(o.trav&&/\/traveler\//.test(o.u)&&!errs.length,"then the profile saves",J(o)+J(errs));await c.close()}
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v57-e2e");
 }catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}

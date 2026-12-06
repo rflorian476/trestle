@@ -7044,6 +7044,20 @@ if(typeof estimateRange==="function"){const oe57=estimateRange,B57={small:[0,.55
  estimateRange=function(o){const r=oe57(o);try{o=o||{};const lo=r.low,hi=r.high;if(!(lo>0&&hi>lo*1.6))return r;const b=r.job?B57[o.size]||B57.medium:[.15,.85],R=hi/lo,rd=n=>n<1000?Math.round(n/10)*10:Math.round(n/50)*50;
   let L=lo*Math.pow(R,b[0]),H=lo*Math.pow(R,b[1]);if(H/L>2.6){const g=Math.sqrt(L*H);L=g/1.59;H=g*1.59}
   r.low=rd(L);r.high=rd(H);r.factors=(r.factors||[]).concat([{k:"Usual spread for "+(r.job&&EST_SIZE[o.size]?"a "+EST_SIZE[o.size][1].split(" /")[0].toLowerCase()+" job":"this job"),v:money(r.low)+"–"+money(r.high)}])}catch(e){}return r}}
+/* QA deep batch 2 idea 3: the traveler profile's "States you'll work in" chip grid and "Available now" / date are required, but
+   were easy to miss (only one server error at a time, at the field). Both are now labeled Required with a one-line hint, and a
+   first submit with either missing flags every missing group inline (role=alert, aria-invalid), scrolls to the first and focuses
+   it, without sending. The server rules (saveTravel) are unchanged. */
+if(typeof VIEWS!=="undefined"&&VIEWS.travme){const vt57=VIEWS.travme;VIEWS.travme=function(){return String(vt57.apply(this,arguments))
+  .replace(`<fieldset data-field="states"><legend>States you'll work in</legend>`,`<fieldset data-field="states" aria-describedby="s57h"><legend>States you'll work in <span class="req57">Required</span></legend><p class="small muted h57" id="s57h">Pick at least one state, or Anywhere.</p>`)
+  .replace(`<fieldset><legend>Availability</legend>`,`<fieldset data-field="avail57" aria-describedby="a57h"><legend>Availability <span class="req57">Required</span></legend><p class="small muted h57" id="a57h">Switch on Available now, or pick the date you're free.</p>`)}}
+if(typeof AFTER!=="undefined"&&AFTER.travme&&typeof document<"u"){const at57=AFTER.travme;AFTER.travme=function(){const r=at57.apply(this,arguments);try{const f=document.getElementById("tmf");if(!f||!f.onsubmit||f.__t57)return r;f.__t57=1;const os=f.onsubmit;
+  const G=[["states",()=>!f.querySelector('input[name="states"]:checked'),"Pick at least one state you'll work in, or Anywhere."],["avail57",()=>!f.querySelector('input[name="availNow"]:checked')&&!(f.querySelector('input[name="availDate"]')||{}).value,"Switch on Available now, or add the date you're available."]];
+  const clr=fs=>{fs.removeAttribute("aria-invalid");const x=fs.querySelector(".e57");if(x)x.remove();fs.setAttribute("aria-describedby",fs.getAttribute("aria-describedby").replace(/ ?e57-\w+/,""))};
+  f.addEventListener("change",e=>{const fs=e.target.closest&&e.target.closest("fieldset[aria-invalid]");if(fs&&fs.querySelector(".e57"))clr(fs)});
+  f.onsubmit=function(e){let first=null;for(const [k,miss,msg] of G){const fs=f.querySelector(`fieldset[data-field="${k}"]`);if(!fs)continue;if(fs.querySelector(".e57"))clr(fs);if(!miss())continue;
+    fs.setAttribute("aria-invalid","true");const h=fs.querySelector(".h57");(h||fs.querySelector("legend")).insertAdjacentHTML("afterend",`<p class="ferr e57" id="e57-${k}" role="alert">${msg}</p>`);fs.setAttribute("aria-describedby",(fs.getAttribute("aria-describedby")||"")+" e57-"+k);first=first||fs}
+   if(first){e.preventDefault();first.scrollIntoView({block:"start",behavior:"auto"});const i=first.querySelector("input");if(i)i.focus({preventScroll:true});return false}return os.call(this,e)}}catch(x){}return r}}
 
 boot();
 ;globalThis.__api={get DB(){return DB},set DB(v){DB=v},A,seed,KEY,VIEWS};
