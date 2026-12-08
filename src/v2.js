@@ -148,7 +148,8 @@ async function v2upload(file,opts){if(!file)throw Error("Choose a photo");if(!/^
 function v2pull(){try{if(typeof __xhr!=="function")return;return __when(__xhr("GET","/api/state"),r=>{if(r&&r.state)__applyState(r.state)})}catch(e){}}
 
 /* ---------- PHOTO-TO-QUOTE ---------- */
-let ESTF={cat:"",size:"medium",urg:"soon",zip:"",desc:""};let ESTPHOTO=null;
+/* v58 (SW-119): the form opens already filled in (a real trade, a short sample description, the default ZIP), so a ballpark shows on first paint. */
+const EST58={cat:"Siding & Exterior",size:"medium",urg:"soon",zip:"",desc:"Gutter pulled off the fascia after a storm"};let ESTF=Object.assign({},EST58);let ESTPHOTO=null;
 function estCard(r,o){return`<div class="estcard" id="estOut" aria-live="polite"><div class="est-lbl">${I("calc",14)} Ballpark estimate, not a quote</div><div class="est-range"><b>${money(r.low)}</b><span>–</span><b>${money(r.high)}</b></div><p class="muted small">${esc(r.cat)} · ${esc((EST_SIZE[o.size]||EST_SIZE.medium)[1])} · ${esc((EST_URG[o.urg]||EST_URG.soon)[1])}</p>
  <details class="est-how" open><summary>How we got this number</summary><table class="est-t"><tbody>${r.factors.map(f=>`<tr><td>${esc(f.k)}</td><td>${f.x!=null?"× "+f.x.toFixed(2):esc(f.v)}</td></tr>`).join("")}<tr class="tot"><td>Combined multiplier</td><td>× ${r.mult.toFixed(2)}</td></tr></tbody></table><p class="small muted">Rules-based: a national base range for the trade, scaled by size, urgency, regional labor cost and keywords in your description. Real quotes depend on what a pro finds on site.</p></details></div>`}
 VIEWS.estimate=(id)=>{const m=me();
@@ -163,7 +164,7 @@ VIEWS.estimate=(id)=>{const m=me();
   <fieldset class="sgp"><legend>Size of the job</legend>${Object.entries(EST_SIZE).map(([k,v])=>`<label class="${ESTF.size===k?"on":""}"><input type="radio" name="size" value="${k}" ${ESTF.size===k?"checked":""}><span>${esc(v[1])}</span></label>`).join("")}</fieldset>
   <fieldset class="sgp"><legend>How urgent?</legend>${Object.entries(EST_URG).map(([k,v])=>`<label class="${ESTF.urg===k?"on":""}"><input type="radio" name="urg" value="${k}" ${ESTF.urg===k?"checked":""}><span>${esc(v[1])}</span></label>`).join("")}</fieldset>
   <div class="fld"><label for="es-zip">Location</label><select id="es-zip" name="zip">${zipOpts(ESTF.zip)}</select></div>
-  <div class="fld"><label for="es-desc">Describe it</label><textarea id="es-desc" name="desc" rows="3" placeholder="e.g. Two-story house, gutter pulled off the fascia after a storm">${esc(ESTF.desc)}</textarea></div>
+  <div class="fld"><label for="es-desc">Describe it</label><textarea id="es-desc" name="desc" rows="3" placeholder="e.g. Kitchen faucet drips and the sink drains slowly">${esc(ESTF.desc)}</textarea>${ESTF.cat===EST58.cat&&ESTF.desc===EST58.desc?`<p class="small muted h58" id="es58h">Sample job filled in. Change anything to see your own range.</p>`:""}</div>
   <button class="btn primary lg" type="submit" id="esGo">${I("sparkle",16)}${m?"Save my estimate":"Sign in to save with photo"}</button></form>
  <aside class="v2side">${ESTF.cat?estCard(r,ESTF):`<div class="estcard empty-est">${I("calc",28)}<p>Pick a category to see a live ballpark range.</p></div>`}
  ${mine.length?`<div class="card"><h3 class="h-sub">Your saved estimates</h3>${mine.slice(0,5).map(e=>`<a class="estrow" href="${href("estimate",e.id)}"><span>${I(TRADE_ICON[e.cat]||"wrench",16)}${esc(e.cat)}</span><b>${money(e.low)}–${money(e.high)}</b></a>`).join("")}</div>`:""}</aside></div></section>`};

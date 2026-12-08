@@ -389,7 +389,8 @@ function prePrices(req,h){if(sessionUid(req)||!PRE_TOP)return h;const body=price
 let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate"]);
 // v57 (QA deep batch 2 idea 1): /estimate (photo-to-quote) is prerendered too, signed out from the public snapshot and signed in
 // (/estimate and /estimate/<id>) from that person's own snapshot like /office (mobile Lighthouse was 87-88, LCP ~3.9 s).
-const EST57_RESET='ESTF={cat:"",size:"medium",urg:"soon",zip:"",desc:""};ESTPHOTO=null';
+// v58 (SW-119): each page starts from the prefilled sample form (EST58 in src/v2.js), so the ballpark is in the first HTML.
+const EST57_RESET='ESTF=Object.assign({},EST58);ESTPHOTO=null';
 // v40: signed-out /signup is prerendered too, so its first HTML carries the same honest sign-in card the app renders.
 const PRE_AUTHV=new Set(["myhome","signup","dash"]);
 // v47 perf: signed-out /dash is the same sign-in card, so it is prerendered too (mobile Lighthouse was 88-89, LCP ~3.8 s, waiting on app JS).
