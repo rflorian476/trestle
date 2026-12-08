@@ -945,7 +945,8 @@ async function v2upload(file,opts){if(!file)throw Error("Choose a photo");if(!/^
 function v2pull(){try{if(typeof __xhr!=="function")return;return __when(__xhr("GET","/api/state"),r=>{if(r&&r.state)__applyState(r.state)})}catch(e){}}
 
 /* ---------- PHOTO-TO-QUOTE ---------- */
-let ESTF={cat:"",size:"medium",urg:"soon",zip:"",desc:""};let ESTPHOTO=null;
+/* v58 (SW-119): the form opens already filled in (a real trade, a short sample description, the default ZIP), so a ballpark shows on first paint. */
+const EST58={cat:"Siding & Exterior",size:"medium",urg:"soon",zip:"",desc:"Gutter pulled off the fascia after a storm"};let ESTF=Object.assign({},EST58);let ESTPHOTO=null;
 function estCard(r,o){return`<div class="estcard" id="estOut" aria-live="polite"><div class="est-lbl">${I("calc",14)} Ballpark estimate, not a quote</div><div class="est-range"><b>${money(r.low)}</b><span>–</span><b>${money(r.high)}</b></div><p class="muted small">${esc(r.cat)} · ${esc((EST_SIZE[o.size]||EST_SIZE.medium)[1])} · ${esc((EST_URG[o.urg]||EST_URG.soon)[1])}</p>
  <details class="est-how" open><summary>How we got this number</summary><table class="est-t"><tbody>${r.factors.map(f=>`<tr><td>${esc(f.k)}</td><td>${f.x!=null?"× "+f.x.toFixed(2):esc(f.v)}</td></tr>`).join("")}<tr class="tot"><td>Combined multiplier</td><td>× ${r.mult.toFixed(2)}</td></tr></tbody></table><p class="small muted">Rules-based: a national base range for the trade, scaled by size, urgency, regional labor cost and keywords in your description. Real quotes depend on what a pro finds on site.</p></details></div>`}
 VIEWS.estimate=(id)=>{const m=me();
@@ -960,7 +961,7 @@ VIEWS.estimate=(id)=>{const m=me();
   <fieldset class="sgp"><legend>Size of the job</legend>${Object.entries(EST_SIZE).map(([k,v])=>`<label class="${ESTF.size===k?"on":""}"><input type="radio" name="size" value="${k}" ${ESTF.size===k?"checked":""}><span>${esc(v[1])}</span></label>`).join("")}</fieldset>
   <fieldset class="sgp"><legend>How urgent?</legend>${Object.entries(EST_URG).map(([k,v])=>`<label class="${ESTF.urg===k?"on":""}"><input type="radio" name="urg" value="${k}" ${ESTF.urg===k?"checked":""}><span>${esc(v[1])}</span></label>`).join("")}</fieldset>
   <div class="fld"><label for="es-zip">Location</label><select id="es-zip" name="zip">${zipOpts(ESTF.zip)}</select></div>
-  <div class="fld"><label for="es-desc">Describe it</label><textarea id="es-desc" name="desc" rows="3" placeholder="e.g. Two-story house, gutter pulled off the fascia after a storm">${esc(ESTF.desc)}</textarea></div>
+  <div class="fld"><label for="es-desc">Describe it</label><textarea id="es-desc" name="desc" rows="3" placeholder="e.g. Kitchen faucet drips and the sink drains slowly">${esc(ESTF.desc)}</textarea>${ESTF.cat===EST58.cat&&ESTF.desc===EST58.desc?`<p class="small muted h58" id="es58h">Sample job filled in. Change anything to see your own range.</p>`:""}</div>
   <button class="btn primary lg" type="submit" id="esGo">${I("sparkle",16)}${m?"Save my estimate":"Sign in to save with photo"}</button></form>
  <aside class="v2side">${ESTF.cat?estCard(r,ESTF):`<div class="estcard empty-est">${I("calc",28)}<p>Pick a category to see a live ballpark range.</p></div>`}
  ${mine.length?`<div class="card"><h3 class="h-sub">Your saved estimates</h3>${mine.slice(0,5).map(e=>`<a class="estrow" href="${href("estimate",e.id)}"><span>${I(TRADE_ICON[e.cat]||"wrench",16)}${esc(e.cat)}</span><b>${money(e.low)}–${money(e.high)}</b></a>`).join("")}</div>`:""}</aside></div></section>`};
@@ -7059,6 +7060,29 @@ if(typeof AFTER!=="undefined"&&AFTER.travme&&typeof document<"u"){const at57=AFT
   f.onsubmit=function(e){let first=null;for(const [k,miss,msg] of G){const fs=f.querySelector(`fieldset[data-field="${k}"]`);if(!fs)continue;if(fs.querySelector(".e57"))clr(fs);if(!miss())continue;
     fs.setAttribute("aria-invalid","true");const h=fs.querySelector(".h57");(h||fs.querySelector("legend")).insertAdjacentHTML("afterend",`<p class="ferr e57" id="e57-${k}" role="alert">${msg}</p>`);fs.setAttribute("aria-describedby",(fs.getAttribute("aria-describedby")||"")+" e57-"+k);first=first||fs}
    if(first){e.preventDefault();first.scrollIntoView({block:"start",behavior:"auto"});const i=first.querySelector("input");if(i)i.focus({preventScroll:true});return false}return os.call(this,e)}}catch(x){}return r}}
+
+/* ===== v58 ===== */
+/* (1) Estimate keywords read the description more carefully. (a) A negated keyword doesn't count: "no permit", "no permit
+   needed", "doesn't need a permit", "no mold or rot", "not two-story" no longer add that factor (or match that job). (b) The
+   factor keywords match whole words, so "fireplace" isn't a replacement, "cold" / "household" aren't an older home, "customer"
+   isn't custom work and "protect" isn't rot. (2) When a description names both the gutter and the fascia/soffit ("Gutter pulled
+   off the fascia"), the job mentioned first is the one priced (gutter work here); before, fascia always won because it is listed
+   first. */
+if(typeof EST_KW!=="undefined"){const K58=[/two[- ]?stor|2[- ]?stor|second floor|\bsteep/,/\bpermit|\binspection|\bcode\b/,/\bold(er)?\b|historic|19[0-6]\d|\bknob|lead paint|asbestos/,/\breplace|\breplacement|new install|install new/,/\brepair|\bfix(es|ed|ing)?\b|\bpatch|small leak/,/premium|high[- ]end|\bcustom\b|quartz|\bstone\b/,/\bmold|\brot\b|\brott|water damage|structural/];
+ K58.forEach((re,i)=>{if(EST_KW[i])EST_KW[i][0]=re})}
+const NEG58=/\b(?:no|not|without|never|zero|isn'?t|aren'?t|wasn'?t|doesn'?t|don'?t|didn'?t|won'?t|shouldn'?t|haven'?t|hasn'?t)\b((?:\s+(?:a|an|any|the|need|needs|needed|require|requires|required|sign|signs|of|for|real|major|visible|obvious|big|extra|new|city)\b)*\s+)(?:permits?|inspections?|code|old|older|historic|asbestos|lead paint|knob(?:[- ]and[- ]tube)?|premium|custom|high[- ]end|quartz|stone|mold|rot|rotten|rotting|water damage|structural(?: damage| issues?)?|two[- ]?stor(?:y|ies)|2[- ]?stor(?:y|ies)|second floor|steep(?: roof)?|replacements?|replace|repairs?)\b(?:\s+(?:or|nor)\s+(?:any\s+)?(?:permits?|inspections?|code|mold|rot|rotten|water damage|structural(?: damage)?|asbestos|lead paint))*/g;
+function neg58(d){return String(d||"").toLowerCase().replace(/[’`]/g,"'").replace(NEG58," ")}
+if(typeof estimateRange==="function"){const oe58=estimateRange;estimateRange=function(o){o=o||{};try{let d=neg58(o.desc);
+  if(/gutter/.test(d)&&/fascia|soffit/.test(d)&&["Siding & Exterior","Roofing"].includes(o.cat)&&d.search(/gutter/)<d.search(/fascia|soffit/))d=d.replace(/fascia|soffit/g,"trim");
+  return oe58(Object.assign({},o,{desc:d}))}catch(e){return oe58(o)}}}
+/* (3) Photo-to-quote: the live ballpark has a "Get real quotes from pros" link under it (the saved estimate already had one), so
+   the next step is one tap away without saving first. It carries the trade and description into the request form. */
+if(typeof VIEWS!=="undefined"&&VIEWS.estimate){const ve58=VIEWS.estimate;
+ const q58=()=>href("post",null,{cat:ESTF.cat,title:String(ESTF.desc||"").slice(0,60),urgent:ESTF.urg==="urgent"||ESTF.urg==="emergency"?"1":""});
+ VIEWS.estimate=function(id){const h=String(ve58.apply(this,arguments));if(id||!ESTF.cat)return h;
+  return h.replace(/(<aside class="v2side"><div class="estcard" id="estOut"[\s\S]*?<\/details><\/div>)/,(m)=>m+`<a class="btn primary lg block" id="est58q" href="${q58()}">${I("send",16)}Get real quotes from pros</a>`)};
+ if(typeof AFTER!=="undefined"&&AFTER.estimate){const ae58=AFTER.estimate;AFTER.estimate=function(id){const r=ae58.apply(this,arguments);try{const f=document.getElementById("estf"),d=f&&f.querySelector("#es-desc");
+  if(d)d.addEventListener("input",()=>{const h=document.getElementById("es58h");if(h)h.remove();setTimeout(()=>{const a=document.getElementById("est58q");if(a)a.href=q58()},300)})}catch(e){}return r}}}
 
 boot();
 ;globalThis.__api={get DB(){return DB},set DB(v){DB=v},A,seed,KEY,VIEWS};
