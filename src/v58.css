@@ -1,0 +1,4 @@
+/* ===== v58: one house linen (QA v57 idea 3). The home page's alternate bands (.v4alt) and the page headers (.phx, e.g. /signup,
+   /estimate) were a deeper #F2EFE8. They now use the house linen #F7F6F3 and keep their separation with a hairline border. */
+.v4alt{background:#F7F6F3;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.phx{background:#F7F6F3!important}
