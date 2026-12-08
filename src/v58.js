@@ -12,3 +12,11 @@ function neg58(d){return String(d||"").toLowerCase().replace(/[’`]/g,"'").repl
 if(typeof estimateRange==="function"){const oe58=estimateRange;estimateRange=function(o){o=o||{};try{let d=neg58(o.desc);
   if(/gutter/.test(d)&&/fascia|soffit/.test(d)&&["Siding & Exterior","Roofing"].includes(o.cat)&&d.search(/gutter/)<d.search(/fascia|soffit/))d=d.replace(/fascia|soffit/g,"trim");
   return oe58(Object.assign({},o,{desc:d}))}catch(e){return oe58(o)}}}
+/* (3) Photo-to-quote: the live ballpark has a "Get real quotes from pros" link under it (the saved estimate already had one), so
+   the next step is one tap away without saving first. It carries the trade and description into the request form. */
+if(typeof VIEWS!=="undefined"&&VIEWS.estimate){const ve58=VIEWS.estimate;
+ const q58=()=>href("post",null,{cat:ESTF.cat,title:String(ESTF.desc||"").slice(0,60),urgent:ESTF.urg==="urgent"||ESTF.urg==="emergency"?"1":""});
+ VIEWS.estimate=function(id){const h=String(ve58.apply(this,arguments));if(id||!ESTF.cat)return h;
+  return h.replace(/(<aside class="v2side"><div class="estcard" id="estOut"[\s\S]*?<\/details><\/div>)/,(m)=>m+`<a class="btn primary lg block" id="est58q" href="${q58()}">${I("send",16)}Get real quotes from pros</a>`)};
+ if(typeof AFTER!=="undefined"&&AFTER.estimate){const ae58=AFTER.estimate;AFTER.estimate=function(id){const r=ae58.apply(this,arguments);try{const f=document.getElementById("estf"),d=f&&f.querySelector("#es-desc");
+  if(d)d.addEventListener("input",()=>{const h=document.getElementById("es58h");if(h)h.remove();setTimeout(()=>{const a=document.getElementById("est58q");if(a)a.href=q58()},300)})}catch(e){}return r}}}
