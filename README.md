@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.40.0
+# Sawyer (beta) — v2.41.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.40.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.41.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,14 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v58: photo-to-quote opens filled in, smarter estimate keywords, one linen
+
+- **SW-119: /estimate loads already filled in (src/v2.js, server.js).** The form starts from `EST58`: Siding & Exterior, medium, this week, the person's default ZIP and the sample "Gutter pulled off the fascia after a storm", so the ballpark card is in the first HTML (signed out and signed in prerenders reset to it per page). A one-line "Sample job filled in" hint shows until the sample is changed. Every field stays editable.
+- **Estimate keywords (QA v57 ideas 1-2, src/v58.js).** A negated factor keyword doesn't count ("no permit", "no permit needed", "doesn't need a permit", "no mold or rot", "not a two-story"); symptoms like "not cooling" are left alone. Factor keywords match whole words (fireplace isn't a replacement, cold / household aren't an older home, customer isn't custom work). When gutter and fascia/soffit both match, the job mentioned first is priced: "Gutter pulled off the fascia" is gutter work, "Fascia rotting behind the gutter" stays fascia. It wraps `estimateRange`, so the server's saved ranges agree.
+- **Get real quotes from the live ballpark (src/v58.js).** The unsaved estimate card has a "Get real quotes from pros" button (the saved one already did) that carries the trade, description and urgency into `/post`.
+- **One linen (QA v57 idea 3, src/v58.css).** The home page's alternate bands (`.v4alt`) and the `.phx` page headers (`/signup`) move from `#F2EFE8` to the house linen `#F7F6F3`; the bands keep a hairline top and bottom border, the headers their bottom border.
+- **Tests.** `test/v58-e2e.js` (56 suites in `test/run-all.sh`). Version 2.41.0, SW cache `sawyer-v58`.
 
 ## v57: signed-in offline home, one offline message, faster photo-to-quote, tighter ballparks, clearer traveler sign-up
 
