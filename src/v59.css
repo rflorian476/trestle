@@ -1,0 +1,13 @@
+/* ===== v59: phone tab bar clearance (QA v58 idea 1). The floating bottom tab bar (#mtabs, shown up to 760px wide) is 64px tall
+   and sits 10px above the bottom edge plus the phone's safe-area inset. One token, --tab59, is that height + gap + breathing
+   room + the inset; the page's bottom padding and the scroll padding (focus, anchors, scrollIntoView) both use it, so the last
+   content on /, /signup, /estimate (and every page with the bar) ends above it and nothing scrolled into view lands under it.
+   The ballpark card on /estimate also reserves room for its "Get real quotes from pros" button below it, so bringing the card
+   into view shows the whole card and the button above the bar. Pages that hide the bar (pro profile, messages) keep theirs. */
+@media(max-width:760px){
+ :root{--tab59:calc(96px + env(safe-area-inset-bottom,0px))}
+ body{padding-bottom:var(--tab59)}
+ html{scroll-padding-bottom:var(--tab59)}
+ #app .v2side>#estOut{scroll-margin-bottom:76px}
+ #app .v2side>#est58q{scroll-margin-bottom:12px}
+}
