@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.41.0
+# Sawyer (beta) — v2.42.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.41.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.42.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,14 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v59: estimate to request in one tap, phone tab bar clearance, repair vs replacement
+
+- **SW-120: "Get real quotes from pros" fills in the request (src/v59.js, src/v58.js).** The link from `/estimate` (live ballpark and saved estimate) carries the whole job: trade, a short title cut from the description at a sentence or word boundary, the full description, size, timing and ZIP. `/post` copies it into the request draft once per link, so Short title and Describe the job open filled in (with size, timing and location) on the Details step. Everything stays editable and nothing is submitted.
+- **Tab bar clearance on phones (QA v58 idea 1, src/v59.css).** One token, `--tab59` (the 64px floating tab bar + its gap + breathing room + `env(safe-area-inset-bottom)`), drives the page's bottom padding and the scroll padding up to 760px, so the last content on `/`, `/signup` and `/estimate` ends above the bar and anything scrolled into view lands above it. The ballpark card reserves room for its button, so bringing it into view shows the card and "Get real quotes from pros" clear of the bar.
+- **Leaking water heater = repair (QA v58 idea 2, src/v59.js).** New `water heater repair` job ($180–$950 typical before size, urgency and region) ahead of the replacement entry: leaking, dripping, not heating, no hot water, pilot/element/thermostat or noise is a repair unless the description says replace / new / install / swap / upgrade (a negated "doesn't need replacing" doesn't count). "Water heater leaking" in Austin, medium: $240–$600 (was $1,350–$2,050).
+- **Fascia rot is the fascia job (QA v58 idea 3, src/v59.js).** When the job priced is fascia and soffit repair, rot / rotting / rotten no longer also adds Hidden damage risk; mold, water damage or structural still do, and other jobs keep rot as hidden damage.
+- **Tests.** `test/v59-e2e.js` (57 suites in `test/run-all.sh`); `test/v58-e2e.js` accepts the water heater repair range. Version 2.42.0, SW cache `sawyer-v59`.
 
 ## v58: photo-to-quote opens filled in, smarter estimate keywords, one linen
 
