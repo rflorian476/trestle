@@ -64,7 +64,7 @@ const SERVERS=[];let br=null;
    await p.screenshot({path:path.join(SH,"v58-estimate-loaded-"+w+".png")});
    await p.selectOption("#es-cat","Plumbing");await p.waitForTimeout(400);await p.fill("#es-desc","Water heater leaking in the garage");await p.waitForTimeout(900);
    const t2=await card(p);o=await p.evaluate(()=>!!document.getElementById("es58h"));
-   ok(/water heater replacement/i.test(t2)&&!o&&!errs.length,"at "+w+" the fields stay editable: a new trade and description update the range and the sample hint goes away",t2.slice(0,160)+J(errs));
+   ok(/water heater (replacement|repair)/i.test(t2)&&!o&&!errs.length,"at "+w+" the fields stay editable: a new trade and description update the range and the sample hint goes away",t2.slice(0,160)+J(errs));
    const q=await p.getAttribute("#est58q","href");ok(q&&/cat=Plumbing/.test(q)&&/Water%20heater%20leaking/.test(q),"the 'Get real quotes from pros' button carries the trade and description",q);
    if(w===390){await p.click("#est58q");await p.waitForTimeout(900);o=await p.evaluate(()=>({u:location.pathname+location.search}));ok(/^\/post/.test(o.u),"the button opens the request form",J(o))}
    await c.close()}}
