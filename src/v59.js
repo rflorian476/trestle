@@ -17,12 +17,12 @@ if(typeof VIEWS!=="undefined"&&VIEWS.post&&typeof w11Get==="function"){const vp5
 if(typeof VIEWS!=="undefined"&&VIEWS.estimate){const ve59=VIEWS.estimate;VIEWS.estimate=function(id){const h=String(ve59.apply(this,arguments));if(!id)return h;
  try{const e=(DB.estimates||[]).find(x=>x.id===id);if(!e)return h;return h.replace(/id="estPost" href="[^"]*"/,()=>`id="estPost" href="${est59q(e)}"`)}catch(x){return h}}}
 /* (2) QA v58 idea 2: "Water heater leaking" was priced as a water heater replacement ($1,350-$2,050). A water heater that leaks,
-   drips, won't heat or makes noise is a repair call unless the description says replace / new / install / swap / upgrade, so
+   drips, won't heat, gives no hot water or makes noise is a repair call unless the description says replace / new / install / swap / upgrade, so
    v59 adds a "water heater repair" job (typical $180-$950 installed, before size, urgency and region) ahead of the replacement
    entry in V14JOBS. "Water heater leaking, need a new one" and "Replace the 50-gal water heater" stay replacements; a tankless
    heater keeps its own job. Being in V14JOBS, the request wizard, price guide, saved estimates and quote check all agree. */
 if(typeof V14JOBS!=="undefined"){const i59=V14JOBS.findIndex(j=>j[4]==="water heater replacement");
- const WH59=[["Plumbing"],/^(?!.*\b(?:replac\w*|new|install\w*|swap\w*|upgrad\w*)\b)(?=.*\bwater heater)(?=.*\b(?:leak\w*|drip\w*|heating|heat up|no hot water|not hot|lukewarm|cold water|pilot|thermocouple|elements?|thermostat|repair\w*|fix\w*|broken|noise|noisy|rumbl\w*|popping|relief valve|t&p|drain valve)\b)/,180,950,"water heater repair"];
+ const WH59=[["Plumbing"],/^(?!.*\b(?:replac\w*|new|install\w*|swap\w*|upgrad\w*)\b)(?=.*\b(?:water heater|hot water tank|no hot water))(?=.*\b(?:leak\w*|drip\w*|heating|heat up|no hot water|not hot|lukewarm|cold water|pilot|thermocouple|elements?|thermostat|repair\w*|fix\w*|broken|noise|noisy|rumbl\w*|popping|relief valve|t&p|drain valve)\b)/,180,950,"water heater repair"];
  if(i59>=0)V14JOBS.splice(i59,0,WH59);else V14JOBS.push(WH59)}
 /* A negated replacement ("doesn't need replacing", "no need to replace it", "not a new one") doesn't make it a replacement. */
 if(typeof estimateRange==="function"){const oe59w=estimateRange,NR59=/\b(?:no|not|never|without|doesn'?t|does not|don'?t|won'?t|isn'?t)\s+(?:(?:need|needs|needed|require|requires|to|be|being|a|an|the|it)\s+)*(?:replac\w*|new one|a new one|swap\w*)\b/gi;
