@@ -15,7 +15,7 @@ if(typeof estimateRange==="function"){const oe58=estimateRange;estimateRange=fun
 /* (3) Photo-to-quote: the live ballpark has a "Get real quotes from pros" link under it (the saved estimate already had one), so
    the next step is one tap away without saving first. It carries the trade and description into the request form. */
 if(typeof VIEWS!=="undefined"&&VIEWS.estimate){const ve58=VIEWS.estimate;
- const q58=()=>href("post",null,{cat:ESTF.cat,title:String(ESTF.desc||"").slice(0,60),urgent:ESTF.urg==="urgent"||ESTF.urg==="emergency"?"1":""});
+ const q58=()=>typeof est59q==="function"?est59q(ESTF):href("post",null,{cat:ESTF.cat,title:String(ESTF.desc||"").slice(0,60),urgent:ESTF.urg==="urgent"||ESTF.urg==="emergency"?"1":""}); /* v59: est59q carries the whole job */
  VIEWS.estimate=function(id){const h=String(ve58.apply(this,arguments));if(id||!ESTF.cat)return h;
   return h.replace(/(<aside class="v2side"><div class="estcard" id="estOut"[\s\S]*?<\/details><\/div>)/,(m)=>m+`<a class="btn primary lg block" id="est58q" href="${q58()}">${I("send",16)}Get real quotes from pros</a>`)};
  if(typeof AFTER!=="undefined"&&AFTER.estimate){const ae58=AFTER.estimate;AFTER.estimate=function(id){const r=ae58.apply(this,arguments);try{const f=document.getElementById("estf"),d=f&&f.querySelector("#es-desc");
