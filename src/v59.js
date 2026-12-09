@@ -27,3 +27,9 @@ if(typeof V14JOBS!=="undefined"){const i59=V14JOBS.findIndex(j=>j[4]==="water he
 /* A negated replacement ("doesn't need replacing", "no need to replace it", "not a new one") doesn't make it a replacement. */
 if(typeof estimateRange==="function"){const oe59w=estimateRange,NR59=/\b(?:no|not|never|without|doesn'?t|does not|don'?t|won'?t|isn'?t)\s+(?:(?:need|needs|needed|require|requires|to|be|being|a|an|the|it)\s+)*(?:replac\w*|new one|a new one|swap\w*)\b/gi;
  estimateRange=function(o){try{if(o&&NR59.test(String(o.desc||""))){NR59.lastIndex=0;o=Object.assign({},o,{desc:String(o.desc).replace(/[’`]/g,"'").replace(NR59," ")})}}catch(e){}NR59.lastIndex=0;return oe59w(o)}}
+/* (3) QA v58 idea 3: "Fascia board rotting behind the gutter" is fascia and soffit repair, and also picked up the "Hidden damage
+   risk" factor from "rotting". Rot is what a fascia repair fixes, so when the job priced is fascia/soffit repair the words rot /
+   rotted / rotten / rotting / rots don't add that factor again; mold, water damage or structural still do. Other jobs keep it. */
+if(typeof estimateRange==="function"){const oe59=estimateRange,ROT59=/\b(?:dry |wood )?(?:rot|rots|rotted|rotten|rotting)\b/gi;
+ estimateRange=function(o){const r=oe59(o);try{o=o||{};const d=String(o.desc||"");
+  if(r&&r.job==="fascia and soffit repair"&&ROT59.test(d)){ROT59.lastIndex=0;const r2=oe59(Object.assign({},o,{desc:d.replace(ROT59," ")}));if(r2&&r2.job===r.job)return r2}}catch(e){}ROT59.lastIndex=0;return r}}
