@@ -76,11 +76,11 @@ ok(priv.h===0&&priv.n===0&&priv.r===0&&priv.rm===0,"snapshot hides other people'
 await nav(cu,"/mod");ok(/Trust team only|isn't|not available|sign in/i.test(await txt(cu,"main"))&&!(await cu.$("[data-mod12]")),"moderation page is staff-only");
 // ---- pro ----
 const pro=await as("demo-pro@sawyer.test");await nav(pro,"/dash");
-ok((await pro.$$('[data-cs12][data-do=confirm]')).length>=1,"pro dashboard shows consult requests");await pro.click('[data-cs12][data-do=confirm]');await pro.waitForTimeout(400);
+ok((await pro.$$('[data-cs12][data-do=confirm]')).length>=1,"pro dashboard shows consult requests");await pro.click('[data-cs12][data-do=confirm]');await pro.waitForFunction(()=>(DB.consults.find(c=>c.id==="cs1")||{}).status==="confirmed",null,{timeout:15000}).catch(()=>{});
 ok(await pro.evaluate(()=>DB.consults.find(c=>c.id==="cs1").status==="confirmed"),"pro confirms a consult");
 ok(await pro.evaluate(b=>DB.consults.some(c=>c.id===b.id&&c.note),booked),"pro sees the customer's consult note");
 await nav(pro,"/pro/c1");ok(await pro.$("#cm12, #onboard")!==null,"owner sees the completeness meter, or the setup checklist while steps are left (stock photos no longer count as verified work, SW-008)");ok(await pro.$("#cs12Set")!==null,"owner can set consult hours");
-await pro.click("#m12Edit");await pro.waitForTimeout(250);await pro.fill('#m12F .m12-er:first-child input[name=from]',"159");await pro.click("#m12F button.primary");await pro.waitForTimeout(400);
+await pro.click("#m12Edit");await pro.waitForSelector('#m12F .m12-er:first-child input[name=from]',{timeout:15000});await pro.fill('#m12F .m12-er:first-child input[name=from]',"159");await pro.click("#m12F button.primary");await pro.waitForFunction(()=>((me().menu12||[])[0]||{}).from===159&&/From \$159/.test((document.querySelector("#prices")||{}).innerText||""),null,{timeout:15000}).catch(()=>{});
 ok(await pro.evaluate(()=>me().menu12[0].from===159),"pro edits a starting price");ok(/From \$159/.test(await txt(pro,"#prices")),"new price shows on the profile");
 await pro.click("#g12Edit");await pro.waitForTimeout(250);ok((await pro.$$("#modal .g12m-r, #modal [data-gi]")).length>=1||/Portfolio|photos/i.test(await txt(pro,"#modal")),"portfolio manager opens");await shot(pro,"desktop-portfolio-manager");await pro.keyboard.press("Escape");await pro.waitForTimeout(200);
 const g0=await pro.evaluate(()=>me().gal12.length);const g1=await pro.evaluate(()=>{A.setGal12(me().gal12.concat([{src:"/u/0123456789abcdef0123456789abcdef.jpg",cap:"not mine"},{src:"https://evil.example/x.jpg"}]));return me().gal12.length});ok(g1===g0,"portfolio rejects photos you don't own ("+g0+"→"+g1+")");
