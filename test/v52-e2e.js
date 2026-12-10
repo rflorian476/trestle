@@ -136,8 +136,11 @@ const SERVERS=[];let br=null;
   await c.setOffline(true);
   for(const u of ["/office/reports","/dash"]){await p.goto(L.B+u,{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(2500);
    const d=await p.evaluate(()=>({t:document.title,h:(document.querySelector("#app h1")||{}).textContent}));ok(d.t==="Sign in or join free · Sawyer","offline "+u+": the title matches the sign-in card on screen",J(d))}
-  await p.goto(L.B+"/i/"+TOK,{waitUntil:"load"}).catch(()=>{});
-  await p.waitForSelector("#i52Go",{timeout:8000}).catch(()=>{});await p.waitForTimeout(300);
+  // Under a loaded box the offline navigation can be aborted or time out (the error is swallowed) and leave the previous
+  // /dash card on screen; retry the navigation until the link's own page is up, then check the same text as before.
+  for(let k=0;k<3;k++){await p.goto(L.B+"/i/"+TOK,{waitUntil:"load",timeout:20000}).catch(()=>{});
+   if(await p.waitForSelector("#i52Go",{timeout:10000}).then(()=>true,()=>false))break}
+  await p.waitForTimeout(300);
   const t=await txt(p);ok(/You're offline — try again when you're back/.test(t)&&!/Opening the link/.test(t)&&!/Siding repair|480/.test(t),"offline /i/<token>: 'You're offline — try again when you're back' with Try again, not an endless 'Opening the link…' (and no invoice data)",t.slice(0,200));
   await p.screenshot({path:path.join(SH,"v52-invoice-link-offline-390.png")});
   await c.setOffline(false);await p.waitForSelector("#i48Go",{timeout:15000}).catch(()=>{});await p.waitForTimeout(500);
