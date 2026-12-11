@@ -386,7 +386,10 @@ function prePrices(req,h){if(sessionUid(req)||!PRE_TOP)return h;const body=price
 // the browser runs, from the public signed-out snapshot only) plus the site header inside <main>, so the heading paints
 // before the app JS. Without it the mobile Lighthouse LCP (the hero subtitle) waits on the app bundle and lands near 3.6 s.
 // v38 perf: signed-out /myhome (the sign-in card) is prerendered the same way, with the same sign-in methods the page carries.
-let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate"]);
+let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate","post"]);
+// v60 perf (QA v59 idea 1): signed-out /post (the request wizard's first step) is prerendered the same way (mobile Lighthouse was
+// 87 local / 93 live, LCP 3.1-4.0 s waiting on app JS). The server has no sessionStorage, so it always renders step 1 of a fresh
+// request; a visitor with a draft in progress (sw11post) gets the skeleton back before first paint, as the app renders their step.
 // v57 (QA deep batch 2 idea 1): /estimate (photo-to-quote) is prerendered too, signed out from the public snapshot and signed in
 // (/estimate and /estimate/<id>) from that person's own snapshot like /office (mobile Lighthouse was 87-88, LCP ~3.9 s).
 // v58 (SW-119): each page starts from the prefilled sample form (EST58 in src/v2.js), so the ballpark is in the first HTML.
@@ -411,7 +414,8 @@ function viewHtml(v,sub){if(PRE_VIEW.v!==VER)PRE_VIEW={v:VER,m:new Map()};if(PRE
 function preView(req,h,v){if(sessionUid(req)||!PRE_TOP)return h;const body=viewHtml(v);if(!body)return h;
  const re=/<div class="sk11 wrap" aria-hidden="true">[\s\S]*?<\/div>/;if(!re.test(h))return h;h=noJsPreload(h);
  h=h.replace('<header class="top" id="top"></header>',()=>PRE_TOP.replace(" on-home",""));
- return h.replace(re,()=>'<div id="pre11">'+body+'</div>')}
+ return h.replace(re,()=>'<div id="pre11">'+body+'</div>'+(v==="post"?PRE60_DRAFT:""))}
+const PRE60_DRAFT='<script>try{var d60=JSON.parse(sessionStorage.getItem("sw11post")||"null");if(d60&&(d60.cat||d60.step)){var e60=document.getElementById("pre11");e60.outerHTML=\'<div class="sk11 wrap" aria-hidden="true"><i style="height:34px;width:42%"></i><i style="height:16px;width:64%"></i><i style="height:220px"></i></div>\'}}catch(e){}</script>';
 // v45: /hire pages are prerendered for signed-out visitors the same way (header + the page from the public snapshot).
 function preHire(req,h,sub){if(sessionUid(req)||!PRE_TOP)return h;let body=viewHtml("hire",sub||"");if(!body)return h;
  // the first pro photo is the largest paint on a phone (like /find): fetch it now instead of lazily
