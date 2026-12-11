@@ -1,0 +1,8 @@
+/* ===== v60: footer clearance above the phone tab bar (QA v59 idea 2). Up to 760px the navy footer (.efoot) runs to the very end
+   of the page: #foot takes over the body's --tab59 bottom padding with a matching negative margin (no linen strip under the navy),
+   and .efoot carries that clearance plus 44px of its own, so the beta disclaimer always ends well clear of the floating tab bar
+   (about 125px on a 390px phone instead of ~40). The body keeps its --tab59 padding (pages without the footer, scroll padding). */
+@media(max-width:760px){
+ #foot:has(>.efoot){padding-bottom:0;margin-bottom:calc(-1 * var(--tab59,96px))}
+ #foot>.efoot{padding-bottom:calc(44px + var(--tab59,96px))}
+}
