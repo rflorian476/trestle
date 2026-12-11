@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.42.0
+# Sawyer (beta) — v2.43.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.42.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.43.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,13 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v60: faster request page on phones, footer clear of the tab bar
+
+- **/post paints from the first HTML (QA v59 idea 1, server.js).** Signed-out `/post` (the request wizard's first step, "Let's find the right pro." and the trade cards) is prerendered from the public snapshot like `/estimate` and `/signup`: the site header and the step are in the first HTML, the app JS loads after first paint and takes over without moving anything. The server has no sessionStorage, so a visitor with a request draft in progress (`sw11post`) gets the skeleton back before first paint (a small CSP-hashed inline check) and the app opens their step. `/post?…` (the estimate's prefilled link) and signed-in `/post` are not prerendered. Local mobile Lighthouse `/post` 87 (LCP ~4.0 s) → 100 (LCP ~1.05 s).
+- **Footer clear of the phone tab bar (QA v59 idea 2, src/v60.css).** Up to 760px the navy footer runs to the very end of the page (`#foot` takes over the body's `--tab59` padding with a matching negative margin, so there's no linen strip under it) and `.efoot` carries that clearance + 44px, so the beta disclaimer ends about 110px above the floating tab bar on every public page (was ~40). Body and scroll padding are unchanged; desktop is unchanged.
+- **QA v56 ideas 2 and 3** (signed-in chrome on an offline reload of `/`, and the photo placeholder shimmer with `prefers-reduced-motion` respected) were already shipped in v57; `test/v60-e2e.js` re-checks that they're still in place.
+- **Tests.** `test/v60-e2e.js` (58 suites in `test/run-all.sh`). Version 2.43.0, SW cache `sawyer-v60`.
 
 ## v59: estimate to request in one tap, phone tab bar clearance, repair vs replacement
 
