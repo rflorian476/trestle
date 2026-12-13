@@ -411,10 +411,13 @@ function viewHtml(v,sub){if(PRE_VIEW.v!==VER)PRE_VIEW={v:VER,m:new Map()};if(PRE
    if(!out.includes('id="pms-p"'))out=out.split('<div class="fld"><label for="pms-z"').join('<div class="fld"><label for="pms-p">Password (8+ characters)</label><input id="pms-p" name="password" type="password" autocomplete="new-password" minlength="8"></div><div class="fld"><label for="pms-z"')}
   if(out&&!/<script/i.test(out)&&(out.match(/<h1[\s>]/g)||[]).length===1)h=prettyHrefs(typeof ctx.IMGSET==="function"?String(ctx.IMGSET(out)):out)}}
  catch(e){h=null}finally{api.DB=save}PRE_VIEW.m.set(ck,h);return h}
+const CRIT61=require("./lib/crit61.js").make(path.join(__dirname,"public/css")),CRIT61_V=new Set(["post","estimate","signup"]);
 function preView(req,h,v){if(sessionUid(req)||!PRE_TOP)return h;const body=viewHtml(v);if(!body)return h;
  const re=/<div class="sk11 wrap" aria-hidden="true">[\s\S]*?<\/div>/;if(!re.test(h))return h;h=noJsPreload(h);
  h=h.replace('<header class="top" id="top"></header>',()=>PRE_TOP.replace(" on-home",""));
- return h.replace(re,()=>'<div id="pre11">'+body+'</div>'+(v==="post"?PRE60_DRAFT:""))}
+ h=h.replace(re,()=>'<div id="pre11">'+body+'</div>'+(v==="post"?PRE60_DRAFT:""));
+ // v61 perf: the first paint of signed-out /post, /estimate and /signup uses an inlined critical CSS subset (lib/crit61.js)
+ return CRIT61_V.has(v)?CRIT61.apply(h):h}
 const PRE60_DRAFT='<script>try{var d60=JSON.parse(sessionStorage.getItem("sw11post")||"null");if(d60&&(d60.cat||d60.step)){var e60=document.getElementById("pre11");e60.outerHTML=\'<div class="sk11 wrap" aria-hidden="true"><i style="height:34px;width:42%"></i><i style="height:16px;width:64%"></i><i style="height:220px"></i></div>\'}}catch(e){}</script>';
 // v45: /hire pages are prerendered for signed-out visitors the same way (header + the page from the public snapshot).
 function preHire(req,h,sub){if(sessionUid(req)||!PRE_TOP)return h;let body=viewHtml("hire",sub||"");if(!body)return h;
