@@ -1,0 +1,7 @@
+/* ===== v61: request wizard validation inline (QA v60 idea 2) and toasts above the phone tab bar ===== */
+.w61-err{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;line-height:1.35}
+.w61-err svg{flex:none;margin-top:2px}
+.w11-tiles+.w61-err{margin:12px 0 4px}
+/* the toast stack sits above the floating tab bar on phones (it was at 100px, partly over the bar's shadow and the page's last
+   field); --tab59 is the bar's height + gap + safe-area inset (src/v59.css) */
+@media(max-width:760px){#toasts{bottom:calc(var(--tab59,96px) + 8px)!important;max-width:calc(100vw - 24px)}}
