@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.43.0
+# Sawyer (beta) — v2.44.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.43.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.44.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,14 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v61: request form errors in place, fields clear of the phone tab bar, faster first paint
+
+- **Request wizard errors show under the field (QA v60 observation 1 / idea 2, src/v61.js, src/v61.css).** On `/post` the four wizard checks ("Pick a trade to continue", "Add a short title (4+ characters)", "Describe the job in a sentence or two", "Add your budget, or pick Not sure yet") used to be a floating toast that sat over the "Helpful to mention" list and the form (phones and 1440). They now appear inline right under the field they're about (red `.ferr` text with `role="alert"`; the field gets `aria-invalid` and `aria-describedby`), the field is focused, and the field with its label and message is scrolled clear of the sticky header and the phone tab bar. Typing in the field clears it. Every other toast is unchanged; on phones the toast stack now sits above the tab bar (`--tab59` + 8px).
+- **Focused fields clear the phone tab bar (QA v60 observation 2, src/v61.js).** Up to 760px, when a text field, text area or select in the page gets focus (tap, Tab or the app) and part of it is under the floating tab bar (or an on-screen keyboard the browser reports), the page scrolls just enough to show the whole field above the bar, keeping its top under the sticky header. That fixes the bar covering the lower part of "Describe the job" at 390. Fields in the header, tab bar or a dialog never scroll the page, and desktop is unchanged.
+- **No render-blocking CSS on the prerendered sign-out pages (QA v59/v60 idea, lib/crit61.js, server.js, build-live.js).** Signed-out `/post`, `/estimate`, `/signup`, `/pros`, `/jobs` and `/myhome` inline a critical subset of `app.<hash>.css` (about 23 KB, 6.5 KB gzipped). It's cut for that page's HTML with the same conservative filter the build uses (`lib/slim-css.js`) and cached per set of class/id names. The full sheet is still linked, but as `media="print"`, so it doesn't block rendering. A CSP-hashed inline script switches it to `all` once it loads and resolves `window.__CSS61`. The app loader waits for that before running any app JS. JS-off visitors get the full sheet from a `<noscript>` link. The subset comes first with every rule in the same order, so the cascade ends up exactly `app.css`. `test/v61-e2e.js` checks that the subset alone gives the same computed style and box for every element as the full sheet. `/`, `/prices`, `/find`, `/dash` and signed-in pages keep the one hashed stylesheet. Local mobile Lighthouse: render-blocking 440 ms to none, FCP/LCP about 1.05 s to 0.62 s on `/post`, `/estimate`, `/signup`.
+- **Unused JS (QA v60 idea 3) not cut this round.** Coverage on signed-out `/post` shows the ~235 KiB is spread across every layer (each layer is 30-90% unexecuted on that page; no layer is a leaf that could be split off without changing the order the patches wrap each other). There are no unreferenced or duplicate top-level functions left, and superseded `VIEWS`/`AFTER` bodies add up to only about 19 KB raw. A real cut needs a route-level code split of the layer chain. That's out of scope for a safe release. The app JS still loads only after first paint on every prerendered page.
+- **Tests.** `test/v61-e2e.js` (59 suites in `test/run-all.sh`). Version 2.44.0, SW cache `sawyer-v61`.
 
 ## v60: faster request page on phones, footer clear of the tab bar
 
