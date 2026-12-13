@@ -411,7 +411,7 @@ function viewHtml(v,sub){if(PRE_VIEW.v!==VER)PRE_VIEW={v:VER,m:new Map()};if(PRE
    if(!out.includes('id="pms-p"'))out=out.split('<div class="fld"><label for="pms-z"').join('<div class="fld"><label for="pms-p">Password (8+ characters)</label><input id="pms-p" name="password" type="password" autocomplete="new-password" minlength="8"></div><div class="fld"><label for="pms-z"')}
   if(out&&!/<script/i.test(out)&&(out.match(/<h1[\s>]/g)||[]).length===1)h=prettyHrefs(typeof ctx.IMGSET==="function"?String(ctx.IMGSET(out)):out)}}
  catch(e){h=null}finally{api.DB=save}PRE_VIEW.m.set(ck,h);return h}
-const CRIT61=require("./lib/crit61.js").make(path.join(__dirname,"public/css")),CRIT61_V=new Set(["post","estimate","signup"]);
+const CRIT61=require("./lib/crit61.js").make(path.join(__dirname,"public/css")),CRIT61_V=new Set(["post","estimate","signup","pros","jobs","myhome"]);
 function preView(req,h,v){if(sessionUid(req)||!PRE_TOP)return h;const body=viewHtml(v);if(!body)return h;
  const re=/<div class="sk11 wrap" aria-hidden="true">[\s\S]*?<\/div>/;if(!re.test(h))return h;h=noJsPreload(h);
  h=h.replace('<header class="top" id="top"></header>',()=>PRE_TOP.replace(" on-home",""));
