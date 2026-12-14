@@ -44,6 +44,9 @@ c=rep(c,'Demo prototype. Every business, person, city listing, license and revie
 // app-logic.js (written above from js) keeps all of it. See lib/strip-server.js.
 {const live=(fs.readFileSync(path.join(__dirname,"client-post.js"),"utf8").match(/const LIVE=(\[[^\]]*\])/)||[])[1];if(!live)throw new Error("client-post LIVE list missing");
  const r=require("./lib/strip-server.js")(c,JSON.parse(live));c=r.code;console.log("strip-server",JSON.stringify(r.stats))}
+// v61 perf: view bodies a later layer replaces outright (nothing can run them) and the helpers only they used are dropped
+// from the browser copy (lib/strip-dead61.js); app-logic.js keeps everything.
+{const r=require("./lib/strip-dead61.js")(c,LZ12+"\n"+fs.readFileSync(path.join(__dirname,"client-post.js"),"utf8")+"\n"+src.slice(0,a)+src.slice(b));c=r.code;console.log("strip-dead61",JSON.stringify(r.stats))}
 // v9 perf: run the live-mode patches before boot so the page renders once instead of twice
 {const post=fs.readFileSync(path.join(__dirname,"client-post.js"),"utf8");const tail="try{render()}catch(e){}\n})();";if(!post.trimEnd().endsWith(tail.trim()))throw new Error("client-post tail changed");
  const pre=post.trimEnd().slice(0,-tail.trim().length)+"})();";if(!c.includes("\nboot();"))throw new Error("boot anchor missing (client)");c=c.replace("\nboot();",()=>"\n"+pre+"\nboot();")}
