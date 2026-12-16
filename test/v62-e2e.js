@@ -1,0 +1,83 @@
+// v62 end-to-end. Self-contained. Covers the v62 round:
+// (1) SW-121: Plus Jakarta Sans has a metric-matched local fallback ("Plus Jakarta Sans Fallback": size-adjust and
+// ascent/descent/line-gap overrides over local Arial/Helvetica/Liberation Sans/Arimo) in every font stack, the inlined
+// critical CSS subsets included, and no max-width is left in ch (a ch width follows whichever font is drawing);
+// (2) QA v61 idea 2: a per-page CLS budget, < 0.02 with a cold cache and the web fonts arriving after first paint, at 390 and
+// 1440, on /, /prices, /jobs, /pros, /post, /estimate, /signup, /myhome and /find.
+// Usage: node test/v62-e2e.js [shots dir]
+const {spawn}=require("child_process"),http=require("http"),fs=require("fs"),os=require("os"),path=require("path"),zlib=require("zlib"),vm=require("vm"),{chromium}=require("playwright");
+const ROOT=path.join(__dirname,"..");
+let failed=0;
+const ok=(c,n,extra)=>{console.log((c?"PASS ":"FAIL ")+n+(c||extra===undefined?"":" :: "+String(extra).slice(0,400)));if(!c)failed++};
+function freePort(){return new Promise((res,no)=>{const s=http.createServer();s.listen(0,"127.0.0.1",()=>{const p=s.address().port;s.close(()=>res(p))});s.on("error",no)})}
+const STRIP=["CONTACT_TO","NODE_ENV","RENDER","AUTH_TEST_MODE","STAFF_DEMO_PASSWORD","RESEND_API_KEY","SENDGRID_API_KEY","EMAIL_FROM","MAIL_FROM","RESEND_API_URL","TWILIO_ACCOUNT_SID","TWILIO_AUTH_TOKEN","TWILIO_FROM","TWILIO_MESSAGING_SERVICE_SID","TEST_NOW","SAWYER_BASE_URL","PUBLIC_URL","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","APPLE_CLIENT_ID","MICROSOFT_CLIENT_ID","FACEBOOK_APP_ID","VAPID_PRIVATE_KEY","VAPID_PUBLIC_KEY","VAPID_SUBJECT","PUSH_DEBUG","PUSH_TEST_ORIGIN","PUSH_RETRY_MS","SAWYER_PERSISTENT","EMAIL_DELIVERY_VERIFIED","SMS_DELIVERY_VERIFIED"];
+async function startApp(extra,dir){const port=await freePort();
+ const created=!dir;dir=dir||fs.mkdtempSync(path.join(os.tmpdir(),"sawyer-v62-"));
+ const env=Object.assign({},process.env,{HOST:"127.0.0.1",PORT:String(port),DATA_DIR:dir,RATE_X:"50"});
+ for(const k of STRIP)if(!extra||!(k in extra))delete env[k];
+ if(extra)Object.assign(env,extra);
+ const child=spawn(process.execPath,[path.join(ROOT,"server.js")],{env,stdio:["ignore","pipe","pipe"]});
+ let log="";child.stdout.on("data",d=>{log+=d});child.stderr.on("data",d=>{log+=d});
+ return new Promise((res,no)=>{const t=setTimeout(()=>no(new Error("server did not start\n"+log.slice(-500))),15000);
+  const wait=()=>{if(/live on/.test(log)){clearTimeout(t);res({child,dir,log:()=>log,port,B:"http://127.0.0.1:"+port,created})}else setTimeout(wait,30)};
+  child.on("exit",c=>{clearTimeout(t);no(new Error("server exited "+c+"\n"+log.slice(-500)))});wait()})}
+function stopApp(s,keepDir){return new Promise(res=>{if(!s||s.child.exitCode!==null){if(!keepDir)try{fs.rmSync(s.dir,{recursive:true,force:true})}catch(e){}return res()}
+  const done=()=>{if(!keepDir)try{fs.rmSync(s.dir,{recursive:true,force:true})}catch(e){}res()};s.child.on("exit",done);s.child.kill("SIGTERM");setTimeout(()=>{try{s.child.kill("SIGKILL")}catch(e){}},3000)})}
+function req(port,method,p,headers,body){return new Promise((res,no)=>{const r=http.request({hostname:"127.0.0.1",port,path:p,method,headers:headers||{}},rs=>{const ch=[];rs.on("data",c=>ch.push(c));rs.on("end",()=>{let buf=Buffer.concat(ch);const enc=rs.headers["content-encoding"];if(enc==="gzip")buf=zlib.gunzipSync(buf);else if(enc==="br")buf=zlib.brotliDecompressSync(buf);let json=null;try{json=JSON.parse(buf.toString("utf8"))}catch(e){}res({status:rs.statusCode,headers:rs.headers,body:buf.toString("utf8"),json})})});r.on("error",no);if(body)r.write(body);r.end()})}
+const J=o=>JSON.stringify(o),JH={"Content-Type":"application/json"};
+
+const SERVERS=[];let br=null;
+(async()=>{try{
+ const L=await startApp();SERVERS.push(L);
+ const H={Accept:"text/html"};
+ const SH=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),"v62-shots-"));fs.mkdirSync(SH,{recursive:true});
+ const F62=require(path.join(ROOT,"lib/font62.js"));
+
+ // --- (1) the fallback face is in every stylesheet that sets Plus Jakarta Sans
+ const home=(await req(L.port,"GET","/",H)).body;const cssU=(/<link rel="stylesheet" href="(\/css\/app\.[0-9a-f]{10}\.css)">/.exec(home)||[])[1];
+ const css=cssU?(await req(L.port,"GET",cssU)).body:"";
+ const faces=css.match(/@font-face\{font-family:"?Plus Jakarta Sans Fallback"?;[^}]*\}/g)||[];
+ ok(faces.length===F62.FACES.length&&faces.every(f=>/src:local\(/.test(f)&&!/url\(/.test(f)&&/size-adjust:[\d.]+%/.test(f)&&/ascent-override:[\d.]+%/.test(f)&&/descent-override:[\d.]+%/.test(f)&&/line-gap-override:0%/.test(f)),"app.css has the "+F62.FACES.length+" local-only metric-matched fallback faces (size-adjust, ascent/descent/line-gap overrides)",faces.length);
+ ok(/local\("?Arial"?\)/.test(css)&&/local\("?Arial Bold"?\)/.test(css)&&/local\("?Helvetica"?\)/.test(css)&&/local\("?Liberation Sans"?\)/.test(css),"the fallback is a local Arial / Helvetica / Liberation Sans (regular and bold), nothing downloaded");
+ const toks=(css.match(/--font(-d)?:[^;}]*/g)||[]);
+ ok(toks.length>=2&&toks.every(t=>/^--font(-d)?:"Plus Jakarta Sans","Plus Jakarta Sans Fallback",/.test(t)),"--font and --font-d are Plus Jakarta Sans, then the matched fallback",J(toks));
+ const lits=(css.match(/font(-family)?:[^;}]*Plus Jakarta Sans[^;}]*/g)||[]).filter(x=>!/^font-family:"?Plus Jakarta Sans"?$/.test(x)&&!/^font-family:"?Plus Jakarta Sans Fallback"?$/.test(x));
+ ok(lits.length>0&&lits.every(x=>/Plus Jakarta Sans"?,"?Plus Jakarta Sans Fallback/.test(x)),"every literal Plus Jakarta Sans stack in app.css lists the fallback right after it",J(lits.filter(x=>!/Fallback/.test(x))));
+ ok(!/[\d.]ch\b/.test(css.replace(/@font-face\{[^}]*\}/g,"")),"no length in app.css is in ch (a ch width changes when the font swaps); max-widths are in em of Plus Jakarta Sans");
+ ok(/\.phx h1\{[^}]*max-width:11\.2em/.test(css)&&/\.uh-s\{[^}]*max-width:40\.99em/.test(css),"the hero max-widths are the same width in em (16ch of the 800 face = 11.2em, 56ch of the 400 face = 40.99em)");
+ for(const u of ["/post","/estimate","/signup","/pros","/jobs","/myhome"]){const b=(await req(L.port,"GET",u,H)).body;const st=(/<style id="crit61">([\s\S]*?)<\/style>/.exec(b)||[])[1]||"";
+  ok((st.match(/@font-face\{font-family:"?Plus Jakarta Sans Fallback"?;/g)||[]).length===F62.FACES.length&&/--font:"Plus Jakarta Sans","Plus Jakarta Sans Fallback"/.test(st)&&!/[\d.]ch\b/.test(st),u+": the inlined critical subset carries the fallback faces and stack, no ch widths")}
+ for(const u of ["/terms","/privacy","/contact"]){const b=(await req(L.port,"GET",u,H)).body;ok(/Plus Jakarta Sans Fallback/.test(b)&&/size-adjust/.test(b),u+": the server page's inline sheet has the fallback too")}
+
+ const br_=await chromium.launch();br=br_;
+ const ctxOf=async(w,o)=>br.newContext(Object.assign({viewport:{width:w,height:w<500?844:900},deviceScaleFactor:1,hasTouch:w<500,isMobile:w<500,serviceWorkers:"block"},o||{}));
+
+ // the fallback really resolves to a local face here, and wraps like the web font: with the web fonts blocked, every heading
+ // and paragraph on the hero pages has the same height as with them loaded
+ {const c=await ctxOf(1440);const p=await c.newPage();await p.route(/\/fonts\/plus-jakarta[^/]*\.woff2/,r=>r.abort());await p.goto(L.B+"/jobs",{waitUntil:"load"});await p.waitForTimeout(500);
+  const o=await p.evaluate(async()=>{await document.fonts.ready;return{fb:[...document.fonts].filter(f=>f.family.replace(/"/g,"")==="Plus Jakarta Sans Fallback"&&f.status==="loaded").length,ff:getComputedStyle(document.querySelector("#app h1")).fontFamily}});
+  ok(o.fb>=2&&/Plus Jakarta Sans Fallback/.test(o.ff),"with the web fonts unavailable the h1 draws in the local fallback face",J(o));await c.close()}
+ const boxes=async(u,w,block)=>{const c=await ctxOf(w);const p=await c.newPage();if(block)await p.route(/\/fonts\/plus-jakarta[^/]*\.woff2/,r=>r.abort());
+  await p.goto(L.B+u,{waitUntil:"load"});await p.waitForTimeout(900);
+  const r=await p.evaluate(()=>[...document.querySelectorAll("#app h1,#app h2,#app p")].slice(0,40).map(e=>{const b=e.getBoundingClientRect();return[e.tagName+"."+String(e.className||"").split(" ")[0],Math.round(b.height),e.textContent.trim().slice(0,40)]}));await c.close();return r};
+ for(const [u,w] of [["/jobs",1440],["/prices",1440],["/prices",390],["/",390],["/",1440],["/jobs",390]]){const a=await boxes(u,w,true),b=await boxes(u,w,false);
+  const d=a.filter((x,i)=>b[i]&&x[0]===b[i][0]&&Math.abs(x[1]-b[i][1])>2).map((x,i)=>x);const hero=a.slice(0,3).map((x,i)=>[x[0],x[1],b[i]&&b[i][1]]);
+  ok(a.length===b.length&&a.length>0&&a.slice(0,3).every((x,i)=>b[i]&&Math.abs(x[1]-b[i][1])<=2)&&d.length<=1,w+" "+u+": the hero h1 and subtitle wrap to the same number of lines in the fallback as in Plus Jakarta Sans (heights within 2px)",J({hero,d}))}
+
+ // --- (2) CLS budget, cold cache, fonts late
+ const PAGES=["/","/prices","/jobs","/pros","/post","/estimate","/signup","/myhome","/find"];const rows={};
+ for(const u of PAGES)for(const w of [390,1440])for(const delay of [0,700]){const c=await ctxOf(w);const p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(String(e).slice(0,160)));
+  if(delay)await p.route(/\/fonts\/[^/]*\.woff2/,async r=>{await new Promise(z=>setTimeout(z,delay));await r.continue().catch(()=>{})});
+  await p.addInitScript(()=>{window.__cls62=0;window.__ls62=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput){window.__cls62+=e.value;window.__ls62.push([+e.value.toFixed(4),Math.round(e.startTime)])}}).observe({type:"layout-shift",buffered:true})}catch(e){}
+   requestAnimationFrame(()=>{window.__early62=[...document.fonts].filter(f=>f.family.replace(/"/g,"")==="Plus Jakarta Sans"&&f.status==="loaded").length})});
+  await p.goto(L.B+u,{waitUntil:"load"});await p.waitForTimeout(1800+delay);
+  const o=await p.evaluate(()=>({cls:+window.__cls62.toFixed(4),ls:window.__ls62,early:window.__early62,late:[...document.fonts].filter(f=>f.family.replace(/"/g,"")==="Plus Jakarta Sans"&&f.status==="loaded").length,app:typeof render==="function"}));
+  rows[u+"@"+w+(delay?"+fonts"+delay:"")]=o.cls;
+  ok(o.cls<0.02&&o.app&&!errs.length&&(!delay||(o.early===0&&o.late>=1)),w+" "+u+(delay?" (web fonts "+delay+"ms late, first paint in the fallback)":" (cold cache)")+": CLS "+o.cls+" < 0.02, the app mounts, no page errors",J([o,errs]));
+  if(delay&&(u==="/jobs"||u==="/prices"||u==="/"))await p.screenshot({path:path.join(SH,"v62-cls"+u.replace(/\W/g,"_")+"-"+w+".png")});await c.close()}
+ console.log("CLS "+J(rows));
+
+ if(failed)throw new Error(failed+" check(s) failed");
+ console.log("OK v62-e2e");
+}catch(e){if(!/check\(s\) failed$/.test(String(e&&e.message)))console.log("FAIL crashed: "+String(e&&e.message||e).split("\n")[0].slice(0,300));console.error(e&&e.stack||e);failed++;}
+finally{if(br)await br.close().catch(()=>{});await Promise.all(SERVERS.map(s=>stopApp(s)));process.exit(failed?1:0)}})();
