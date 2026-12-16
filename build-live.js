@@ -71,7 +71,11 @@ html=rep(html,"</style></head>",`.betabar{text-align:center;padding:7px 12px}
   const wt=((b.match(/font-weight:([^;]+)/)||[])[1]||"400").trim().replace(/\s+/g,"-");const d=b.match(/url\(data:font\/woff2;base64,([^)]+)\)/);if(!d)return m;
   const name=fam.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+wt+".woff2";fs.writeFileSync(path.join(__dirname,"public/fonts",name),Buffer.from(d[1],"base64"));
   if(/Jakarta/.test(fam)&&(wt==="400"||wt==="800"))pre.push(name);return "@font-face{"+b.replace(d[0],'url(/fonts/'+name+')').replace(/src:url\(\/fonts[^;]*format\("woff2"\)\)/,s=>s)+"}"});
- css=css.split('--font-d:"Fraunces S",Georgia,"Times New Roman",serif').join('--font-d:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif');
+ css=css.split('--font-d:"Fraunces S",Georgia,"Times New Roman",serif').join('--font-d:'+require("./lib/font62.js").STACK);
+ // v62 (SW-121): the metric-matched local fallback faces (lib/font62.js) go right after the Plus Jakarta Sans faces, so every
+ // sheet that keeps @font-face rules (app.css, the /dash subset, the critical subsets of lib/crit61.js) carries them.
+ {const F62=require("./lib/font62.js");const i=css.lastIndexOf('@font-face{font-family:"Plus Jakarta Sans"');if(i<0)throw new Error("Plus Jakarta Sans @font-face missing");
+  const j=css.indexOf("}",i)+1;css=css.slice(0,j)+F62.CSS+css.slice(j)}
  const r=require("./lib/slim-css.js")(css,rest+"\n<script>"+LZ12+"</script>");const before=css.length;css=r.css;
  console.log("css",before,"->",css.length,"rules dropped",r.stats.dropped,"selectors trimmed",r.stats.trimmed);
  const links=pre.map(n=>'<link rel="preload" href="/fonts/'+n+'" as="font" type="font/woff2" crossorigin>').join("");
@@ -88,6 +92,8 @@ html=rep(html,"</style></head>",`.betabar{text-align:center;padding:7px 12px}
 // (lib/css-dedupe.js), so the final Linen & Navy tokens are the only ones left. Repeat views reuse the cached file.
 {const m=html.match(/<style>([\s\S]*?)<\/style>/);if(!m)throw new Error("style block missing");
  const r=require("./lib/css-dedupe.js").dedupe(m[1]);let css=r.css;
+ // v62 (SW-121): max-width in ch becomes the same width in em of Plus Jakarta Sans (lib/font62.js), so it can't change on the font swap
+ {const c=require("./lib/font62.js").chToEm(css);css=c.css;console.log("font62 ch->em rules",c.stats.rules)}
  if(!/--bg:#F7F6F3/i.test(css)||!/--acc:#AE4718/i.test(css)||!/#0F2A44/i.test(css))throw new Error("final Linen & Navy tokens missing from CSS");
  if(/font-family:"?Sawyer WM"?[^}]*font-display:block/.test(css))throw new Error("wordmark font must not use font-display:block");
  const dir=path.join(__dirname,"public/css");fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
