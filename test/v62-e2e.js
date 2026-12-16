@@ -3,7 +3,8 @@
 // ascent/descent/line-gap overrides over local Arial/Helvetica/Liberation Sans/Arimo) in every font stack, the inlined
 // critical CSS subsets included, and no max-width is left in ch (a ch width follows whichever font is drawing);
 // (2) QA v61 idea 2: a per-page CLS budget, < 0.02 with a cold cache and the web fonts arriving after first paint, at 390 and
-// 1440, on /, /prices, /jobs, /pros, /post, /estimate, /signup, /myhome and /find.
+// 1440, on /, /prices, /jobs, /pros, /post, /estimate, /signup, /myhome and /find; (3) QA v61 idea 3: signed-out /tdash
+// shows its heading and sign-in card before the traveler toolkit cards (signed in unchanged).
 // Usage: node test/v62-e2e.js [shots dir]
 const {spawn}=require("child_process"),http=require("http"),fs=require("fs"),os=require("os"),path=require("path"),zlib=require("zlib"),vm=require("vm"),{chromium}=require("playwright");
 const ROOT=path.join(__dirname,"..");
@@ -63,6 +64,23 @@ const SERVERS=[];let br=null;
  for(const [u,w] of [["/jobs",1440],["/prices",1440],["/prices",390],["/",390],["/",1440],["/jobs",390]]){const a=await boxes(u,w,true),b=await boxes(u,w,false);
   const d=a.filter((x,i)=>b[i]&&x[0]===b[i][0]&&Math.abs(x[1]-b[i][1])>2).map((x,i)=>x);const hero=a.slice(0,3).map((x,i)=>[x[0],x[1],b[i]&&b[i][1]]);
   ok(a.length===b.length&&a.length>0&&a.slice(0,3).every((x,i)=>b[i]&&Math.abs(x[1]-b[i][1])<=2)&&d.length<=1,w+" "+u+": the hero h1 and subtitle wrap to the same number of lines in the fallback as in Plus Jakarta Sans (heights within 2px)",J({hero,d}))}
+
+ // --- (3) QA v61 idea 3 / observation 1: signed-out /tdash starts with its heading and sign-in card, the toolkit follows
+ const sigCk=r=>(String(r.headers["set-cookie"]||"").match(/swsid=[^;]+/)||[])[0];
+ const order=async(w,ck,via)=>{const c=await ctxOf(w);if(ck){const [k,v]=ck.split("=");await c.addCookies([{name:k,value:v,url:L.B}])}const p=await c.newPage();const errs=[];p.on("pageerror",e=>errs.push(String(e).slice(0,160)));
+  if(via){await p.goto(L.B+"/travel",{waitUntil:"networkidle"});await p.evaluate(()=>go("tdash"))}else await p.goto(L.B+"/tdash",{waitUntil:"networkidle"});
+  await p.waitForSelector("#app .v7kit");await p.waitForTimeout(300);
+  const o=await p.evaluate(()=>{const t=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):null};const h=document.querySelector("#app h1");
+   const bar=document.getElementById("mtabs");return{h1:h&&h.textContent.trim(),hy:t("#app h1"),card:t("#app .empty"),cardText:((document.querySelector("#app .empty h2")||{}).textContent||"").trim(),kit:t("#app .v7kit"),kits:document.querySelectorAll("#app .v7kit").length,links:[...document.querySelectorAll("#app .v7kit b")].map(b=>b.textContent),
+    signin:!!document.querySelector('#app .empty a.btn.primary[href^="/signup"]'),barTop:bar&&getComputedStyle(bar).display!=="none"?Math.round(bar.getBoundingClientRect().top):null,cardBottom:document.querySelector("#app .empty")?Math.round(document.querySelector("#app .empty").getBoundingClientRect().bottom):null,ow:document.documentElement.scrollWidth>innerWidth+1}});
+  return {o,errs,p,c}};
+ for(const w of [390,1440])for(const via of [false,true]){const {o,errs,p,c}=await order(w,null,via);
+  ok(o.h1==="Traveler dashboard"&&o.cardText==="Sign in to see your dashboard"&&o.signin&&o.kits===1&&o.hy<o.card&&o.card<o.kit&&o.links.join("|")==="Document wallet|Lodging board|Per diem guide"&&!o.ow&&!errs.length,w+" signed-out /tdash"+(via?" (in-app navigation)":"")+": the 'Traveler dashboard' heading and its sign-in card come first, then Document wallet, Lodging board, Per diem guide",J([o,errs]));
+  if(w===390&&!via)ok(o.barTop&&o.cardBottom<=o.barTop,"390 signed-out /tdash: the sign-in card is fully above the tab bar at top scroll",J(o));
+  if(!via)await p.screenshot({path:path.join(SH,"v62-tdash-signed-out-"+w+".png")});await c.close()}
+ {const ck=sigCk(await req(L.port,"POST","/api/login",JH,J({email:"demo-traveler@sawyer.test",password:"sawyer-demo-2026"})));
+  const {o,errs,c}=await order(390,ck,false);
+  ok(!!ck&&o.kits===1&&o.kit<o.hy&&!o.cardText&&!errs.length,"signed-in /tdash is unchanged: the toolkit still sits on top of the traveler's dashboard",J([!!ck,o,errs]));await c.close()}
 
  // --- (2) CLS budget, cold cache, fonts late
  const PAGES=["/","/prices","/jobs","/pros","/post","/estimate","/signup","/myhome","/find"];const rows={};
