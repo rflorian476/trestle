@@ -35,6 +35,11 @@ const SERVERS=[];let br=null;
  const SH=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),"v62-shots-"));fs.mkdirSync(SH,{recursive:true});
  const F62=require(path.join(ROOT,"lib/font62.js"));
 
+ // --- version / SW cache
+ {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));
+  ok(/^2\.(4[5-9]|[5-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports the package.json Sawyer version, 2.45.0 or later",J(hz));
+  const sw=await req(L.port,"GET","/sw.js");ok(sw.status===200&&/const C="sawyer-v(6[2-9]|[7-9]\d)"/.test(sw.body),"service worker cache is sawyer-v62 or later")}
+
  // --- (1) the fallback face is in every stylesheet that sets Plus Jakarta Sans
  const home=(await req(L.port,"GET","/",H)).body;const cssU=(/<link rel="stylesheet" href="(\/css\/app\.[0-9a-f]{10}\.css)">/.exec(home)||[])[1];
  const css=cssU?(await req(L.port,"GET",cssU)).body:"";

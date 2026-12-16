@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.44.0
+# Sawyer (beta) — v2.45.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.44.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.45.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,14 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v62: no layout jump when the font loads, a CLS budget per page, traveler sign-in pages tidied
+
+- **No jump when Plus Jakarta Sans arrives (SW-121, lib/font62.js, build-live.js).** On a first visit the text paints before the web font has downloaded. The stand-in font was wider, so the `/jobs` heading took two lines at 1440, the subtitles on `/prices` and `/` took an extra line, and everything below jumped when the font swapped in (CLS 0.021-0.034). Every Plus Jakarta Sans font stack (the app sheet, the inlined critical CSS of the prerendered pages, the `/dash` subset, the Terms/Privacy/Contact pages, the offline page and bar) now lists **Plus Jakarta Sans Fallback** right after it: a local Arial (Helvetica on Apple, Liberation Sans or Arimo on Linux) with per-weight `size-adjust` and `ascent-override`/`descent-override`/`line-gap-override`, so it sets the same line widths and line box as the web font. Nothing extra is downloaded. Widths written in `ch` (the width of a "0", which changes with the font) are turned into the same width in `em` by the build, so they no longer change on the swap either (the `/jobs` heading's 16ch was 464px in a stand-in font and 576px in Plus Jakarta Sans); the build fails if a new `ch` width appears that isn't listed. Cold-font CLS: `/jobs` 1440 0.034 → 0.001, `/prices` 390 0.027 → 0.0002 and 1440 0.022 → 0.0007, `/` 390 0.021 → 0.0002. No min-height was needed.
+- **CLS budget per page (QA v61 idea 2).** `test/v62-e2e.js` loads `/`, `/prices`, `/jobs`, `/pros`, `/post`, `/estimate`, `/signup`, `/myhome` and `/find` at 390 and 1440 with an empty cache, as loaded and with the web fonts held back 700 ms so the first paint is in the fallback, and fails if CLS reaches 0.02.
+- **Signed-out `/tdash` starts with its heading (QA v61 idea 3 / observation 1, src/v62.js).** The "Traveler dashboard" heading and the sign-in card now come first; the Document wallet, Lodging board and Per diem guide cards follow. Signed in, the page is unchanged.
+- **Sign-in card clear of the phone tab bar (QA v61 observation 2, src/v62.css).** On phones a sign-in gate card that is the only thing in a page's column (signed-out `/newtravel`, `/tdash`) has a tighter vertical padding, so at top scroll the whole card ends above the floating tab bar even on a 390x664 screen, and its buttons scroll fully clear of the bar when they get focus.
+- **Tests.** `test/v62-e2e.js` (60 suites in `test/run-all.sh`). Version 2.45.0, SW cache `sawyer-v62`.
 
 ## v61: request form errors in place, fields clear of the phone tab bar, faster first paint
 
