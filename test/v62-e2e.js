@@ -4,7 +4,8 @@
 // critical CSS subsets included, and no max-width is left in ch (a ch width follows whichever font is drawing);
 // (2) QA v61 idea 2: a per-page CLS budget, < 0.02 with a cold cache and the web fonts arriving after first paint, at 390 and
 // 1440, on /, /prices, /jobs, /pros, /post, /estimate, /signup, /myhome and /find; (3) QA v61 idea 3: signed-out /tdash
-// shows its heading and sign-in card before the traveler toolkit cards (signed in unchanged).
+// shows its heading and sign-in card before the traveler toolkit cards (signed in unchanged); (4) QA v61 observation 2:
+// signed-out /newtravel at 390 (844/740/664 tall) keeps the whole sign-in card above the phone tab bar at top scroll.
 // Usage: node test/v62-e2e.js [shots dir]
 const {spawn}=require("child_process"),http=require("http"),fs=require("fs"),os=require("os"),path=require("path"),zlib=require("zlib"),vm=require("vm"),{chromium}=require("playwright");
 const ROOT=path.join(__dirname,"..");
@@ -81,6 +82,21 @@ const SERVERS=[];let br=null;
  {const ck=sigCk(await req(L.port,"POST","/api/login",JH,J({email:"demo-traveler@sawyer.test",password:"sawyer-demo-2026"})));
   const {o,errs,c}=await order(390,ck,false);
   ok(!!ck&&o.kits===1&&o.kit<o.hy&&!o.cardText&&!errs.length,"signed-in /tdash is unchanged: the toolkit still sits on top of the traveler's dashboard",J([!!ck,o,errs]));await c.close()}
+
+ // --- (4) QA v61 observation 2: signed-out /newtravel at 390, the sign-in card clears the phone tab bar at top scroll
+ for(const h of [844,740,664]){const c=await ctxOf(390,{viewport:{width:390,height:h}});const p=await c.newPage();await p.goto(L.B+"/newtravel",{waitUntil:"networkidle"});await p.waitForSelector("#app .empty");await p.waitForTimeout(300);
+  const o=await p.evaluate(()=>{const e=document.querySelector("#app .empty"),b=document.getElementById("mtabs");const r=e.getBoundingClientRect(),t=b.getBoundingClientRect();const btns=[...e.querySelectorAll(".btn")].map(x=>Math.round(x.getBoundingClientRect().bottom));
+   return{y:scrollY,h:(document.querySelector("#app .empty h2")||{}).textContent,card:Math.round(r.bottom),btns,bar:Math.round(t.top),pad:getComputedStyle(e).paddingTop+" "+getComputedStyle(e).paddingBottom,ow:document.documentElement.scrollWidth>innerWidth+1}});
+  ok(o.y===0&&o.h==="Sign in to post traveler work"&&o.card<=o.bar-8&&Math.max(...o.btns)<=o.bar-8&&!o.ow,"390x"+h+" signed-out /newtravel: at top scroll the whole sign-in card (buttons included) ends at least 8px above the tab bar",J(o));
+  if(h===664){await p.screenshot({path:path.join(SH,"v62-newtravel-390x664.png")});
+   const f=await p.evaluate(()=>{document.documentElement.style.scrollBehavior="auto";const a=document.querySelector('#app .empty a.btn[href="/travel"]'),bar=document.getElementById("mtabs");scrollTo(0,0);const y0=scrollY;
+    // push the card down under the bar, then focus its last button the way Tab would
+    const sp=document.createElement("div");sp.id="v62sp";sp.style.height="300px";document.querySelector("#app .empty").before(sp);a.focus();
+    return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const x=a.getBoundingClientRect();const res={moved:scrollY-y0,bottom:Math.round(x.bottom),bar:Math.round(bar.getBoundingClientRect().top),act:document.activeElement===a};sp.remove();r(res)})))});
+   ok(f.act&&f.moved>0&&f.bottom<=f.bar-8,"390x664: a sign-in card button focused while under the tab bar scrolls fully clear of it (scroll-padding + scroll-margin)",J(f))}
+  await c.close()}
+ {const c=await ctxOf(1440);const p=await c.newPage();await p.goto(L.B+"/newtravel",{waitUntil:"networkidle"});await p.waitForSelector("#app .empty");
+  const pad=await p.evaluate(()=>getComputedStyle(document.querySelector("#app .empty")).padding);ok(pad==="48px 24px","1440 /newtravel: the desktop sign-in card keeps its 48px padding",pad);await c.close()}
 
  // --- (2) CLS budget, cold cache, fonts late
  const PAGES=["/","/prices","/jobs","/pros","/post","/estimate","/signup","/myhome","/find"];const rows={};

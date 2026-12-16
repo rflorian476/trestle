@@ -1,3 +1,12 @@
 /* ===== v62 ===== */
 /* /tdash signed out (src/v62.js): the toolkit cards now come after the heading and the sign-in card, with the page's spacing */
 .v2page+.o7-wrap .v7kit{margin:0 0 40px}
+/* /newtravel signed out at 390 (QA v61 observation 2): on shorter phone screens (390x664, a phone browser with its toolbars
+   showing) the floating tab bar covered the bottom of the sign-in card at top scroll. Up to 760px a sign-in gate card (the only
+   thing in a page's narrow column) uses a tighter vertical padding, so the whole card, its buttons included, ends at least 8px
+   above the bar at top scroll. The body already keeps the bar's height (--tab59) as bottom padding and scroll padding; the card's
+   buttons add an 8px scroll-margin on top of it, so a button reached with Tab or focused from script lands fully clear of the bar. */
+@media(max-width:760px){
+ .v2page>.wrap.narrow>.empty:only-child{padding:28px 20px 20px}
+ .v2page>.wrap.narrow>.empty:only-child .btn{scroll-margin-bottom:8px}
+}
