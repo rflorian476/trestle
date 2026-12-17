@@ -482,15 +482,11 @@ function pmDash(m){const ps=DB.projects.filter(p=>p.pm===m.id).sort((a,b)=>b.cre
 {const rv=reviewItem;reviewItem=function(r,c){let h=rv(r,c);if(r.proj){const p=PJ(r.proj),ro=p&&p.roles.find(x=>x.id===r.role);h=h.replace("</header>",`</header><div class="muted small">Crew: ${esc(ro?ro.label:"")} · ${esc(p?p.title:"Project")}</div>`).replace("Verified job","Verified crew")}return h}}
 {const od=window.onData;window.onData=()=>{if(ROUTE.v==="project"){const ae=document.activeElement,id=ae&&ae.id,v=ae&&ae.value,to=document.getElementById("pmTo");const tv=to&&to.value;render();if(tv){const t=document.getElementById("pmTo");if(t)t.value=tv}if(id){const e=document.getElementById(id);if(e){e.value=v;e.focus()}}}else if(od)od()}}
 
-function projArt(t,label){const id="pa"+hash(label||t);const sky=`<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f2"/><stop offset="1" stop-color="#f7e9d7"/></linearGradient><linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd0e6"/><stop offset="1" stop-color="#1c8fb8"/></linearGradient></defs><rect width="320" height="140" fill="url(#${id}s)"/>`;
- const pines=(y,c,n,s0)=>Array.from({length:n},(_,i)=>{const x=(i*37+s0)%330-5,h=18+((i*13+s0)%16);return`<path d="M${x} ${y} l${h*.3} -${h} ${h*.3} ${h}z" fill="${c}"/>`}).join("");
- let g="";
- if(t==="pool")g=`<circle cx="262" cy="34" r="14" fill="#E8C98A" opacity=".9"/><path d="M0 80V62l30-6h40l14 10 40-4 20-14h46l18 12 50-2 30 10 32-4v16z" fill="#e2a77a" opacity=".75"/><path d="M0 80l60-8 70 4 80-10 110 8v6z" fill="#cf8a5c" opacity=".7"/><g fill="#4f8a5a"><rect x="28" y="50" width="6" height="32" rx="3"/><path d="M28 64h-6a3 3 0 0 1-3-3v-8" stroke="#4f8a5a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 60h5a3 3 0 0 0 3-3v-6" stroke="#4f8a5a" stroke-width="5" fill="none" stroke-linecap="round"/></g><g><path d="M300 82q-2-26 2-44" stroke="#8a6a44" stroke-width="4" fill="none"/><path d="M302 38q-16-2-22 8M302 38q14-6 22 2M302 38q-8-12-20-10M302 38q10-12 20-8" stroke="#3f7d55" stroke-width="5" fill="none" stroke-linecap="round"/></g><g><path d="M46 84q-1-18 1-30" stroke="#8a6a44" stroke-width="3" fill="none"/><path d="M47 54q-11-1-15 6M47 54q10-4 15 1M47 54q-5-8-13-7" stroke="#3f7d55" stroke-width="4" fill="none" stroke-linecap="round"/></g><rect y="80" width="320" height="60" fill="#d9c7a3"/><path d="M0 80h320v6H0z" fill="#c4ae86"/><rect x="70" y="92" width="150" height="36" rx="10" fill="#efe7da"/><rect x="78" y="98" width="134" height="24" rx="7" fill="url(#${id}w)"/><path d="M90 108q8-4 16 0t16 0M140 112q8-4 16 0t16 0M110 117q8-4 16 0" stroke="#fff" stroke-opacity=".6" fill="none" stroke-width="1.5"/><path d="M232 112l18-20 26 0 6 12-50 8z" fill="#8a6a44"/><g class="pa-ex"><rect x="244" y="104" width="40" height="14" rx="3" fill="#f2b33d"/><rect x="262" y="92" width="18" height="14" rx="2" fill="#f2b33d"/><rect x="266" y="95" width="10" height="7" fill="#bfe0f2"/><path d="M252 104l-14-18-12 6" stroke="#e09a22" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M226 92l-6 8 8 2z" fill="#555"/><rect x="242" y="118" width="44" height="7" rx="3.5" fill="#333"/></g>`;
- else if(t==="barn")g=`<circle cx="60" cy="30" r="13" fill="#E8C98A" opacity=".9"/>${pines(86,"#7da58d",11,9)}<rect y="88" width="320" height="52" fill="#a7c47f"/><path d="M0 104q160-14 320 0v36H0z" fill="#8db36a"/><path d="M110 112V70l55-26 55 26v42z" fill="#b5413a"/><path d="M104 72l61-31 61 31" fill="none" stroke="#5b6670" stroke-width="7" stroke-linejoin="round"/>${Array.from({length:9},(_,i)=>`<path d="M${118+i*11} ${68-((i<5?i:8-i)*5)}V112" stroke="#9c3530" stroke-width="1"/>`).join("")}<rect x="146" y="80" width="38" height="32" fill="#e8e1d5"/><path d="M146 80l38 32M184 80l-38 32" stroke="#b5413a" stroke-width="3"/><rect x="232" y="100" width="40" height="14" rx="3" fill="#2f5d8a"/><rect x="254" y="92" width="18" height="10" rx="2" fill="#2f5d8a"/><circle cx="242" cy="116" r="5" fill="#222"/><circle cx="264" cy="116" r="5" fill="#222"/>`;
- else if(t==="kitchen")g=`<rect width="320" height="140" fill="#f1ebe1"/><rect x="120" y="14" width="80" height="50" rx="3" fill="#bfe0f2"/><path d="M120 50q40-12 80 0v14h-80z" fill="#5c9fb8"/><path d="M160 14v50M120 39h80" stroke="#fff" stroke-width="3"/>${[0,1,2,3].map(i=>`<rect x="${i<2?16+i*50:214+(i-2)*50}" y="16" width="44" height="40" rx="3" fill="#2f4a3a"/><circle cx="${(i<2?16+i*50:214+(i-2)*50)+38}" cy="40" r="1.8" fill="#d9b26a"/>`).join("")}<rect x="0" y="80" width="320" height="8" fill="#e4dccd"/><rect x="0" y="88" width="320" height="52" fill="#2f4a3a"/><rect x="70" y="96" width="180" height="10" rx="2" fill="#f5f2ec"/><rect x="78" y="106" width="164" height="34" fill="#3d5c4a"/>${[110,160,210].map(x=>`<path d="M${x} 0v28" stroke="#333" stroke-width="1"/><path d="M${x-9} 38q9-14 18 0z" fill="#d9b26a"/><circle cx="${x}" cy="40" r="3" fill="#fff3c4" class="pa-glow"/>`).join("")}`;
- else g=`<rect width="320" height="140" fill="#24496b"/>${Array.from({length:16},(_,i)=>`<path d="M${i*20} 0v140" stroke="#fff" stroke-opacity=".08"/>`).join("")}${Array.from({length:7},(_,i)=>`<path d="M0 ${i*20}h320" stroke="#fff" stroke-opacity=".08"/>`).join("")}<path d="M100 110V64l60-34 60 34v46z" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><rect x="146" y="80" width="28" height="30" fill="none" stroke="#fff" stroke-width="2"/><path d="M90 122h140" stroke="#E8C98A" stroke-width="2"/><text x="160" y="134" fill="#E8C98A" font-size="9" text-anchor="middle" font-family="monospace">SITE PLAN</text>`;
- return`<svg viewBox="0 0 320 140" class="art parts" role="img" aria-label="${esc((label||t)+" (illustration)")}" preserveAspectRatio="xMidYMid slice">${t==="kitchen"||t==="custom"||!PTPL[t]?"":sky}${g}</svg>`}
-
+/* v64 (SW-145, QA v62 swarm VIS-3): projects show a real job-site photo matched to the project instead of a line drawing */
+function projArt(t,label){const P={pool:["x-concrete","Concrete crew pouring on a residential build site"],barn:["x-carpentry","Carpenters framing a timber post-frame building"],kitchen:["t-remodel","A bright, finished kitchen with white cabinets"]};
+ const K=[[/deck|dock|seawall/i,"x-deck","A finished waterfront deck with railings"],[/roof/i,"t-roofing","Roofers installing a new roof"],[/bath|shower/i,"g-shower","A finished walk-in shower"],[/solar/i,"tr-solar2","Installer setting solar panels"],[/paint/i,"t-painting","Painter rolling an interior wall"],[/fenc/i,"x-fence","Crew building a wood fence"],[/floor/i,"x-flooring","Installer laying hardwood flooring"],[/window/i,"x-windows","Installer fitting a new window"],[/electric|panel|wiring/i,"tr-panel","Electricians setting up a panel"],[/\b(hvac|furnace|heating)/i,"x-hvac-2","HVAC tech servicing an outdoor unit"],[/plumb|pipe/i,"t-plumbing","Plumber fitting pipes"],[/concrete|slab|driveway|patio|pool|foundation/i,"x-concrete","Concrete crew on a build site"],[/barn|fram|shop|garage|addition/i,"x-carpentry","Carpenters framing a timber building"],[/kitchen|remodel|renovat/i,"t-remodel","A bright, finished kitchen"]];
+ const p=P[t]||(K.find(k=>k[0].test(String(label||"")))||[0,"pro-1","A contractor on a job site"]).slice(-2);
+ return`<img class="art pj64" src="/img/${p[0]}.webp" alt="${esc(p[1])}" width="800" height="533" loading="lazy" decoding="async">`}
 /* ===== Design A — Modern (clean premium SaaS) ===== */
 const LOGO=`<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--p)"/><path d="M7 12h18M10 12l-2 12M22 12l2 12M10 12l6-5 6 5M9 19h14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let menuOpen=false;
@@ -4073,39 +4069,26 @@ const V19CRED=[
 ];
 if(typeof V4CRED!=="undefined")V19CRED.forEach(r=>{if(!V4CRED.some(x=>x[0]===r[0]))V4CRED.push(r)});
 
-const V19EX={
- Electrical:["/img/t-electrical.webp","/img/tr-panel.webp","/img/tr-wire.webp","/img/hero-sm.webp"],
- Plumbing:["/img/t-plumbing.webp","/img/g-pipe-wrench.webp","/img/g-water-heater.webp","/img/g-shower.webp","/img/g-radiator.webp","/img/g-wall-pipes.webp"],
- HVAC:["/img/t-hvac.webp","/img/x-hvac-2.webp"],
- Roofing:["/img/t-roofing.webp","/img/x-roof-2.webp"],
- Remodeling:["/img/t-remodel.webp","/img/home-ext.webp","/img/g-shower.webp"],
- Painting:["/img/t-painting.webp","/img/x-paint-2.webp"],
- Carpentry:["/img/x-carpentry.webp","/img/home-ext.webp","/img/t-remodel.webp"],
- Flooring:["/img/x-flooring.webp","/img/t-remodel.webp"],
- Landscaping:["/img/pro-3.webp"],
- "Solar & Energy":["/img/tr-solar.webp","/img/tr-solar2.webp"],
- Handyman:["/img/pro-1.webp","/img/home-ext.webp","/img/t-remodel.webp"],
- "Concrete & Masonry":["/img/x-concrete.webp","/img/home-ext.webp"],
- "Fencing":["/img/x-fence.webp","/img/pro-3.webp"],
- "Decks & Docks":["/img/x-deck.webp","/img/home-ext.webp"],
- "Siding & Exterior":["/img/home-ext.webp","/img/t-roofing.webp"],
- "Windows & Glass":["/img/x-windows.webp","/img/home-ext.webp"],
- "Drywall & Plaster":["/img/x-drywall.webp","/img/t-painting.webp","/img/x-paint-2.webp"],
- Cleaning:["/img/t-remodel.webp","/img/g-shower.webp"],
- "Pools & Hot Tubs":["/img/g-shower.webp","/img/x-deck.webp"],
- "Well & Water":["/img/t-plumbing.webp","/img/g-water-heater.webp"],
- Insulation:["/img/x-carpentry.webp","/img/home-ext.webp"],
- "Appliance Repair":["/img/g-water-heater.webp","/img/t-hvac.webp"]
-};
+/* v64 (SW-144, QA v62 swarm VIS-2): trade-accurate photo pools. No more house at dusk for Excavation, Carpentry or Concrete.
+   Galleries keep each trade's first photo; cards draw from the pool with per-page de-duplication (v19CardImg below). */
+const V64EX={Electrical:"t-electrical tr-wire tr-panel hero",Plumbing:"t-plumbing g-water-heater g-pipe-wrench g-wall-pipes g-copper g-drain g-radiator g-shower",HVAC:"t-hvac x-hvac-2 g-radiator",Roofing:"t-roofing x-roof-2",Remodeling:"t-remodel g-shower x-drywall",Painting:"t-painting x-paint-2",Carpentry:"x-carpentry x-deck x-flooring",Flooring:"x-flooring",Landscaping:"pro-3 x-fence","Solar & Energy":"tr-solar tr-solar2",Handyman:"pro-1 x-drywall pro-2 x-windows","Concrete & Masonry":"x-concrete",Excavation:"x-concrete",Fencing:"x-fence pro-3","Decks & Docks":"x-deck","Siding & Exterior":"home-ext x-windows","Windows & Glass":"x-windows","Drywall & Plaster":"x-drywall x-paint-2",Cleaning:"t-remodel g-shower","Pools & Hot Tubs":"g-shower x-deck x-concrete","Well & Water":"t-plumbing g-pipe-wrench g-water-heater",Insulation:"x-carpentry x-drywall","Appliance Repair":"g-water-heater t-hvac","Property Management":"home-ext t-remodel x-windows","Snow Removal":"tr-road"};
+const V19EX={};for(const k in V64EX)V19EX[k]=V64EX[k].split(" ").map(x=>"/img/"+x+".webp");
 function v19ExList(trade){return (V19EX[trade]||V19EX.Handyman||["/img/home-ext.webp"]).slice()}
 function v19ExPick(u,i){const a=v19ExList(u&&u.trade),h=typeof hash==="function"?hash(String((u&&u.id)||"x")+"|"+i):i;return a[Math.abs(h)%a.length]}
 function v19OwnPhotos(u){if(!u)return [];const g=(u.gal12||[]).filter(x=>x&&x.src&&/^\/u\//.test(x.src));
  const vp=typeof verifiedPhotos==="function"?verifiedPhotos(u.id).filter(p=>p&&p.src&&/^\/u\//.test(p.src)):[];
  return g.concat(vp)}
+/* v64 (SW-144): one page never shows the same card photo twice. A card takes the first photo of its trade nobody on the page
+   used yet; when the pool runs out it shows a neutral job-site photo labeled "Example of job-site work", never a wrong trade.
+   The used set resets after the render (timer) or when a card id repeats (a new render, also on the server). */
+let P64={used:{},ids:{}};
+function p64Reset(){P64={used:{},ids:{}}}
 function v19CardImg(u){const own=v19OwnPhotos(u)[0];
  if(own)return`<img class="art v4art" src="${esc(own.src)}" alt="${esc(own.cap||"")}" loading="lazy" decoding="async">`;
- const src=v19ExPick(u,0);const label="Example of "+(u.trade||"trade")+" work";
- return`<img class="art v4art" src="${esc(src)}" alt="" loading="lazy" decoding="async"><span class="v19-ex">${esc(label)}</span>`}
+ const id=String(u.id);if(P64.ids[id])p64Reset();if(!P64.q&&typeof setTimeout==="function"){P64.q=1;setTimeout(p64Reset,0)}
+ const L=V19EX[u.trade]||[];let s=L.find(x=>!P64.used[x]),g=0;if(!s){s=["/img/pro-2.webp","/img/x-drywall.webp","/img/tr-road.webp"].find(x=>!P64.used[x]);g=1}if(!s){s=L[0]||"/img/pro-2.webp";g=!L.length}
+ P64.used[s]=P64.ids[id]=1;
+ return`<img class="art v4art" src="${esc(s)}" alt="" loading="lazy" decoding="async"><span class="v19-ex">Example of ${esc(g?"job-site":u.trade||"trade")} work</span>`}
 if(typeof v13CardImg==="function")v13CardImg=v19CardImg;
 
 function v19Gallery(u,own){const mine=v19OwnPhotos(u);
@@ -7238,55 +7221,7 @@ function v63BizApply(){let want=false;try{want=sessionStorage.getItem("v63biz")=
 {const sd=A.send;if(sd)A.send=function(to){const m=me();if(m&&to===m.id)return{ok:false,msg:"You can't message yourself."};return sd.apply(this,arguments)}}
 
 /* ===== v64: visual facelift + QA v62 swarm batch 3 (SW-143..149, SW-131 redirects) — Dec 17 2026 ===== */
-/* (1) SW-144 (VIS-2): trade-accurate, de-duplicated card photos. Each trade has its own pool of real photos (no more house at
-   dusk for Excavation, Carpentry or Concrete), and one page never shows the same photo twice: a card takes the first photo of
-   its trade nobody on the page used yet. When a trade's pool runs out it falls back to a neutral job-site photo labeled
-   "Example of job-site work" instead of a wrong-trade picture. A pro's own uploaded photos always come first. */
-const V64EX={
- Electrical:["t-electrical","tr-wire","tr-panel","hero"],
- Plumbing:["t-plumbing","g-water-heater","g-pipe-wrench","g-wall-pipes","g-copper","g-drain","g-radiator","g-shower"],
- HVAC:["t-hvac","x-hvac-2","g-radiator"],
- Roofing:["t-roofing","x-roof-2"],
- Remodeling:["t-remodel","g-shower","x-drywall"],
- Painting:["t-painting","x-paint-2"],
- Carpentry:["x-carpentry","x-deck","x-flooring"],
- Flooring:["x-flooring"],
- Landscaping:["pro-3","x-fence"],
- "Solar & Energy":["tr-solar","tr-solar2"],
- Handyman:["x-drywall","pro-2","x-windows","pro-1"],
- "Concrete & Masonry":["x-concrete"],
- Excavation:["x-concrete"],
- Fencing:["x-fence","pro-3"],
- "Decks & Docks":["x-deck"],
- "Siding & Exterior":["home-ext","x-windows"],
- "Windows & Glass":["x-windows"],
- "Drywall & Plaster":["x-drywall","x-paint-2"],
- Cleaning:["t-remodel","g-shower"],
- "Pools & Hot Tubs":["x-deck","x-concrete"],
- "Well & Water":["g-pipe-wrench","g-water-heater","t-plumbing"],
- Insulation:["x-drywall","x-carpentry"],
- "Appliance Repair":["g-water-heater","t-hvac"],
- "Property Management":["home-ext","t-remodel","x-windows"],
- "Snow Removal":["tr-road"]};
-const V64GEN=["pro-1","pro-2","tr-road"];
-// profile galleries (v19ExList) use the same trade-accurate lists; each trade keeps its first photo
-if(typeof V19EX!=="undefined")for(const k of Object.keys(V64EX)){const own=(V19EX[k]||[]).map(s=>s.replace(/^\/img\/|\.webp$/g,""));const first=own[0]&&V64EX[k].includes(own[0])?own[0]:V64EX[k][0];
- V19EX[k]=[first].concat(V64EX[k].filter(x=>x!==first)).map(x=>"/img/"+x+".webp")}
-let P64={used:{},ids:{},q:0};
-function p64Reset(){P64={used:{},ids:{},q:0}}
-function v64Pick(u){const id=String((u&&u.id)||"x");if(P64.ids[id])p64Reset();
- if(!P64.q&&typeof setTimeout==="function"){P64.q=1;setTimeout(p64Reset,0)}
- const list=V64EX[u&&u.trade]||[];let n=list.find(s=>!P64.used[s]),gen=false;
- if(!n){n=V64GEN.find(s=>!P64.used[s]);gen=true}
- if(!n){n=list[0]||V64GEN[0];gen=!list.length}
- P64.used[n]=1;P64.ids[id]=n;return{src:"/img/"+n+".webp",gen}}
-function v64CardImg(u){const own=typeof v19OwnPhotos==="function"?v19OwnPhotos(u)[0]:null;
- if(own)return '<img class="art v4art" src="'+esc(own.src)+'" alt="'+esc(own.cap||"")+'" loading="lazy" decoding="async">';
- const k=v64Pick(u||{});const label=k.gen?"Example of job-site work":"Example of "+((u&&u.trade)||"trade")+" work";
- return '<img class="art v4art" src="'+esc(k.src)+'" alt="" loading="lazy" decoding="async"><span class="v19-ex">'+esc(label)+'</span>'}
-if(typeof v13CardImg==="function")v13CardImg=v64CardImg;
-if(typeof v19CardImg==="function")v19CardImg=v64CardImg;
-
+/* (1) SW-144 photo pools and per-page de-duplication live in v19.js (V19EX / v19CardImg); project photos in projArt (app.html). */
 /* (2) Facelift: every pro card states its trust checks in one line (Licensed / Insured / N verified reviews), only the ones
    that are true today (a lapsed insurance date drops "Insured"). Same on the Home "Top-rated pros" cards. */
 function v64Trust(u){if(!u)return "";let n=0;try{n=(typeof rating==="function"?rating(u.id).n:0)||0}catch(e){}
@@ -7304,10 +7239,6 @@ if(typeof VIEWS!=="undefined"&&VIEWS.home){const oh=VIEWS.home;VIEWS.home=functi
 
 /* (4) SW-145 (VIS-3): projects show real job-site photos instead of line drawings, matched to the project (pool build, pole
    barn, kitchen, waterfront deck & seawall, or keywords in a custom project's title). The project page hero loads it first. */
-const PJ64={pool:["x-concrete","Concrete crew pouring on a residential build site"],barn:["x-carpentry","Carpenters framing a timber post-frame building"],kitchen:["t-remodel","A bright, finished kitchen with white cabinets"]};
-const PJ64K=[[/deck|dock|seawall/i,"x-deck","A finished waterfront deck with railings"],[/roof/i,"t-roofing","Roofers installing a new roof"],[/bath|shower/i,"g-shower","A finished walk-in shower"],[/solar/i,"tr-solar2","Installer setting solar panels"],[/paint/i,"t-painting","Painter rolling an interior wall"],[/fenc/i,"x-fence","Crew building a wood fence"],[/floor/i,"x-flooring","Installer laying hardwood flooring"],[/window/i,"x-windows","Installer fitting a new window"],[/electric|panel|wiring|data hall/i,"tr-panel","Electricians setting up a panel on a job site"],[/\b(hvac|furnace|heating|air condition)/i,"x-hvac-2","HVAC tech servicing an outdoor unit"],[/plumb|pipe/i,"t-plumbing","Plumber fitting pipes"],[/concrete|slab|driveway|patio|pool|foundation/i,"x-concrete","Concrete crew on a residential build site"],[/barn|framing|frame|shop|garage|addition/i,"x-carpentry","Carpenters framing a timber building"],[/kitchen|remodel|renovat/i,"t-remodel","A bright, finished kitchen"]];
-function pj64Pick(type,title){if(PJ64[type])return PJ64[type];const t=String(title||"");for(const [re,n,alt] of PJ64K)if(re.test(t))return[n,alt];return["pro-1","A contractor on a job site"]}
-if(typeof projArt==="function"){const opa=projArt;projArt=function(type,title){try{const [n,alt]=pj64Pick(type,title);return '<img class="art pj64" src="/img/'+n+'.webp" alt="'+esc(alt)+'" width="800" height="533" loading="lazy" decoding="async">'}catch(e){return opa.apply(this,arguments)}}}
 if(typeof VIEWS!=="undefined"&&VIEWS.project){const op=VIEWS.project;VIEWS.project=function(){let h=op.apply(this,arguments);try{h=h.replace(/(<div class="upj-art"><img class="art pj64"[^>]*?) loading="lazy"/,'$1 fetchpriority="high"')}catch(e){}return h}}
 
 /* (5) SW-143 (VIS-1): site search (#sk8, Ctrl/Cmd K) understands services. It indexes every sub-service ("Water heaters",
@@ -7316,7 +7247,7 @@ if(typeof VIEWS!=="undefined"&&VIEWS.project){const op=VIEWS.project;VIEWS.proje
    words (plumber, electrician, roofer...). Every word of the query matches by prefix or part ("water heat" finds water
    heaters). With no match it offers "Search pros for ..." (Enter) instead of a dead end, and the placeholder fits the
    visitor (signed out: "Search pros, trades or towns"; no invoices or customers for people who have none). */
-const V64SYN={Plumbing:"plumber plumbers pipes leak water toilet faucet",Electrical:"electrician electricians wiring power outlet",HVAC:"heating cooling air conditioning ac furnace hvac tech",Roofing:"roofer roofers roof leak",Carpentry:"carpenter carpenters wood trim",Remodeling:"remodeler remodelers contractor renovation",Painting:"painter painters paint",Flooring:"floors floor installer",Landscaping:"landscaper landscapers lawn yard garden",Handyman:"handyman handymen odd jobs repairs fix","Concrete & Masonry":"concrete mason masonry brick cement","Decks & Docks":"deck decks dock docks",Fencing:"fence fences fencing",Excavation:"excavator excavators excavating dig dirt","Snow Removal":"snow plow plowing","Siding & Exterior":"siding exterior",Insulation:"insulation insulate attic","Solar & Energy":"solar panels energy","Windows & Glass":"window windows glass","Drywall & Plaster":"drywall plaster sheetrock"};
+const V64SYN={Plumbing:"plumber",Electrical:"electrician",HVAC:"heating cooling ac",Roofing:"roofer",Carpentry:"carpenter",Remodeling:"remodeler contractor",Painting:"painter",Landscaping:"landscaper lawn yard",Handyman:"repairs","Concrete & Masonry":"mason cement",Excavation:"excavator dig",Fencing:"fence"};
 function v64Cats(){return typeof CATS!=="undefined"&&CATS&&!Array.isArray(CATS)?CATS:{}}
 if(typeof v8Index==="function"){const oi=v8Index;v8Index=function(){const R=oi();try{const CT=v64Cats(),add=[];
  for(const t of Object.keys(CT)){const subs=CT[t];if(!Array.isArray(subs))continue;const syn=V64SYN[t]||"";

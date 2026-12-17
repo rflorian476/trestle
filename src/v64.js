@@ -1,53 +1,5 @@
 /* ===== v64: visual facelift + QA v62 swarm batch 3 (SW-143..149, SW-131 redirects) — Dec 17 2026 ===== */
-/* (1) SW-144 (VIS-2): trade-accurate, de-duplicated card photos. Each trade has its own pool of real photos (no more house at
-   dusk for Excavation, Carpentry or Concrete), and one page never shows the same photo twice: a card takes the first photo of
-   its trade nobody on the page used yet. When a trade's pool runs out it falls back to a neutral job-site photo labeled
-   "Example of job-site work" instead of a wrong-trade picture. A pro's own uploaded photos always come first. */
-const V64EX={
- Electrical:["t-electrical","tr-wire","tr-panel","hero"],
- Plumbing:["t-plumbing","g-water-heater","g-pipe-wrench","g-wall-pipes","g-copper","g-drain","g-radiator","g-shower"],
- HVAC:["t-hvac","x-hvac-2","g-radiator"],
- Roofing:["t-roofing","x-roof-2"],
- Remodeling:["t-remodel","g-shower","x-drywall"],
- Painting:["t-painting","x-paint-2"],
- Carpentry:["x-carpentry","x-deck","x-flooring"],
- Flooring:["x-flooring"],
- Landscaping:["pro-3","x-fence"],
- "Solar & Energy":["tr-solar","tr-solar2"],
- Handyman:["x-drywall","pro-2","x-windows","pro-1"],
- "Concrete & Masonry":["x-concrete"],
- Excavation:["x-concrete"],
- Fencing:["x-fence","pro-3"],
- "Decks & Docks":["x-deck"],
- "Siding & Exterior":["home-ext","x-windows"],
- "Windows & Glass":["x-windows"],
- "Drywall & Plaster":["x-drywall","x-paint-2"],
- Cleaning:["t-remodel","g-shower"],
- "Pools & Hot Tubs":["x-deck","x-concrete"],
- "Well & Water":["g-pipe-wrench","g-water-heater","t-plumbing"],
- Insulation:["x-drywall","x-carpentry"],
- "Appliance Repair":["g-water-heater","t-hvac"],
- "Property Management":["home-ext","t-remodel","x-windows"],
- "Snow Removal":["tr-road"]};
-const V64GEN=["pro-1","pro-2","tr-road"];
-// profile galleries (v19ExList) use the same trade-accurate lists; each trade keeps its first photo
-if(typeof V19EX!=="undefined")for(const k of Object.keys(V64EX)){const own=(V19EX[k]||[]).map(s=>s.replace(/^\/img\/|\.webp$/g,""));const first=own[0]&&V64EX[k].includes(own[0])?own[0]:V64EX[k][0];
- V19EX[k]=[first].concat(V64EX[k].filter(x=>x!==first)).map(x=>"/img/"+x+".webp")}
-let P64={used:{},ids:{},q:0};
-function p64Reset(){P64={used:{},ids:{},q:0}}
-function v64Pick(u){const id=String((u&&u.id)||"x");if(P64.ids[id])p64Reset();
- if(!P64.q&&typeof setTimeout==="function"){P64.q=1;setTimeout(p64Reset,0)}
- const list=V64EX[u&&u.trade]||[];let n=list.find(s=>!P64.used[s]),gen=false;
- if(!n){n=V64GEN.find(s=>!P64.used[s]);gen=true}
- if(!n){n=list[0]||V64GEN[0];gen=!list.length}
- P64.used[n]=1;P64.ids[id]=n;return{src:"/img/"+n+".webp",gen}}
-function v64CardImg(u){const own=typeof v19OwnPhotos==="function"?v19OwnPhotos(u)[0]:null;
- if(own)return '<img class="art v4art" src="'+esc(own.src)+'" alt="'+esc(own.cap||"")+'" loading="lazy" decoding="async">';
- const k=v64Pick(u||{});const label=k.gen?"Example of job-site work":"Example of "+((u&&u.trade)||"trade")+" work";
- return '<img class="art v4art" src="'+esc(k.src)+'" alt="" loading="lazy" decoding="async"><span class="v19-ex">'+esc(label)+'</span>'}
-if(typeof v13CardImg==="function")v13CardImg=v64CardImg;
-if(typeof v19CardImg==="function")v19CardImg=v64CardImg;
-
+/* (1) SW-144 photo pools and per-page de-duplication live in v19.js (V19EX / v19CardImg); project photos in projArt (app.html). */
 /* (2) Facelift: every pro card states its trust checks in one line (Licensed / Insured / N verified reviews), only the ones
    that are true today (a lapsed insurance date drops "Insured"). Same on the Home "Top-rated pros" cards. */
 function v64Trust(u){if(!u)return "";let n=0;try{n=(typeof rating==="function"?rating(u.id).n:0)||0}catch(e){}
@@ -65,10 +17,6 @@ if(typeof VIEWS!=="undefined"&&VIEWS.home){const oh=VIEWS.home;VIEWS.home=functi
 
 /* (4) SW-145 (VIS-3): projects show real job-site photos instead of line drawings, matched to the project (pool build, pole
    barn, kitchen, waterfront deck & seawall, or keywords in a custom project's title). The project page hero loads it first. */
-const PJ64={pool:["x-concrete","Concrete crew pouring on a residential build site"],barn:["x-carpentry","Carpenters framing a timber post-frame building"],kitchen:["t-remodel","A bright, finished kitchen with white cabinets"]};
-const PJ64K=[[/deck|dock|seawall/i,"x-deck","A finished waterfront deck with railings"],[/roof/i,"t-roofing","Roofers installing a new roof"],[/bath|shower/i,"g-shower","A finished walk-in shower"],[/solar/i,"tr-solar2","Installer setting solar panels"],[/paint/i,"t-painting","Painter rolling an interior wall"],[/fenc/i,"x-fence","Crew building a wood fence"],[/floor/i,"x-flooring","Installer laying hardwood flooring"],[/window/i,"x-windows","Installer fitting a new window"],[/electric|panel|wiring|data hall/i,"tr-panel","Electricians setting up a panel on a job site"],[/\b(hvac|furnace|heating|air condition)/i,"x-hvac-2","HVAC tech servicing an outdoor unit"],[/plumb|pipe/i,"t-plumbing","Plumber fitting pipes"],[/concrete|slab|driveway|patio|pool|foundation/i,"x-concrete","Concrete crew on a residential build site"],[/barn|framing|frame|shop|garage|addition/i,"x-carpentry","Carpenters framing a timber building"],[/kitchen|remodel|renovat/i,"t-remodel","A bright, finished kitchen"]];
-function pj64Pick(type,title){if(PJ64[type])return PJ64[type];const t=String(title||"");for(const [re,n,alt] of PJ64K)if(re.test(t))return[n,alt];return["pro-1","A contractor on a job site"]}
-if(typeof projArt==="function"){const opa=projArt;projArt=function(type,title){try{const [n,alt]=pj64Pick(type,title);return '<img class="art pj64" src="/img/'+n+'.webp" alt="'+esc(alt)+'" width="800" height="533" loading="lazy" decoding="async">'}catch(e){return opa.apply(this,arguments)}}}
 if(typeof VIEWS!=="undefined"&&VIEWS.project){const op=VIEWS.project;VIEWS.project=function(){let h=op.apply(this,arguments);try{h=h.replace(/(<div class="upj-art"><img class="art pj64"[^>]*?) loading="lazy"/,'$1 fetchpriority="high"')}catch(e){}return h}}
 
 /* (5) SW-143 (VIS-1): site search (#sk8, Ctrl/Cmd K) understands services. It indexes every sub-service ("Water heaters",
@@ -77,7 +25,7 @@ if(typeof VIEWS!=="undefined"&&VIEWS.project){const op=VIEWS.project;VIEWS.proje
    words (plumber, electrician, roofer...). Every word of the query matches by prefix or part ("water heat" finds water
    heaters). With no match it offers "Search pros for ..." (Enter) instead of a dead end, and the placeholder fits the
    visitor (signed out: "Search pros, trades or towns"; no invoices or customers for people who have none). */
-const V64SYN={Plumbing:"plumber plumbers pipes leak water toilet faucet",Electrical:"electrician electricians wiring power outlet",HVAC:"heating cooling air conditioning ac furnace hvac tech",Roofing:"roofer roofers roof leak",Carpentry:"carpenter carpenters wood trim",Remodeling:"remodeler remodelers contractor renovation",Painting:"painter painters paint",Flooring:"floors floor installer",Landscaping:"landscaper landscapers lawn yard garden",Handyman:"handyman handymen odd jobs repairs fix","Concrete & Masonry":"concrete mason masonry brick cement","Decks & Docks":"deck decks dock docks",Fencing:"fence fences fencing",Excavation:"excavator excavators excavating dig dirt","Snow Removal":"snow plow plowing","Siding & Exterior":"siding exterior",Insulation:"insulation insulate attic","Solar & Energy":"solar panels energy","Windows & Glass":"window windows glass","Drywall & Plaster":"drywall plaster sheetrock"};
+const V64SYN={Plumbing:"plumber",Electrical:"electrician",HVAC:"heating cooling ac",Roofing:"roofer",Carpentry:"carpenter",Remodeling:"remodeler contractor",Painting:"painter",Landscaping:"landscaper lawn yard",Handyman:"repairs","Concrete & Masonry":"mason cement",Excavation:"excavator dig",Fencing:"fence"};
 function v64Cats(){return typeof CATS!=="undefined"&&CATS&&!Array.isArray(CATS)?CATS:{}}
 if(typeof v8Index==="function"){const oi=v8Index;v8Index=function(){const R=oi();try{const CT=v64Cats(),add=[];
  for(const t of Object.keys(CT)){const subs=CT[t];if(!Array.isArray(subs))continue;const syn=V64SYN[t]||"";

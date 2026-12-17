@@ -238,39 +238,26 @@ const V19CRED=[
 ];
 if(typeof V4CRED!=="undefined")V19CRED.forEach(r=>{if(!V4CRED.some(x=>x[0]===r[0]))V4CRED.push(r)});
 
-const V19EX={
- Electrical:["/img/t-electrical.webp","/img/tr-panel.webp","/img/tr-wire.webp","/img/hero-sm.webp"],
- Plumbing:["/img/t-plumbing.webp","/img/g-pipe-wrench.webp","/img/g-water-heater.webp","/img/g-shower.webp","/img/g-radiator.webp","/img/g-wall-pipes.webp"],
- HVAC:["/img/t-hvac.webp","/img/x-hvac-2.webp"],
- Roofing:["/img/t-roofing.webp","/img/x-roof-2.webp"],
- Remodeling:["/img/t-remodel.webp","/img/home-ext.webp","/img/g-shower.webp"],
- Painting:["/img/t-painting.webp","/img/x-paint-2.webp"],
- Carpentry:["/img/x-carpentry.webp","/img/home-ext.webp","/img/t-remodel.webp"],
- Flooring:["/img/x-flooring.webp","/img/t-remodel.webp"],
- Landscaping:["/img/pro-3.webp"],
- "Solar & Energy":["/img/tr-solar.webp","/img/tr-solar2.webp"],
- Handyman:["/img/pro-1.webp","/img/home-ext.webp","/img/t-remodel.webp"],
- "Concrete & Masonry":["/img/x-concrete.webp","/img/home-ext.webp"],
- "Fencing":["/img/x-fence.webp","/img/pro-3.webp"],
- "Decks & Docks":["/img/x-deck.webp","/img/home-ext.webp"],
- "Siding & Exterior":["/img/home-ext.webp","/img/t-roofing.webp"],
- "Windows & Glass":["/img/x-windows.webp","/img/home-ext.webp"],
- "Drywall & Plaster":["/img/x-drywall.webp","/img/t-painting.webp","/img/x-paint-2.webp"],
- Cleaning:["/img/t-remodel.webp","/img/g-shower.webp"],
- "Pools & Hot Tubs":["/img/g-shower.webp","/img/x-deck.webp"],
- "Well & Water":["/img/t-plumbing.webp","/img/g-water-heater.webp"],
- Insulation:["/img/x-carpentry.webp","/img/home-ext.webp"],
- "Appliance Repair":["/img/g-water-heater.webp","/img/t-hvac.webp"]
-};
+/* v64 (SW-144, QA v62 swarm VIS-2): trade-accurate photo pools. No more house at dusk for Excavation, Carpentry or Concrete.
+   Galleries keep each trade's first photo; cards draw from the pool with per-page de-duplication (v19CardImg below). */
+const V64EX={Electrical:"t-electrical tr-wire tr-panel hero",Plumbing:"t-plumbing g-water-heater g-pipe-wrench g-wall-pipes g-copper g-drain g-radiator g-shower",HVAC:"t-hvac x-hvac-2 g-radiator",Roofing:"t-roofing x-roof-2",Remodeling:"t-remodel g-shower x-drywall",Painting:"t-painting x-paint-2",Carpentry:"x-carpentry x-deck x-flooring",Flooring:"x-flooring",Landscaping:"pro-3 x-fence","Solar & Energy":"tr-solar tr-solar2",Handyman:"pro-1 x-drywall pro-2 x-windows","Concrete & Masonry":"x-concrete",Excavation:"x-concrete",Fencing:"x-fence pro-3","Decks & Docks":"x-deck","Siding & Exterior":"home-ext x-windows","Windows & Glass":"x-windows","Drywall & Plaster":"x-drywall x-paint-2",Cleaning:"t-remodel g-shower","Pools & Hot Tubs":"g-shower x-deck x-concrete","Well & Water":"t-plumbing g-pipe-wrench g-water-heater",Insulation:"x-carpentry x-drywall","Appliance Repair":"g-water-heater t-hvac","Property Management":"home-ext t-remodel x-windows","Snow Removal":"tr-road"};
+const V19EX={};for(const k in V64EX)V19EX[k]=V64EX[k].split(" ").map(x=>"/img/"+x+".webp");
 function v19ExList(trade){return (V19EX[trade]||V19EX.Handyman||["/img/home-ext.webp"]).slice()}
 function v19ExPick(u,i){const a=v19ExList(u&&u.trade),h=typeof hash==="function"?hash(String((u&&u.id)||"x")+"|"+i):i;return a[Math.abs(h)%a.length]}
 function v19OwnPhotos(u){if(!u)return [];const g=(u.gal12||[]).filter(x=>x&&x.src&&/^\/u\//.test(x.src));
  const vp=typeof verifiedPhotos==="function"?verifiedPhotos(u.id).filter(p=>p&&p.src&&/^\/u\//.test(p.src)):[];
  return g.concat(vp)}
+/* v64 (SW-144): one page never shows the same card photo twice. A card takes the first photo of its trade nobody on the page
+   used yet; when the pool runs out it shows a neutral job-site photo labeled "Example of job-site work", never a wrong trade.
+   The used set resets after the render (timer) or when a card id repeats (a new render, also on the server). */
+let P64={used:{},ids:{}};
+function p64Reset(){P64={used:{},ids:{}}}
 function v19CardImg(u){const own=v19OwnPhotos(u)[0];
  if(own)return`<img class="art v4art" src="${esc(own.src)}" alt="${esc(own.cap||"")}" loading="lazy" decoding="async">`;
- const src=v19ExPick(u,0);const label="Example of "+(u.trade||"trade")+" work";
- return`<img class="art v4art" src="${esc(src)}" alt="" loading="lazy" decoding="async"><span class="v19-ex">${esc(label)}</span>`}
+ const id=String(u.id);if(P64.ids[id])p64Reset();if(!P64.q&&typeof setTimeout==="function"){P64.q=1;setTimeout(p64Reset,0)}
+ const L=V19EX[u.trade]||[];let s=L.find(x=>!P64.used[x]),g=0;if(!s){s=["/img/pro-2.webp","/img/x-drywall.webp","/img/tr-road.webp"].find(x=>!P64.used[x]);g=1}if(!s){s=L[0]||"/img/pro-2.webp";g=!L.length}
+ P64.used[s]=P64.ids[id]=1;
+ return`<img class="art v4art" src="${esc(s)}" alt="" loading="lazy" decoding="async"><span class="v19-ex">Example of ${esc(g?"job-site":u.trade||"trade")} work</span>`}
 if(typeof v13CardImg==="function")v13CardImg=v19CardImg;
 
 function v19Gallery(u,own){const mine=v19OwnPhotos(u);
