@@ -387,7 +387,7 @@ function prePrices(req,h){if(sessionUid(req)||!PRE_TOP)return h;const body=price
 // the browser runs, from the public signed-out snapshot only) plus the site header inside <main>, so the heading paints
 // before the app JS. Without it the mobile Lighthouse LCP (the hero subtitle) waits on the app bundle and lands near 3.6 s.
 // v38 perf: signed-out /myhome (the sign-in card) is prerendered the same way, with the same sign-in methods the page carries.
-let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate","post"]);
+let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate","post","travel"]);
 // v60 perf (QA v59 idea 1): signed-out /post (the request wizard's first step) is prerendered the same way (mobile Lighthouse was
 // 87 local / 93 live, LCP 3.1-4.0 s waiting on app JS). The server has no sessionStorage, so it always renders step 1 of a fresh
 // request; a visitor with a draft in progress (sw11post) gets the skeleton back before first paint, as the app renders their step.
@@ -412,11 +412,14 @@ function viewHtml(v,sub){if(PRE_VIEW.v!==VER)PRE_VIEW={v:VER,m:new Map()};if(PRE
    if(!out.includes('id="pms-p"'))out=out.split('<div class="fld"><label for="pms-z"').join('<div class="fld"><label for="pms-p">Password (8+ characters)</label><input id="pms-p" name="password" type="password" autocomplete="new-password" minlength="8"></div><div class="fld"><label for="pms-z"')}
   if(out&&!/<script/i.test(out)&&(out.match(/<h1[\s>]/g)||[]).length===1)h=prettyHrefs(typeof ctx.IMGSET==="function"?String(ctx.IMGSET(out)):out)}}
  catch(e){h=null}finally{api.DB=save}PRE_VIEW.m.set(ck,h);return h}
-const CRIT61=require("./lib/crit61.js").make(path.join(__dirname,"public/css")),CRIT61_V=new Set(["post","estimate","signup","pros","jobs","myhome"]);
+const CRIT61=require("./lib/crit61.js").make(path.join(__dirname,"public/css")),CRIT61_V=new Set(["post","estimate","signup","pros","jobs","myhome","travel"]);
 function preView(req,h,v){if(sessionUid(req)||!PRE_TOP)return h;const body=viewHtml(v);if(!body)return h;
  const re=/<div class="sk11 wrap" aria-hidden="true">[\s\S]*?<\/div>/;if(!re.test(h))return h;h=noJsPreload(h);
  h=h.replace('<header class="top" id="top"></header>',()=>PRE_TOP.replace(" on-home",""));
- h=h.replace(re,()=>'<div id="pre11">'+body+'</div>'+(v==="post"?PRE60_DRAFT:""));
+ // v63 perf: signed-out /travel is prerendered too (mobile Lighthouse was 90, LCP ~3.5 s waiting on app JS); its hero photo is the
+ // largest paint, so it loads at high priority like the /p/<id> cover.
+ const b63=v==="travel"?body.replace(/<img\b[^>]*>/,x=>/\sloading="lazy"|fetchpriority=/.test(x)?x:x.replace(/^<img/,'<img fetchpriority="high"')):body;
+ h=h.replace(re,()=>'<div id="pre11">'+b63+'</div>'+(v==="post"?PRE60_DRAFT:""));
  // v61 perf: the first paint of signed-out /post, /estimate and /signup uses an inlined critical CSS subset (lib/crit61.js)
  return CRIT61_V.has(v)?CRIT61.apply(h):h}
 const PRE60_DRAFT='<script>try{var d60=JSON.parse(sessionStorage.getItem("sw11post")||"null");if(d60&&(d60.cat||d60.step)){var e60=document.getElementById("pre11");e60.outerHTML=\'<div class="sk11 wrap" aria-hidden="true"><i style="height:34px;width:42%"></i><i style="height:16px;width:64%"></i><i style="height:220px"></i></div>\'}}catch(e){}</script>';
