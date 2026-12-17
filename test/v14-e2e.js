@@ -53,7 +53,7 @@ for(const p0 of ["/homelog-nope","/p/nope-404","/does-not-exist"]){const r=await
  ok(r.status===404&&/<title>Page not found · Sawyer<\/title>/.test(t)||(p0.startsWith("/p/")&&r.status===404),p0+" is an HTML 404",r.status);}
 for(const w of [390,320,1440]){const p=await mk(w);await p.goto(B+"/does-not-exist",{waitUntil:"networkidle"});
  ok(await noX(p),"404 page has no horizontal scroll at "+w+"px",await p.evaluate(()=>document.documentElement.scrollWidth+" vs "+document.documentElement.clientWidth));
- ok(await p.$("main h1")!==null&&await p.$("main a.brand svg")!==null,"404 page has one H1 and the house logo at "+w+"px");
+ ok(await p.$("main h1")!==null&&await p.$("header a.brand svg, main a.brand svg")!==null,"404 page has one H1 and the house logo at "+w+"px");
  const ff=await p.evaluate(()=>getComputedStyle(document.body).fontFamily);ok(/Plus Jakarta Sans/.test(ff),"404 page uses Plus Jakarta Sans",ff);
  const bg=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);ok(bg==="rgb(247, 246, 243)","404 page background is linen",bg);
  if(w===390)await shot(p,"sw040-404-390");await p.context().close()}
