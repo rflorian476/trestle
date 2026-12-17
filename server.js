@@ -640,6 +640,8 @@ function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\
 const OFF56_HTML=require("./lib/offline56.js").page(BRAND.name);
 const OFF56_CSP="default-src 'none'; script-src '"+"sha256-"+crypto.createHash("sha256").update(/<script>([\s\S]*?)<\/script>/.exec(OFF56_HTML)[1],"utf8").digest("base64")+"'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const OFF56_BAR='<div id="off56b" role="status" style="background:#0E1B2B;color:#F7F6F3;font:600 14px/1.4 \'Plus Jakarta Sans\',\'Plus Jakarta Sans Fallback\',system-ui,sans-serif;text-align:center;padding:8px 12px">You\'re offline. Showing what was already loaded.</div>';
+// v63 SW-133: offline, only an exact "/" navigation gets the cached home page with the offline bar; any other uncached page
+// gets the themed "You're offline" card (it used to show the cached home under /jobs and other URLs).
 const SW_JS=`const C="sawyer-v62";const OFF56=${JSON.stringify(OFF56_HTML)},OFF56_CSP=${JSON.stringify(OFF56_CSP)},OFF56_BAR=${JSON.stringify(OFF56_BAR)};const SHELL=["/icons/icon-192.png","/img/hero.webp","/img/hero-sm.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
 function noStore(x){const h=(x&&x.headers&&x.headers.get("Cache-Control")||"").toLowerCase();return /(?:^|,)\\s*(?:no-store|private)\\b/.test(h)}
 function pubPath(u){try{const p=new URL(u,location.origin).pathname;return p==="/"||p==="/index.html"}catch(e){return false}}
@@ -656,7 +658,7 @@ function offPage56(s){const n=s&&s.n?esc56(s.n):"";const who=s&&s.on?'<span clas
  const msg=s&&s.on?"You're still signed in. This page needs a connection, so it opens as soon as you're back online.":"This page needs a connection. It opens as soon as you're back online.";
  return new Response(OFF56.replace("%WHO%",who).replace("%MSG%",msg),{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":OFF56_CSP}})}
 function mark56(x,s){const who=s&&s.on?' data-s57="'+esc56(s.n||"")+'"':"";return x.text().then(t=>{const h=new Headers(x.headers);h.delete("content-length");h.delete("content-encoding");return new Response(t.replace("<html",'<html data-off56=""'+who).replace("<body>","<body>"+OFF56_BAR),{status:x.status,statusText:x.statusText,headers:h})})}
-function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):caches.match("/").then(x=>x?mark56(x,s):offPage56(s)))}
+function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):(new URL(r.url).pathname==="/"?caches.match("/"):Promise.resolve(null)).then(x=>x?mark56(x,s):offPage56(s)))}
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():""}}
  e.waitUntil(self.registration.showNotification(String(d.title||"Sawyer").slice(0,80),{body:String(d.body||"").slice(0,240),icon:"/icons/icon-192.png",badge:"/icons/favicon-48.png",tag:d.tag||undefined,renotify:!!d.tag,data:{url:typeof d.url==="string"&&d.url.charAt(0)==="/"&&d.url.charAt(1)!=="/"?d.url:"/inbox"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=new URL((e.notification.data&&e.notification.data.url)||"/inbox",location.origin).href;
@@ -670,7 +672,10 @@ const SEC={"X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer
 // app code only from this origin, no inline event handlers, no plugins, no framing, no foreign form posts.
 function cspFor(html,req){const hs=new Set();for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))hs.add("'sha256-"+crypto.createHash("sha256").update(m[1],"utf8").digest("base64")+"'");
  return["default-src 'self'","script-src 'self' "+[...hs].join(" "),"style-src 'self' 'unsafe-inline'","img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self'","media-src 'self' blob:","worker-src 'self'","manifest-src 'self'","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].concat(isHttps(req)?["upgrade-insecure-requests"]:[]).join("; ")}
-function sendHtml(res,req,code,html,extra){res.writeHead(code,Object.assign({"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","Content-Security-Policy":cspFor(html,req)},extra||{}));return res.end(html)}
+// v63 SW-132: a page that only has the loading skeleton (nothing prerendered) tells a JS-off visitor what's going on
+// instead of showing grey blocks forever, with links to the pages that work without JavaScript.
+const NOSCRIPT63='<noscript><div class="wrap ns63" style="padding:28px 0"><h1>This page needs JavaScript</h1><p>Turn on JavaScript to use this part of Sawyer. These pages work without it: <a href="/">Home</a> · <a href="/find">Find a pro</a> · <a href="/post">Post a job</a> · <a href="/prices">Price guide</a> · <a href="/jobs">Job board</a> · <a href="/contact">Contact</a></p></div></noscript>';
+function sendHtml(res,req,code,html,extra){if(typeof html==="string"&&!html.includes('id="pre11"')&&html.includes('<div class="sk11 wrap" aria-hidden="true">'))html=html.replace('<div class="sk11 wrap" aria-hidden="true">',()=>NOSCRIPT63+'<div class="sk11 wrap" aria-hidden="true">');res.writeHead(code,Object.assign({"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","Content-Security-Policy":cspFor(html,req)},extra||{}));return res.end(html)}
 /* ---- photo uploads: images only, 5 MB max, magic bytes checked, stored under DATA_DIR/uploads ---- */
 const IMG={"image/jpeg":{ext:"jpg",ok:b=>b[0]===0xff&&b[1]===0xd8&&b[2]===0xff},"image/png":{ext:"png",ok:b=>b.slice(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))},"image/webp":{ext:"webp",ok:b=>b.slice(0,4).toString("latin1")==="RIFF"&&b.slice(8,12).toString("latin1")==="WEBP"}};
 function upload(req,res){
@@ -871,7 +876,9 @@ const server=http.createServer(async(req,res)=>{
   if((req.method==="GET"||req.method==="HEAD")&&/^\/(?:log-?in|sign-?in|jobs\/new)\/?$/i.test(p)){res.writeHead(301,{Location:(/jobs/i.test(p)?"/post":"/signup")+(url.search||""),"Cache-Control":"public, max-age=3600"});return res.end()}
   if(req.method==="GET"){const v=viewRoute(p);
    // v22: /pro/<id> is the same profile as /p/<id> (title, description, cover prerender, slim state); canonical stays /p/<id>
-   if(v==="pro"){const pm=/^\/pro\/([A-Za-z0-9_-]{1,40})\/?$/.exec(p);if(pm){const html=SEO_PAGE(req,"p",pm[1]);if(html)return sendHtml(res,req,200,html)}}
+   if(v==="pro"){const pm=/^\/pro\/([A-Za-z0-9_-]{1,40})\/?$/.exec(p);if(pm){const html=SEO_PAGE(req,"p",pm[1]);if(html)return sendHtml(res,req,200,html);
+    // v63 SW-131: an unknown /pro/<id> is a real 404 like /p/<id> (it was a 200 soft 404 with a client-rendered "Page not found")
+    return htmlPage(res,404,"Pro not found","<p>That pro profile isn't on Sawyer. It may have been removed or the link has a typo.</p><p><a href=\"/find\">Find a pro</a> · <a href=\"/\">Go home</a></p>",{desc:"That pro profile isn't on Sawyer anymore."})}}
    if(v==="job"||v==="compare"){const jm=/^\/(?:job|compare)\/([\w.%~@+-]{1,120})\/?$/.exec(p);let jid=null;try{jid=jm&&decodeURIComponent(jm[1])}catch(e){}
     const j=jid&&(DB().jobs||[]).find(x=>x.id===jid);if(j){const html=withMeta(req,{title:jobTitle(v,j),desc:DESC(v,j.id)||(v==="compare"?"Compare bids side by side: price, timing, reviews and license, on Sawyer.":`${j.cat?j.cat+" job":"Job"} on Sawyer. Local pros quote free, and the customer compares bids side by side.`),path:p.replace(/\/$/,""),noindex:pathDemo(p)});return sendHtml(res,req,200,v==="job"?preJob(req,html,j.id):html)}
     if(v==="job"&&jid){const html=withMeta(req,{title:"Not found · Sawyer",desc:"That job isn't available.",path:p.replace(/\/$/,""),noindex:true});return sendHtml(res,req,404,html)}}
@@ -1001,6 +1008,8 @@ const server=http.createServer(async(req,res)=>{
   if(name==="saveEstimate"&&args[0]&&args[0].photo&&!ownsUpload(uid,args[0].photo))return send(res,200,{res:{ok:false,msg:"Upload the photo again"},state:snapshot(uid)});
   if(name==="updatePro"){const me_=DB().users.find(u=>u.id===uid);if(!me_||me_.role!=="contractor")return send(res,403,{error:"Only pro accounts have a pro profile",res:{ok:false,msg:"Only pro accounts have a pro profile"},state:snapshot(uid)});args[0]=pickPro(args[0]);args.length=1}
   if(name==="submitVerify19"){const me_=DB().users.find(u=>u.id===uid);if(!me_||me_.role!=="contractor")return send(res,403,{error:"Only pro accounts can submit license and insurance",res:{ok:false,msg:"Only pro accounts can submit license and insurance"},state:snapshot(uid)});const d=args[0]&&typeof args[0]==="object"?args[0]:{};if(d.coiFile&&!ownsUpload(uid,d.coiFile))return send(res,200,{res:{ok:false,msg:"Upload the insurance certificate again"},state:snapshot(uid)});delete d.verified;delete d.staff;delete d.admin;args[0]=d;args.length=1}
+  // v63 SW-141: every staff-only action is refused the same way (HTTP 403 "Trust team only"), modDecide12 included
+  if(name==="modDecide12"){const me_=DB().users.find(u=>u.id===uid);if(!me_||!me_.staff)return send(res,403,{error:"Trust team only",res:{ok:false,msg:"Trust team only"},state:snapshot(uid)})}
   if(name==="modVerify19"){const me_=DB().users.find(u=>u.id===uid);if(!me_||!me_.staff)return send(res,403,{error:"Trust team only",res:{ok:false,msg:"Trust team only"},state:snapshot(uid)})}
   // v48: customer-link tokens come from the server's CSPRNG only; whatever the browser sent in that slot is replaced.
   if(name==="link48"){args.length=2;args[1]=args[1]===true;args[2]=crypto.randomBytes(18).toString("base64url")}
