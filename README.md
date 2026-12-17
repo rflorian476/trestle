@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.45.0
+# Sawyer (beta) — v2.46.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.45.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.46.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,18 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v63: keyboard and screen-reader polish, 320px reflow, honest edge cases, account recovery card
+
+- **Keyboard focus you can see everywhere (SW-122).** Focus is now a two-tone ring (linen inside, navy outside), so it shows on the linen pages and on the navy footer and dark heroes alike; footer links and buttons get a linen outline. The `/find` search pill's focused field gets a 2px navy ring (the old linen fill was under 3:1).
+- **Fits a 320px screen (SW-123).** The `/post` wizard card and the `/estimate` form no longer overflow and get clipped at 320px (400% zoom); grid items can shrink and cards use a little less padding under 360px.
+- **Phone menu (SW-124).** Opening it keeps focus on the menu button (it has `aria-controls`), Escape closes it and returns focus, tabbing or tapping outside the header closes it, and the panel scrolls so "Join as a pro" clears the tab bar.
+- **Names and targets (SW-125, SW-134, SW-135).** The header search button is named by its own "Search" text (shortcut as `aria-keyshortcuts`), 44x44 on phones and tablets; review "Report" buttons are 44px tall on phones; footer column links, the `/find` breadcrumb and emergency link are 24px+ targets; the decorative step numbers on `/pros` are `aria-hidden`.
+- **Edge inputs (SW-127 to SW-130).** The `/prices` quote check takes digits only and explains bad input inline (`role=alert`, `aria-invalid`), and asks you to double-check a quote 20x the typical high. An unknown ZIP on `/find` or `/jobs` falls back to your area (or Austin) with a note, `/jobs` distances are clamped to its options, search boxes take 100 characters and a long query can't flood the `/find` heading, and an empty `/jobs` result offers "Clear filters" and "Widen to 500 mi".
+- **Not found, JS off, offline (SW-131 to SW-133).** An unknown `/pro/<id>` is a real 404. Pages that only have a loading skeleton (`/pricing`, `/faq`, `/tdash`…) tell a JS-off visitor they need JavaScript, with links to the pages that work without it. Offline, only `/` shows the cached home; any other page shows the "You're offline" card.
+- **Sign-in and accounts (SW-136, SW-137, SW-139 to SW-142).** While reset codes can't be delivered, "Forgot password?" opens a recovery card (passkey, linked account, contact support) instead of a toast. Choosing "Business owner" carries into password sign-up (the account opens with the business focus). The server checks `setFocus` against the account's role, `delAlert` on someone else's alert says "Not found", `modDecide12` is HTTP 403 for non-staff like `modVerify19`, and messaging yourself says "You can't message yourself."
+- **Faster `/travel`.** Signed-out `/travel` is prerendered with the inlined critical CSS and a high-priority hero photo (local mobile Lighthouse 90 → 95-100).
+- **Tests.** `test/v63-e2e.js` (61 suites in `test/run-all.sh`), including axe-core with zero violations on ten key pages at 390 and 1440 and a 320px reflow check. Version 2.46.0, SW cache `sawyer-v63`.
 
 ## v62: no layout jump when the font loads, a CLS budget per page, traveler sign-in pages tidied
 

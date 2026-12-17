@@ -36,6 +36,11 @@ const AXE=fs.readFileSync(require.resolve("axe-core/axe.min.js"),"utf8");
  const SH=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),"v63-shots-"));fs.mkdirSync(SH,{recursive:true});
  const login=async(email,pw)=>{const r=await req(L.port,"POST","/api/login",JH,J({email,password:pw||"sawyer-demo-2026"}));return [].concat(r.headers["set-cookie"]||[]).map(c=>c.split(";")[0]).join("; ")};
 
+ // --- version / SW cache
+ {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));
+  ok(/^2\.(4[6-9]|[5-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports the package.json Sawyer version, 2.46.0 or later",J(hz));
+  const sw=await req(L.port,"GET","/sw.js");ok(sw.status===200&&/const C="sawyer-v(6[3-9]|[7-9]\d)"/.test(sw.body),"service worker cache is sawyer-v63 or later")}
+
  // ===== (1) signed-out /travel is prerendered with the critical CSS subset and a high-priority hero photo
  const full=(await req(L.port,"GET","/",H)).body;const cssU=(/<link rel="stylesheet" href="(\/css\/app\.[0-9a-f]{10}\.css)">/.exec(full)||[])[1];
  const cssLen=cssU?(await req(L.port,"GET",cssU)).body.length:0;
