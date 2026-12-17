@@ -10,7 +10,7 @@ VIEWS.home=()=>{const m=me(),z=(m&&m.zip)||"78704";let top=searchPros({zip:z,mil
  <p class="v4eye">${I("shield",16)}Licensed, insured, reviewed</p>
  <h1>The right pro for every home project</h1>
  <p class="v4sub">Find trusted local pros for any job. Compare up to 3 quotes, chat without sharing your number, and pay only when the work is done.</p>
- <form class="v4search" id="hsf" role="search"><label class="v4f v4f-q"><span>What</span><input id="hq" name="q" placeholder="Plumber, roof repair, panel upgrade" autocomplete="off"></label><label class="v4f v4f-z"><span>Where</span><select id="hz" name="zip">${zipOpts(z)}</select></label><button class="v4go" aria-label="Search">${I("search",20)}<span>Search</span></button></form>
+ <form class="v4search" id="hsf" role="search"><label class="v4f v4f-q"><span>What</span><input maxlength="100" id="hq" name="q" placeholder="Plumber, roof repair, panel upgrade" autocomplete="off"></label><label class="v4f v4f-z"><span>Where</span><select id="hz" name="zip">${zipOpts(z)}</select></label><button class="v4go" aria-label="Search">${I("search",20)}<span>Search</span></button></form>
  <ul class="v4ticks"><li>${I("check",16)}Free for homeowners</li><li>${I("check",16)}No spam calls</li><li>${I("check",16)}Max 3 pros per job</li></ul>
  </div><div class="v4hero-img">${v4img("hero","Electrician installing a light fixture in a bright kitchen","",1)}</div></div></section>
  <section class="v4band" aria-label="__BRAND__ by the numbers"><div class="v4w v4stats"><div><b>${pros.length}</b><span>licensed pros</span></div><div><b>${cities}</b><span>cities</span></div><div><b>${vj}</b><span>verified jobs</span></div><div><b>$0</b><span>lead fees, ever</span></div></div></section>

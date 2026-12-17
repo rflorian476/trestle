@@ -23,6 +23,15 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
 
+## v64: visual facelift, real photos everywhere, service-aware search, one site chrome
+
+- **Facelift (SW-149).** One accent orange `#C94A12` (AA on white) replaces `#E8692E`/`#B5532F`; rating stars `#B45309`; success green `#0B6B4C`; logo, favicon and app icons use navy `#0F2A44` + the accent. Pro cards on Find and Home: hairline border, layered shadow, hover lift (none with reduced motion) and a trust line (Licensed / Insured / N verified reviews).
+- **Photos (SW-144, SW-145).** Trade-accurate photo pools with per-page de-duplication (no house-at-dusk for Excavation/Carpentry/Concrete, no repeated photo on Home or Find); projects and project pages show real job-site photos instead of line drawings.
+- **Search (SW-143).** Ctrl/Cmd K indexes sub-services, price-guide jobs and quote checks; pros match their trade's services and everyday words; a no-match offers "Search pros for …"; role-aware placeholder.
+- **Chrome and routing (SW-146/147/148, SW-131).** /terms, /privacy, /contact and 404s get the beta strip, main nav, phone tab bar and navy footer (404 adds search + popular links); /login and /signin go to /signup?mode=signin ("Sign in · Sawyer"); signed-out /msgs keeps the tab bar; 301s for /help, /messages, /dashboard, /settings, /services, /how-it-works, /categories, /legal, /forgot, /reset.
+- **v63 retest partials.** SW-129 search inputs carry maxlength=100 in markup, /find h1 wraps any query; SW-132 /pro/<id> noscript note links /p/<id>.
+- **Tests.** `test/v64-e2e.js` (62 suites in `test/run-all.sh`). Version 2.47.0, SW cache `sawyer-v64`.
+
 ## v63: keyboard and screen-reader polish, 320px reflow, honest edge cases, account recovery card
 
 - **Keyboard focus you can see everywhere (SW-122).** Focus is now a two-tone ring (linen inside, navy outside), so it shows on the linen pages and on the navy footer and dark heroes alike; footer links and buttons get a linen outline. The `/find` search pill's focused field gets a 2px navy ring (the old linen fill was under 3:1).

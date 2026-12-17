@@ -139,7 +139,7 @@ const SERVERS=[];let br=null;
   ok(o.trav&&/\/traveler\//.test(o.u)&&!errs.length,"then the profile saves",J(o)+J(errs));await c.close()}
 
  // --- QA deep batch 1 ideas 5, 8, 9: one house linen; /login and /jobs/new go somewhere useful
- {for(const [u,to] of [["/login","/signup"],["/login?next=/bills","/signup?next=/bills"],["/signin","/signup"],["/jobs/new","/post"]]){const r=await req(L.port,"GET",u,H);ok(r.status===301&&r.headers.location===to,u+" -> 301 "+to,r.status+" "+r.headers.location)}
+ {for(const [u,to] of [["/login","/signup?mode=signin"],["/login?next=/bills","/signup?mode=signin&next=/bills"],["/signin","/signup?mode=signin"],["/jobs/new","/post"]]){const r=await req(L.port,"GET",u,H);ok(r.status===301&&r.headers.location===to,u+" -> 301 "+to,r.status+" "+r.headers.location)}
   ok((await req(L.port,"GET","/jobs",H)).status===200,"/jobs is still the job board");
   const html=(await req(L.port,"GET","/",H)).body;const cssf=(/\/css\/app\.[0-9a-f]{10}\.css/.exec(html)||[])[0];const css=(await req(L.port,"GET",cssf)).body;
   ok(/--bg:#F7F6F3/i.test(css)&&!/#F8F6F1/i.test(css),"the app CSS uses the one house linen #F7F6F3 (no #F8F6F1 left)");

@@ -1,0 +1,37 @@
+/* ===== v64 facelift (Dec 17 2026) =====
+   (1) SW-149 (VIS-9): one accent orange, #C94A12 (white text on it is 4.9:1, AA), in place of #E8692E / #B5532F; rating stars
+   in AA-passing amber #B45309 (5.0:1 on white, 4.6:1 on linen) instead of #F5A400 (1.8:1); success green #0B6B4C (6.3:1 on
+   its light tint, was 4.36:1); the logo chimney follows the accent. Dark theme keeps its own lighter tokens. */
+:root:root:root{--brass:#C94A12;--sw-acc:#C94A12;--star:#B45309;--acc-h:#A83D0F;--ok:#0B6B4C}
+:root:root:root[data-theme=dark]{--brass:#F07B3F;--sw-acc:#F07B3F;--star:#F07B3F;--acc-h:#F48E57;--ok:#3FBF8A}
+.v4btn-acc{background:#C94A12}
+.efoot .btn.primary{background:#C94A12!important;border-color:#C94A12!important}
+.efoot .btn.primary:hover{background:#A83D0F!important;border-color:#A83D0F!important}
+.t6stars .i{color:#B45309;fill:#B45309}
+.t6rs{color:#B45309}
+[data-theme=dark] .t6stars .i{color:#F5A400;fill:#F5A400}
+[data-theme=dark] .t6rs{color:#F5A400}
+.v13hc small svg{color:#C94A12;fill:#C94A12}
+/* (2) Pro cards (Find, Home): crisp hairline border, layered soft shadow, a gentle lift on hover (none with reduced motion),
+   the photo zooms a touch inside its frame, and a green trust line (Licensed / Insured / N verified reviews). */
+.pcard.ecard,.v4pro{border:1px solid #E6E1D8;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(15,42,68,.05),0 10px 28px -20px rgba(15,42,68,.28);transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s ease,border-color .22s ease,opacity .45s ease}
+.pcard .pc-img,.v4pro .v4pro-img{overflow:hidden}
+.pcard .pc-img img.art,.v4pro .v4pro-img img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.pcard.ecard:hover,.v4pro:hover{transform:translateY(-3px);border-color:#CFC7B8;box-shadow:0 2px 4px rgba(15,42,68,.06),0 22px 44px -22px rgba(15,42,68,.38)}
+ .pcard.ecard:hover .pc-img img.art,.v4pro:hover .v4pro-img img{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.pcard.ecard,.v4pro,.pcard .pc-img img.art,.v4pro .v4pro-img img{transition:none}.pcard.ecard:hover,.v4pro:hover{transform:none}.pcard.ecard:hover .pc-img img.art,.v4pro:hover .v4pro-img img{transform:none}}
+.pcard .pc-body h3,.v4pro-h b{letter-spacing:-.012em}
+.tr64{display:flex;flex-wrap:wrap;gap:2px 12px;list-style:none;margin:8px 0 0;padding:0;font-size:.78rem;line-height:1.35;font-weight:700;color:#0B6B4C}
+.tr64 li{display:inline-flex;align-items:center;gap:4px}.tr64 svg{flex:none;stroke-width:3}
+.v4pro .tr64{margin-top:6px}
+.pcard .v19-ex{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* (3) SW-145: project photos fill the same frames the line drawings used */
+.pj-art img.pj64,.upj-art img.pj64{width:100%;height:100%;object-fit:cover;display:block}
+.projcard .pj-art{background:#E9E5DC}
+.upj-art{background:#2A3B4E}
+/* (4) SW-148: signed-out /msgs keeps the phone tab bar (it only shows a sign-in card) */
+@media (max-width:760px){body[data-pv=msgs][data-so64] #mtabs{display:flex}}
+/* SW-129 (v63 retest): an unbroken 100-character query wraps inside the /find heading at 390 and 320 instead of clipping */
+.restitle,#app h1{overflow-wrap:anywhere!important}
+/* (5) SW-143 search: the "Search pros for ..." fallback row */
+#pal8 li[data-v64f]{cursor:pointer}
