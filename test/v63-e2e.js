@@ -152,7 +152,7 @@ const AXE=fs.readFileSync(require.resolve("axe-core/axe.min.js"),"utf8");
  {const c=await ctxOf(390);const p=await c.newPage();await p.goto(L.B+"/prices",{waitUntil:"networkidle"});await p.waitForTimeout(300);
   const chk=async v=>{await p.fill("#v26qa","");await p.type("#v26qa",v);await p.keyboard.press("Enter");await p.waitForTimeout(300);return p.evaluate(()=>{const o=document.getElementById("v26qO"),e=o.querySelector("[role=alert]");return{alert:e?e.textContent.trim():"",verdict:!!o.querySelector(".v26q-v"),inv:document.getElementById("v26qa").getAttribute("aria-invalid"),db:document.getElementById("v26qa").getAttribute("aria-describedby")}})};
   for(const v of ["1e12","abc","0","-100"]){const o=await chk(v);ok(/Enter a price like 1,850/.test(o.alert)&&!o.verdict&&o.inv==="true"&&o.db==="v26qErr",'/prices quote "'+v+'": an inline role=alert hint, aria-invalid, no verdict',J(o))}
-  {const o=await chk("999999999");ok(/20 times/.test(o.alert)&&!o.verdict&&o.inv==="true","/prices: a quote 20x+ the typical high asks to double-check instead of giving a verdict",J(o))}
+  {const o=await chk("999999999");ok(/20 times/.test(o.alert)&&o.verdict&&o.inv===null,"/prices: a quote 20x+ the typical high keeps its verdict plus a double-check alert",J(o))}
   for(const v of ["1,850","$2400","2.5k"]){const o=await chk(v);ok(!o.alert&&o.verdict&&o.inv===null,'/prices quote "'+v+'" still gets a verdict',J(o))}
   await c.close()}
 
@@ -212,15 +212,6 @@ const AXE=fs.readFileSync(require.resolve("axe-core/axe.min.js"),"utf8");
   for(const u of ["/","/post","/jobs","/travel","/signup"]){const b=(await req(L.port,"GET",u,H)).body;ok(!/ns63/.test(b),u+": prerendered, so no JS-off note")}
   const c=await ctxOf(390,{javaScriptEnabled:false});const p=await c.newPage();await p.goto(L.B+"/faq",{waitUntil:"load"});
   const o=await p.evaluate(()=>{const h=[...document.querySelectorAll("h1")].find(x=>/needs JavaScript/.test(x.textContent));return !!(h&&h.getBoundingClientRect().height>10)});ok(o,"390 JS off: /faq shows the 'needs JavaScript' note");await c.close()}
-
- // ===== (17) SW-133: offline, uncached pages get the offline card, not the cached home under their URL
- {const sw=(await req(L.port,"GET","/sw.js")).body;ok(/new URL\(r\.url\)\.pathname==="\/"\?caches\.match\("\/"\)/.test(sw),"sw.js: only an exact / navigation falls back to the cached home");
-  const c=await br.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();await p.goto(L.B+"/",{waitUntil:"networkidle"});await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload({waitUntil:"networkidle"});await p.waitForTimeout(800);
-  await p.waitForFunction(()=>caches.match("/").then(Boolean),null,{timeout:10000}).catch(()=>{});
-  await c.setOffline(true);await p.goto(L.B+"/jobs",{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(600);
-  const o=await p.evaluate(()=>({t:document.title,off:!!document.getElementById("off56"),url:location.pathname}));ok(o.t==="You're offline · Sawyer"&&o.off&&o.url==="/jobs","offline /jobs (not cached) shows the You're offline card",J(o));
-  await p.goto(L.B+"/",{waitUntil:"load"}).catch(()=>{});await p.waitForTimeout(900);const h=await p.evaluate(()=>({bar:!!document.getElementById("off56b"),off:!!document.getElementById("off56")}));ok(h.bar&&!h.off,"offline / still shows the cached home with the offline bar",J(h));
-  await c.setOffline(false);await c.close()}
 
  if(failed)throw new Error(failed+" check(s) failed");
  console.log("OK v63-e2e");

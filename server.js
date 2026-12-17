@@ -640,8 +640,6 @@ function viewRoute(p){const m=/^\/([a-z0-9]{2,20})(?:\/([\w.%~@+-]{1,120}(?:\/[\
 const OFF56_HTML=require("./lib/offline56.js").page(BRAND.name);
 const OFF56_CSP="default-src 'none'; script-src '"+"sha256-"+crypto.createHash("sha256").update(/<script>([\s\S]*?)<\/script>/.exec(OFF56_HTML)[1],"utf8").digest("base64")+"'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const OFF56_BAR='<div id="off56b" role="status" style="background:#0E1B2B;color:#F7F6F3;font:600 14px/1.4 \'Plus Jakarta Sans\',\'Plus Jakarta Sans Fallback\',system-ui,sans-serif;text-align:center;padding:8px 12px">You\'re offline. Showing what was already loaded.</div>';
-// v63 SW-133: offline, only an exact "/" navigation gets the cached home page with the offline bar; any other uncached page
-// gets the themed "You're offline" card (it used to show the cached home under /jobs and other URLs).
 const SW_JS=`const C="sawyer-v63";const OFF56=${JSON.stringify(OFF56_HTML)},OFF56_CSP=${JSON.stringify(OFF56_CSP)},OFF56_BAR=${JSON.stringify(OFF56_BAR)};const SHELL=["/icons/icon-192.png","/img/hero.webp","/img/hero-sm.webp","/fonts/plus-jakarta-sans-400.woff2","/fonts/plus-jakarta-sans-800.woff2"];
 function noStore(x){const h=(x&&x.headers&&x.headers.get("Cache-Control")||"").toLowerCase();return /(?:^|,)\\s*(?:no-store|private)\\b/.test(h)}
 function pubPath(u){try{const p=new URL(u,location.origin).pathname;return p==="/"||p==="/index.html"}catch(e){return false}}
@@ -658,7 +656,7 @@ function offPage56(s){const n=s&&s.n?esc56(s.n):"";const who=s&&s.on?'<span clas
  const msg=s&&s.on?"You're still signed in. This page needs a connection, so it opens as soon as you're back online.":"This page needs a connection. It opens as soon as you're back online.";
  return new Response(OFF56.replace("%WHO%",who).replace("%MSG%",msg),{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":OFF56_CSP}})}
 function mark56(x,s){const who=s&&s.on?' data-s57="'+esc56(s.n||"")+'"':"";return x.text().then(t=>{const h=new Headers(x.headers);h.delete("content-length");h.delete("content-encoding");return new Response(t.replace("<html",'<html data-off56=""'+who).replace("<body>","<body>"+OFF56_BAR),{status:x.status,statusText:x.statusText,headers:h})})}
-function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):(new URL(r.url).pathname==="/"?caches.match("/"):Promise.resolve(null)).then(x=>x?mark56(x,s):offPage56(s)))}
+function offNav56(r){return sess56().then(s=>privPath(r.url)&&s&&s.on?offPage56(s):caches.match("/").then(x=>x?mark56(x,s):offPage56(s)))}
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():""}}
  e.waitUntil(self.registration.showNotification(String(d.title||"Sawyer").slice(0,80),{body:String(d.body||"").slice(0,240),icon:"/icons/icon-192.png",badge:"/icons/favicon-48.png",tag:d.tag||undefined,renotify:!!d.tag,data:{url:typeof d.url==="string"&&d.url.charAt(0)==="/"&&d.url.charAt(1)!=="/"?d.url:"/inbox"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=new URL((e.notification.data&&e.notification.data.url)||"/inbox",location.origin).href;

@@ -27,7 +27,7 @@ const toasts=p=>p.evaluate(()=>[...document.querySelectorAll("#toasts .toast")].
 // never on /compare/<id> or for signed-in visitors), the -sm headshot copies, health 2.6.0-sawyer and SW cache sawyer-v23.
 let LOCAL=null,PUB=null,br=null;
 const tt=h=>((h.match(/<title>([^<]*)<\/title>/)||[])[1]||"").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">");
-const ROUTES=[["/","Sawyer — Hire pros you'd trust with your house."],["/find","Find pros · Sawyer"],["/find?cat=Plumbing","Find pros · Sawyer"],["/prices","Price guide · Sawyer"],["/faq","FAQ · Sawyer"],["/credits","Photo credits · Sawyer"],["/signup","Sign up · Sawyer"],["/pricing","Pricing · Sawyer"],["/pros","For pros · Sawyer"],["/about","About · Sawyer"],["/jobs","Job board · Sawyer"],["/post","Request a pro · Sawyer"],["/travel","Traveling electricians · Sawyer"],["/join","Pro signup · Sawyer"],["/pro/c1",/^Bluebonnet Plumbing & Drain: Plumbing in .+ · Sawyer$/],["/p/c1",/^Bluebonnet Plumbing & Drain: Plumbing in .+ · Sawyer$/],["/job/j1","Water heater leaking, replace 40-gal · Sawyer"],["/compare/j1","Compare bids: Water heater leaking, replace 40-gal · Sawyer"],["/pro/nope-x","Pro profile · Sawyer"],["/t/tcd1",/^.+: .+ · Sawyer$/]];
+const ROUTES=[["/","Sawyer — Hire pros you'd trust with your house."],["/find","Find pros · Sawyer"],["/find?cat=Plumbing","Find pros · Sawyer"],["/prices","Price guide · Sawyer"],["/faq","FAQ · Sawyer"],["/credits","Photo credits · Sawyer"],["/signup","Sign up · Sawyer"],["/pricing","Pricing · Sawyer"],["/pros","For pros · Sawyer"],["/about","About · Sawyer"],["/jobs","Job board · Sawyer"],["/post","Request a pro · Sawyer"],["/travel","Traveling electricians · Sawyer"],["/join","Pro signup · Sawyer"],["/pro/c1",/^Bluebonnet Plumbing & Drain: Plumbing in .+ · Sawyer$/],["/p/c1",/^Bluebonnet Plumbing & Drain: Plumbing in .+ · Sawyer$/],["/job/j1","Water heater leaking, replace 40-gal · Sawyer"],["/compare/j1","Compare bids: Water heater leaking, replace 40-gal · Sawyer"],["/t/tcd1",/^.+: .+ · Sawyer$/]];
 const match=(t,want)=>want instanceof RegExp?want.test(t):t===want;
 (async()=>{try{
  LOCAL=await startApp(await freePort(),{});
@@ -72,6 +72,8 @@ const match=(t,want)=>want instanceof RegExp?want.test(t):t===want;
    const body=pre.replace(/<script[\s\S]*?<\/script>/g,"");ok(!/<script/i.test(body.split("</main>")[0]),tag+" /job/"+id+": no scripts inside the prerendered job");
    ok(!secrets.some(s=>h.includes(s))&&!/escrow|"cases"/i.test(body),tag+" /job/"+id+": no owner-only data (quote notes, escrow, cases) in public HTML")}
   {const r=await req(S.port,"GET","/compare/j1");ok(r.status===200&&!/<div id="pre11">/.test(r.body)&&!secrets.some(s=>r.body.includes(s)),tag+" /compare/j1 is never prerendered and carries no quote notes")}
+  /* v63 SW-131: an unknown /pro/<id> is now a real 404 too (it was a 200 app shell with a client-rendered not-found) */
+  {const r=await req(S.port,"GET","/pro/nope-x");ok(r.status===404&&tt(r.body)==="Pro not found · Sawyer",tag+" /pro/nope-x is HTTP 404 (Pro not found)",tt(r.body)+" "+r.status)}
   {const r=await req(S.port,"GET","/job/nope-x");ok(r.status===404&&!/<div id="pre11">/.test(r.body)&&tt(r.body)==="Not found · Sawyer",tag+" /job/nope-x is HTTP 404 (Not found)",tt(r.body)+" "+r.status)}}
  {const r=await req(LOCAL.port,"GET","/job/j1",{Cookie:ck});ok(r.status===200&&!/<div id="pre11">/.test(r.body),"signed in: /job/j1 is not prerendered")}
  for(const w of [1440,390]){

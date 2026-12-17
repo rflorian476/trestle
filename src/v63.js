@@ -10,12 +10,12 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||typeof menuOpen==="
 document.addEventListener("focusin",e=>{if(typeof menuOpen==="undefined"||!menuOpen)return;const t=document.getElementById("top");if(t&&!t.contains(e.target)){menuOpen=false;SHELL()}});
 /* SW-127: the /prices quote check takes digits only (commas, one decimal point, an optional $ and a trailing k); "1e12", text,
    0 and negatives get an inline role=alert hint and aria-invalid instead of a silent no-op or a trillion-dollar verdict, and a
-   quote more than 20x the typical high gets a "double-check" alert instead of a verdict. */
+   quote more than 20x the typical high keeps its verdict with a "double-check the number" alert under the typical range. */
 {const oa=v26Amt;v26Amt=function(s){s=String(s==null?"":s).trim();if(!/^\$?\s*(\d{1,3}(,\d{3})+|\d+)?(\.\d{0,2})?\s*k?$/i.test(s)||!/\d/.test(s))return 0;return oa(s)}}
-{const oo=v26Out;v26Out=function(k,urg,amt,zip){const raw=String(amt==null?"":amt).trim();let bad="";
- if(raw){const a=v26Amt(raw);if(!a)bad="Enter a price like 1,850 (numbers only, more than $0).";else{try{const r=v26Range(k,urg,zip);if(r&&r.high&&a>r.high*20)bad="That's more than 20 times the typical high for this job. Double-check the number."}catch(e){}}}
- setTimeout(()=>{const i=document.getElementById("v26qa");if(!i)return;if(bad){i.setAttribute("aria-invalid","true");i.setAttribute("aria-describedby","v26qErr")}else{i.removeAttribute("aria-invalid");if(i.getAttribute("aria-describedby")==="v26qErr")i.removeAttribute("aria-describedby")}},0);
- if(!bad)return oo(k,urg,amt,zip);const h=oo(k,urg,"",zip);return h.replace(/<p class="v26q-hint">[\s\S]*?<\/p>/,()=>'<p class="v26q-hint v63-err" id="v26qErr" role="alert">'+I("info",14)+'<span>'+esc(bad)+'</span></p>')}}
+{const oo=v26Out;v26Out=function(k,urg,amt,zip){const raw=String(amt==null?"":amt).trim();let bad="",huge=0;
+ if(raw){const a=v26Amt(raw);if(!a)bad="Enter a price like 1,850 (numbers only, more than $0).";else{try{const r=v26Range(k,urg,zip);if(r&&r.high&&a>r.high*20)huge=1,bad="That's more than 20 times the typical high for this job. Double-check the number."}catch(e){}}}
+ setTimeout(()=>{const i=document.getElementById("v26qa");if(!i)return;if(bad){if(huge)i.removeAttribute("aria-invalid");else i.setAttribute("aria-invalid","true");i.setAttribute("aria-describedby","v26qErr")}else{i.removeAttribute("aria-invalid");if(i.getAttribute("aria-describedby")==="v26qErr")i.removeAttribute("aria-describedby")}},0);
+ if(!bad)return oo(k,urg,amt,zip);if(huge){const h=oo(k,urg,amt,zip),i=h.indexOf("</p>");return i<0?h:h.slice(0,i+4)+'<p class="v26q-hint v63-err" id="v26qErr" role="alert">'+I("info",14)+'<span>'+esc(bad)+'</span></p>'+h.slice(i+4)}const h=oo(k,urg,"",zip);return h.replace(/<p class="v26q-hint">[\s\S]*?<\/p>/,()=>'<p class="v26q-hint v63-err" id="v26qErr" role="alert">'+I("info",14)+'<span>'+esc(bad)+'</span></p>')}}
 /* SW-128: unknown ZIPs and out-of-range distances in the URL. /find and /jobs fall back to the visitor's own area (or Austin)
    with a visible note instead of "near abcde" over a select that shows Birmingham, and /jobs clamps miles to its options. */
 const V63MI=[10,25,50,100,500];
