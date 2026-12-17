@@ -10,7 +10,7 @@ if(typeof PROCARD==="function"){const oc=PROCARD;PROCARD=function(x){const h=oc.
 
 /* (3) Home: no photo twice. The homeowner call-to-action used the same house-at-dusk photo as a sample story, and the pro
    call-to-action repeated pro-1 (also a story and, before (1), a Handyman card). */
-if(typeof VIEWS!=="undefined"&&VIEWS.home){const oh=VIEWS.home;VIEWS.home=function(){p64Reset();P64.q=1;["t-plumbing","t-electrical","t-hvac","t-roofing","t-remodel","t-painting","pro-1","pro-2","tr-panel","home-ext","tr-wire","x-windows","hero"].forEach(n=>{P64.used[n]=1});let h;try{h=oh.apply(this,arguments)}finally{p64Reset()}try{
+if(typeof VIEWS!=="undefined"&&VIEWS.home){const oh=VIEWS.home;VIEWS.home=function(){p64Reset();P64.q=1;["t-plumbing","t-electrical","t-hvac","t-roofing","t-remodel","t-painting","pro-1","pro-2","tr-panel","home-ext","tr-wire","x-windows","hero"].forEach(n=>{P64.used["/img/"+n+".webp"]=1});let h;try{h=oh.apply(this,arguments)}finally{p64Reset()}try{
  h=h.replace(/(<a class="v4cta" href="[^"]*post[^"]*">)<img[^>]*>/,(m,a)=>a+'<img class="" src="/img/x-windows.webp" alt="Installer fitting a new window in a finished home" loading="lazy" decoding="async">');
  h=h.replace(/(<a class="v4cta" href="[^"]*join[^"]*">)<img[^>]*>/,(m,a)=>a+'<img class="" src="/img/pro-2.webp" alt="A smiling pro at work on an interior wall" loading="lazy" decoding="async">');
  h=h.replace(/(<a class="v4pro" href="[^"]*?pro\/([\w-]+)"[^>]*>[\s\S]*?)(<\/div><\/a>)/g,(m,a,id,c)=>{let u=null;try{u=U(id)}catch(e){}return a+(u?v64Trust(u):"")+c})}catch(e){}return h}}
