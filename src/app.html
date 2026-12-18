@@ -893,7 +893,7 @@ function routeStr(){const h=location.hash||"";if(h.startsWith("#/"))return h;let
 function prettyOf(h){h=String(h||"");if(!h.startsWith("#/"))return h;const r=h.slice(1);if(r==="/home"||r==="/home/")return "/";if(r.startsWith("/home?"))return "/"+r.slice(5);return r}
 function nav(h,replace){const u=prettyOf(h);if(!location.hash&&location.pathname+location.search===u){render();return}try{history[replace?"replaceState":"pushState"](null,"",u)}catch(e){location.hash=h;return}
  try{window.dispatchEvent(new HashChangeEvent("hashchange"))}catch(e){render()}}
-function parseHash(){const h=routeStr().slice(2);const[path,qs]=h.split("?");const[v,...rest]=path.split("/");const q={};(qs||"").split("&").filter(Boolean).forEach(kv=>{const[k,val]=kv.split("=");q[decodeURIComponent(k)]=decodeURIComponent(val||"")});return{v:v||"home",p:rest.length?decodeURIComponent(rest.join("/")):null,q}}
+function parseHash(){const h=routeStr().slice(2);const[path,qs]=h.split("?");const[v,...rest]=path.split("/");const q={};for(const[k,val]of new URLSearchParams(qs||""))q[k]=val;return{v:v||"home",p:rest.length?decodeURIComponent(rest.join("/")):null,q}}
 const href=(v,p,q)=>"#/"+v+(p!=null&&p!==""?"/"+encodeURIComponent(p):"")+(q&&Object.keys(q).length?"?"+Object.entries(q).filter(([k,x])=>x!==""&&x!=null&&x!==false).map(([k,x])=>encodeURIComponent(k)+"="+encodeURIComponent(x)).join("&"):"");
 function go(v,p,q){const h=href(v,p,q);if(routeStr()===h)render();else nav(h)}
 function linkTo(l){if(!l)return go("dash");const[a,b]=String(l).split(":");if(a==="job")go("job",b);else if(a==="profile")go("pro",b);else if(a==="chat")go("msgs",b);else if(a==="review")go("job",b,{review:1});else go(a)}
