@@ -1,8 +1,8 @@
-# Sawyer (beta) — v2.46.0
+# Sawyer (beta) — v2.48.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
-Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.46.0-sawyer","persistent":false,…}`
+Live: https://trestle-twjo.onrender.com · version check: `GET /healthz` → `{"v":"2.48.0-sawyer","persistent":false,…}`
 
 > **Renaming:** the product name, wordmark, tagline, demo-login domain and DB file name all come from `brand.json` (one line). Old DB files (`toolbelt.db`, `spanwise.db`, `trestle.db`) are migrated automatically on boot.
 
@@ -22,6 +22,15 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v65: query decoding, logo/search/hero polish, header search parity, /support redirect
+
+- **Query decoding (SW-150).** `parseHash()` uses `URLSearchParams` (matching server-side `findHtml`), so `/find?q=water+heat` decodes `+` as space identically to `/find?q=water%20heat` (heading, `#fq`, and 5 matching pros).
+- **Logo tokens.** Unified inline `.brand` SVG variables (`--mark-bg: #0F2A44`, `--mark-key: #C94A12`, footer `--mark-line: #0F2A44`) with `favicon.svg`.
+- **Search palette grouping.** `#pal8q` groups matching results into single `SERVICES`, `PRICE GUIDE`, and `PROS` sections (preserving score order within each section and keeping the "Search pros for …" fallback).
+- **Project hero polish.** `/project/p1`–`p4` serve 1280px-wide Pexels WebP heroes on desktop via `.upj-art` responsive `sizes` (keeping 419w/800w thumbnails for cards and mobile), and brighten the category text inside the dark translucent hero pill (`#FFD0B5` on `rgba(15,42,68,.84)`, > 6:1 WCAG AA).
+- **Header search parity & redirect.** Added accessible `#sk8` (`Search` / `Ctrl K`) link to the header on `/terms`, `/privacy`, `/contact`, and 404 pages; added `/support` → `/contact` 301 redirect alongside `/help` → `/faq`.
+- **Tests.** `test/v65-e2e.js` (63 suites in `test/run-all.sh`). Version 2.48.0, SW cache `sawyer-v65`.
 
 ## v64: visual facelift, real photos everywhere, service-aware search, one site chrome
 
