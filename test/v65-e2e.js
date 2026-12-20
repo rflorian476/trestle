@@ -103,7 +103,7 @@ const SERVERS=[];let br=null;
    const nameMatch=await p.getByRole("link",{name:"Search",exact:true}).evaluateAll(els=>els.filter(e=>e.id==="sk8").length);
    const o=await p.evaluate(()=>{const b=document.querySelector("header #sk8");if(!b)return null;const k=b.querySelector("kbd"),r=b.getBoundingClientRect();
     return{href:b.getAttribute("href"),ks:b.getAttribute("aria-keyshortcuts"),kh:k&&k.getAttribute("aria-hidden"),lab:b.getAttribute("aria-label"),w:Math.round(r.width),h:Math.round(r.height)}});
-   ok(o&&nameMatch===1&&o.href==="/find"&&o.ks==="Control+K"&&o.kh==="true"&&!o.lab&&o.w>=44&&o.h>=44,"Polish #4: "+w+" "+u+" has accessible #sk8 in header",J({nameMatch,o}));
+   ok(o&&nameMatch===1&&o.href==="/find"&&o.ks===null&&o.kh===null/* v66: static pages dropped the Ctrl K hint (QA v65 rec. 1) */&&!o.lab&&o.w>=44&&o.h>=44,"Polish #4: "+w+" "+u+" has accessible #sk8 in header (v66: no Ctrl K hint)",J({nameMatch,o}));
    if(w===1440&&u==="/terms"){await p.click("header #sk8");await p.waitForLoadState("networkidle");ok(/\/find$/.test(new URL(p.url()).pathname),"Polish #4: clicking #sk8 on /terms navigates to /find",p.url())}
    await c.close()}}
 
