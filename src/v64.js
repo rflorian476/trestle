@@ -17,7 +17,9 @@ if(typeof VIEWS!=="undefined"&&VIEWS.home){const oh=VIEWS.home;VIEWS.home=functi
 
 /* (4) SW-145 (VIS-3): projects show real job-site photos instead of line drawings, matched to the project (pool build, pole
    barn, kitchen, waterfront deck & seawall, or keywords in a custom project's title). The project page hero loads it first. */
-if(typeof VIEWS!=="undefined"&&VIEWS.project){const op=VIEWS.project;VIEWS.project=function(){let h=op.apply(this,arguments);try{h=h.replace(/(<div class="upj-art"><img class="art pj64"[^>]*?) loading="lazy"/,'$1 fetchpriority="high"')}catch(e){}return h}}
+if(typeof VIEWS!=="undefined"&&VIEWS.project){const op=VIEWS.project;VIEWS.project=function(){let h=op.apply(this,arguments);try{h=h.replace(/(<div class="upj-art"><img class="art pj64"[^>]*?) loading="lazy"/,'$1 fetchpriority="high"');
+   /* v66 (QA v65 rec. 4): the hero photo is 4:3 (1280x960 for p1-p4); declare that ratio instead of 800x533 (3:2) */
+   h=h.replace(/(<div class="upj-art"><img class="art pj64"[^>]*?) width="800" height="533"/,'$1 width="1280" height="960"')}catch(e){}return h}}
 
 /* (5) SW-143 (VIS-1): site search (#sk8, Ctrl/Cmd K) understands services. It indexes every sub-service ("Water heaters",
    "Tankless water heaters"...) as a "Services" result that opens the request form pre-picked, the price guide jobs
