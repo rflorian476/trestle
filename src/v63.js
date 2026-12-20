@@ -21,7 +21,7 @@ document.addEventListener("focusin",e=>{if(typeof menuOpen==="undefined"||!menuO
 const V63MI=[10,25,50,100,500];
 function v63Note(t){return'<p class="v63-note" role="status">'+I("info",14)+'<span>'+esc(t)+'</span></p>'}
 function v63Fix(q){q=Object.assign({},q||{});let note="";if(q.zip!=null&&q.zip!==""&&!ZIPS[q.zip]){const m=me(),z=m&&ZIPS[m.zip]?m.zip:"78704";note="We don't cover ZIP "+String(q.zip).slice(0,10)+" yet, so this shows "+townOf(z)+".";delete q.zip}
- if(q.q&&String(q.q).length>100)q.q=String(q.q).slice(0,100);return{q,note}}
+ if(q.q!=null&&q.q!==""){q.q=String(q.q).replace(/\s+/g," ").trim();if(!q.q)delete q.q}/* v66 (QA v65 rec. 2) */if(q.q&&String(q.q).length>100)q.q=String(q.q).slice(0,100);return{q,note}}
 function v63Put(h,note){if(!note)return h;const i=h.indexOf("</h1>");if(i<0)return v63Note(note)+h;const j=h.indexOf("</p>",i);const at=j>i&&j-i<600?j+4:i+5;return h.slice(0,at)+v63Note(note)+h.slice(at)}
 {const of=VIEWS.find;VIEWS.find=function(p,q){const x=v63Fix(q);return v63Put(of.call(this,p,x.q),x.note)}}
 /* SW-130: the /jobs zero-result state offers "Clear filters" and "Widen to 500 mi" when filters are set */
