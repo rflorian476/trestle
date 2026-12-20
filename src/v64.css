@@ -39,3 +39,7 @@
 /* v65 Polish #3: project hero pill category text WCAG AA contrast (>= 4.5:1) */
 body .upj-in .uh-k,[data-theme=dark] body .upj-in .uh-k{background:rgba(15,42,68,.84);color:#FFD0B5!important}
 .upj .rcount.full{color:var(--ok)}
+
+/* v66 polish: on phones the project phase timeline (.utl) scrolled sideways with a hidden scrollbar, so later phases were cut
+   off mid-word ("Plumbing & electrical rou"). Below 640px all phases now share the width and their labels wrap. */
+@media (max-width:640px){.utl{overflow-x:visible;padding-top:4px}.utl li{min-width:0;flex:1 1 0;padding:0 3px;font-size:.76rem}.utl li b{overflow-wrap:break-word;max-width:100%}}
