@@ -1,4 +1,4 @@
-# Sawyer (beta) — v2.48.0
+# Sawyer (beta) — v2.49.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
@@ -22,6 +22,16 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v66: legal/404 search hint fix, /find whitespace, cleanup, project polish
+
+- **Legal & 404 search link (QA v65 rec. 1).** `/terms`, `/privacy`, `/contact` and the 404 pages load no scripts, so Ctrl+K can't open the search palette there. Their header `#sk8` Search link no longer shows the "Ctrl K" keycap or `aria-keyshortcuts`; it still goes to `/find`. `/` and `/find` keep the hint and the palette. (`test/v65-e2e.js` now expects the new markup.)
+- **`/find` whitespace (QA v65 rec. 2).** After URL decoding, `q` is trimmed and runs of whitespace collapse to one space (`v63Fix`, server prerender and client alike): `/find?q=+water+heat+` and `/find?q=water++heat` read "water heat" with 5 pros, and `/find?q=+` shows "All pros". A literal `+` (`water%2Bheat`) is kept. `/jobs?q=` gets the same cleanup.
+- **Dead CSS (QA v65 rec. 3).** Removed the unused `.top` header rules from the legal/contact stylesheet.
+- **Project hero size (QA v65 rec. 4).** The `/project/<id>` hero `<img>` declares `width="1280" height="960"`, matching the 4:3 photo.
+- **Polish: phase timeline on phones.** On `/project/<id>` below 640px the phase timeline scrolled sideways with a hidden scrollbar, cutting later phases mid-word. All phases now share the width and labels wrap (checked at 320 and 390px).
+- **Polish: skip link.** `/terms`, `/privacy`, `/contact` and 404 pages get a "Skip to content" link as the first Tab stop; `<main id="main">` has `tabindex="-1"` so focus lands there.
+- **Tests.** `test/v66-e2e.js` (64 suites in `test/run-all.sh`). Version 2.49.0, SW cache `sawyer-v66`.
 
 ## v65: query decoding, logo/search/hero polish, header search parity, /support redirect
 
