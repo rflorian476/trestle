@@ -43,3 +43,13 @@ body .upj-in .uh-k,[data-theme=dark] body .upj-in .uh-k{background:rgba(15,42,68
 /* v66 polish: on phones the project phase timeline (.utl) scrolled sideways with a hidden scrollbar, so later phases were cut
    off mid-word ("Plumbing & electrical rou"). Below 640px all phases now share the width and their labels wrap. */
 @media (max-width:640px){.utl{overflow-x:visible;padding-top:4px}.utl li{min-width:0;flex:1 1 0;padding:0 3px;font-size:.76rem}.utl li b{overflow-wrap:break-word;max-width:100%}}
+
+/* v67 (QA v66 rec. 2): on very narrow phones (below 390px) the horizontal phase timeline squeezed five labels into ~60px
+   columns each, and neighbouring staggered lines nearly touched on /project/p1 at 320/375px. Those widths now get a vertical
+   stepped timeline: the numbered circles run down the left with a connector, each label sits to the right of its circle on
+   one or two lines. 390px and wider keep the horizontal timeline. */
+@media (max-width:389px){.utl{flex-direction:column;align-items:stretch;gap:0;margin:18px 0 4px;padding:2px 0 2px 4px}
+ .utl li{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;justify-items:start;column-gap:14px;text-align:left;padding:9px 0;font-size:.9rem;line-height:1.35}
+ .utl li:before{top:auto;bottom:calc(50% + 15px);left:14px;right:auto;width:3px;height:calc(100% - 30px);transform:translateX(-50%)}
+ .utl li.d:before,.utl li.c:before{background:linear-gradient(180deg,#13a36a,var(--p))}
+ .utl li b{overflow-wrap:anywhere;max-width:100%}}
