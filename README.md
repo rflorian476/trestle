@@ -1,4 +1,4 @@
-# Sawyer (beta) — v2.49.0
+# Sawyer (beta) — v2.50.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
@@ -22,6 +22,13 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v67: legal/contact palette, narrow-phone project timeline, 404 skip-link focus ring
+
+- **Palette unification (QA v66 rec. 1).** `/terms`, `/privacy` and `/contact` set body text to Navy `#0F2A44` (was `#0E1B2B`), and the dead base `.brand{…color:#0E1B2B…}` rule is removed (`header.c64h .brand` already sets the brand). Other static pages' body/brand text moved to `#0F2A44` too: the `/contact` form fields and staff message tabs, the service worker's "You're offline" page (body, brand, signed-in name) and the plain server message pages (body, brand).
+- **Project timeline on very narrow phones (QA v66 rec. 2).** Below 390px, `/project/<id>` shows the phase timeline as a vertical stepped list: numbered circles down the left with the connector, each phase label beside its circle. At 320 and 375px labels no longer sit side by side, so they have clear separation and no horizontal overflow. 390px and wider keep the horizontal timeline.
+- **404 skip-link focus ring (QA v66 rec. 3).** The "Skip to content" link on 404 pages (and the legal/contact pages) shows the styled `3px solid #1D4E89` outline with a 2px offset instead of the browser default.
+- **Tests.** `test/v67-e2e.js` (65 suites in `test/run-all.sh`). Version 2.50.0, SW cache `sawyer-v67`.
 
 ## v66: legal/404 search hint fix, /find whitespace, cleanup, project polish
 
