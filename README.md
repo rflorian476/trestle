@@ -1,4 +1,4 @@
-# Sawyer (beta) — v2.50.0
+# Sawyer (beta) — v2.51.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
@@ -22,6 +22,12 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v68: Navy everywhere, roomier project timeline on phones
+
+- **Palette unification, final pass (QA v67 rec. 1).** The last `#0E1B2B` uses are now Navy `#0F2A44`: the service worker's "You're offline" page buttons (`.pri` Try again, `.gh` Home, `.btn` border) and signed-in avatar (`.av`), the "You're offline. Showing what was already loaded." bar (`OFF56_BAR` in `server.js`, `BAR56` in `src/v56.js`), the `--ink`/`--navy`/`--sw-house` tokens and chip/card text in `src/v2.css`, `v3.css`, `v14.css` and `v48.css`, and the branded emails in `lib/mailer.js`. Shadows and scrims written as `rgba(14,27,43,…)` (which the minifier turned into `#0e1b2bXX`) use `rgba(15,42,68,…)`. The built `public/css/app.*.css` has 0 `#0e1b2b`. Contrast stays AA (Navy on Linen 13.5:1, white on Navy 14.6:1). (`test/v20-e2e.js` now expects `#0F2A44` in the branded emails.)
+- **Project timeline breathing room at 390–479px (QA v67 rec. 2).** On `/project/<id>` the horizontal phase timeline borrows 20px of the card's side padding on each side and gives each column 4px of inner padding, so a long single word like "Excavation" fits its column. On `/project/p1` at 390/391px "Excavation" and "Plumbing & electrical rough-in" are now 8px apart (was ~0.7px). Below 390px the vertical stepper is unchanged; 480px and wider are unchanged.
+- **Tests.** `test/v68-e2e.js` (66 suites in `test/run-all.sh`). Version 2.51.0, SW cache `sawyer-v68`. (`test/v67-e2e.js` now accepts 2.50.0 or later and `sawyer-v67` or later.)
 
 ## v67: legal/contact palette, narrow-phone project timeline, 404 skip-link focus ring
 

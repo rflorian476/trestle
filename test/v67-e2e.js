@@ -1,5 +1,5 @@
 // v67 end-to-end. Self-contained. Covers the v67 round (Dec 23 2026):
-// - Version 2.50.0-sawyer & SW cache sawyer-v67
+// - Version 2.50.0-sawyer (or later) & SW cache sawyer-v67 (or later)
 // - Rec 1: /terms, /privacy, /contact body text is computed Navy #0F2A44, their HTML/CSS has no #0E1B2B, and the dead base .brand rule is gone
 // - Rec 2: /project/* phase timeline below 390px is a vertical stepped timeline; at 320 and 375px labels don't overlap and have breathing room, no horizontal overflow; 390px+ keeps the horizontal timeline
 // - Rec 3: the 404 page's Skip to content link shows a 3px solid #1D4E89 focus outline with offset (same as legal/contact)
@@ -38,8 +38,8 @@ const SERVERS=[];let br=null;
 
  // --- Version & SW cache
  {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));
-  ok(hz.v==="2.50.0-sawyer"&&pk.version==="2.50.0","healthz reports 2.50.0-sawyer and package.json is 2.50.0",J({hz,pk:pk.version}));
-  const sw=await req(L.port,"GET","/sw.js");ok(sw.status===200&&/const C="sawyer-v67"/.test(sw.body),"service worker cache is sawyer-v67",(sw.body.match(/const C="[^"]*"/)||[""])[0])}
+  ok(/^2\.(50|5[1-9]|[6-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports package.json Sawyer version >= 2.50.0-sawyer",J({hz,pk:pk.version}));
+  const sw=await req(L.port,"GET","/sw.js");ok(sw.status===200&&/const C="sawyer-v(6[7-9]|[7-9]\d)"/.test(sw.body),"service worker cache is sawyer-v67 or later",(sw.body.match(/const C="[^"]*"/)||[""])[0])}
 
  // --- Rec 1: palette unification on legal/contact pages
  for(const u of ["/terms","/privacy","/contact"]){const r=await req(L.port,"GET",u,H);
