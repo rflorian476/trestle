@@ -5,7 +5,7 @@
    already has in memory; a slim "You're offline" bar (#off56b) now says so. The worker puts the same bar on the cached shell
    it serves offline (<html data-off56>); that shell reloads by itself when the connection is back. */
 if(typeof document<"u"&&typeof window<"u"&&typeof navigator<"u"&&document.getElementById){
- let k56=null;const BAR56=`<div id="off56b" role="status" style="background:#0E1B2B;color:#F7F6F3;font:600 14px/1.4 'Plus Jakarta Sans','Plus Jakarta Sans Fallback',system-ui,sans-serif;text-align:center;padding:8px 12px">You're offline. Showing what was already loaded.</div>`;
+ let k56=null;const BAR56=`<div id="off56b" role="status" style="background:#0F2A44;color:#F7F6F3;font:600 14px/1.4 'Plus Jakarta Sans','Plus Jakarta Sans Fallback',system-ui,sans-serif;text-align:center;padding:8px 12px">You're offline. Showing what was already loaded.</div>`;
  const tell56=()=>{try{if(!("serviceWorker" in navigator)||window.__out53)return;const u=typeof me==="function"?me():null;const n=u?String(u.name||"").trim().split(/\s+/)[0].slice(0,24):"";const k=u?"1|"+n:"0";if(k===k56)return;k56=k;
   navigator.serviceWorker.ready.then(r=>{r.active&&r.active.postMessage({type:"sawyer-session",on:!!u,n})}).catch(()=>{})}catch(e){}};
  const bar56=()=>{try{const off=navigator.onLine===false||document.documentElement.hasAttribute("data-off56"),b=document.getElementById("off56b");

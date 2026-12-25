@@ -110,7 +110,7 @@ function codeFrom(mail){
    const auth=mailer.authEmail({brand:"Sawyer",code:"123456",magicUrl:"http://127.0.0.1/auth/magic?t=abc"});
    assert(/123456/.test(auth.text)&&/123456/.test(auth.html)&&/10 minutes/.test(auth.text)&&/10 minutes/.test(auth.html),"auth email includes the code and 10-minute expiry in text and HTML");
    assert(/Sign in with one tap/.test(auth.html)&&/auth\/magic\?t=abc/.test(auth.text),"auth email includes the magic link");
-   assert(/#0E1B2B/.test(auth.html)&&/#F7F6F3/.test(auth.html)&&/Sawyer/.test(auth.html),"auth email uses Linen & Navy and the Sawyer wordmark");
+   assert(/#0F2A44/.test(auth.html)&&/#F7F6F3/.test(auth.html)&&/Sawyer/.test(auth.html),"auth email uses Linen & Navy and the Sawyer wordmark");
    assert(!/https?:\/\/[^"'\s]+\/(icons|img|logo)/.test(auth.html),"auth email does not host images");
   }finally{for(const k of Object.keys(saved)){if(saved[k]==null)delete process.env[k];else process.env[k]=saved[k]}}
  }
@@ -151,7 +151,7 @@ function codeFrom(mail){
    assert(/^\d{6}$/.test(code||""),"delivered text includes a 6-digit code");
    assert(/10 minutes/.test(mail.json.text||"")&&/10 minutes/.test(mail.json.html||""),"email says the code expires in 10 minutes");
    assert(/\/auth\/magic\?t=/.test(mail.json.text||"")&&/\/auth\/magic\?t=/.test(mail.json.html||""),"email includes a magic link");
-   assert(/#0E1B2B/.test(mail.json.html||"")&&/Sawyer/.test(mail.json.html||""),"HTML email is branded Linen & Navy");
+   assert(/#0F2A44/.test(mail.json.html||"")&&/Sawyer/.test(mail.json.html||""),"HTML email is branded Linen & Navy");
    const log=app.log();
    assert(!log.includes(FAKE_KEY),"server log does not contain the API key");
    assert(!new RegExp("\\b"+code+"\\b").test(log),"server log does not contain the full code");
@@ -242,7 +242,7 @@ function codeFrom(mail){
    const rem=mock.inbox[0];
    assert(rem.json&&rem.json.to&&rem.json.to[0]===em,"reminder went to the pro's email");
    assert(/7 day|expires/i.test((rem.json.text||"")+" "+(rem.json.html||"")),"reminder names the upcoming expiry");
-   assert(/#0E1B2B/.test(rem.json.html||"")&&/Sawyer/.test(rem.json.html||""),"reminder email is branded");
+   assert(/#0F2A44/.test(rem.json.html||"")&&/Sawyer/.test(rem.json.html||""),"reminder email is branded");
    const rlog=app.log();
    assert(!rlog.includes(FAKE_KEY),"reminder path does not log the API key");
   }finally{await stopApp(app);await mock.close()}
