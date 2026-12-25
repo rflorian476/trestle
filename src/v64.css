@@ -53,3 +53,9 @@ body .upj-in .uh-k,[data-theme=dark] body .upj-in .uh-k{background:rgba(15,42,68
  .utl li:before{top:auto;bottom:calc(50% + 15px);left:14px;right:auto;width:3px;height:calc(100% - 30px);transform:translateX(-50%)}
  .utl li.d:before,.utl li.c:before{background:linear-gradient(180deg,#13a36a,var(--p))}
  .utl li b{overflow-wrap:anywhere;max-width:100%}}
+
+/* v68 (QA v67 rec. 2): at 390-430px the horizontal timeline gave each of the five phases ~65px, but a long single word such as
+   "Excavation" (~64.5px) needs more than a column's content box, so on /project/p1 its label came within ~1px of "Plumbing &
+   electrical rough-in". From 390 to 479px the timeline now borrows 20px of the card's side padding on each side and every
+   column gets 4px of inner padding, so each label fits inside its own column and neighbouring labels keep at least 8px apart. */
+@media (min-width:390px) and (max-width:479px){.utl{margin-left:-20px;margin-right:-20px}.utl li{padding:0 4px}}
