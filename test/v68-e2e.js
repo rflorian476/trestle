@@ -1,5 +1,5 @@
 // v68 end-to-end. Self-contained. Covers the v68 round (Dec 25 2026):
-// - Version 2.51.0-sawyer & SW cache sawyer-v68
+// - Version 2.51.0-sawyer (or later) & SW cache sawyer-v68 (or later)
 // - Rec 1: the offline page (.pri/.gh/.btn/.av) and OFF56_BAR use Navy #0F2A44, no #0E1B2B; built app.*.css (and every public css/js bundle) has 0 #0e1b2b
 // - Rec 2: /project/* horizontal phase timeline at 390-430px gives neighbouring labels >= 6px clearance (p1 Excavation / Plumbing >= 8px at 390/391),
 //   every label fits its column, no overflow, readable size; the vertical stepper below 390px still works
@@ -39,8 +39,8 @@ const SERVERS=[];let br=null;
  // --- Version & SW cache
  const sw=await req(L.port,"GET","/sw.js");
  {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));
-  ok(hz.v==="2.51.0-sawyer"&&pk.version==="2.51.0","healthz reports 2.51.0-sawyer and package.json is 2.51.0",J({hz,pk:pk.version}));
-  ok(sw.status===200&&/const C="sawyer-v68"/.test(sw.body),"service worker cache is sawyer-v68",(sw.body.match(/const C="[^"]*"/)||[""])[0])}
+  ok(/^2\.(5[1-9]|[6-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports package.json Sawyer version >= 2.51.0-sawyer",J({hz,pk:pk.version}));
+  ok(sw.status===200&&/const C="sawyer-v(6[89]|[7-9]\d)"/.test(sw.body),"service worker cache is sawyer-v68 or later",(sw.body.match(/const C="[^"]*"/)||[""])[0])}
 
  // --- Rec 1: offline page + OFF56_BAR use Navy #0F2A44, no #0E1B2B anywhere in what the worker serves
  {const off=require(path.join(ROOT,"lib/offline56.js")).page("Sawyer");

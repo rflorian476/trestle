@@ -1,4 +1,4 @@
-# Sawyer (beta) — v2.51.0
+# Sawyer (beta) — v2.52.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
@@ -22,6 +22,13 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v69: offline /find keeps its pros, project timeline gaps from 480px, lighter project hero on phones
+
+- **Offline `/find` keeps the last loaded pros (QA v68 idea 1).** An offline reload of `/find` is served the cached `/` shell and its `/api/state` fails, so the page used to start empty: the "You're offline. Showing what was already loaded." bar sat over "0 pros" and "No pros match those filters". The last public (signed-out) `/api/state` that loaded from the network is now kept in `localStorage` (`sawyer_pub69`), and a load whose state request fails starts from that saved copy, so `/find` shows the pros that were loaded before (14 on the default list) and filtered searches keep their matches. If nothing is saved, `/find` says "This list needs a connection" (with Try again) instead of "No pros match". Only the signed-out public snapshot is saved, never a signed-in or partial one. The service worker is unchanged apart from its cache name: `/api/` requests still bypass it and the navigation fallback is the same, so the deferred SW-133 change (offline card for every page except `/`) is not retried.
+- **Project timeline gaps from 480px (QA v68 idea 2).** On `/project/<id>` the horizontal phase timeline from 480px up gives every column 4px of inner padding, so neighbouring label boxes stay at least 8px apart. On `/project/p1` at 768px they touched (0px); at 480–640px the gap was 6px. The 390–479px layout and the vertical stepper below 390px are unchanged.
+- **Lighter project hero on phones (QA v68 observation 3).** The `/project/<id>` hero `sizes` on phones is `(max-width: 760px) 85vw` (was `100vw`), so a phone-sized screen loads the 640w hero (about 38 KB for p1) instead of the 1280w one (about 160 KB). Desktop still gets the 1280w photo. Local mobile Lighthouse `/project/p1` went from 92 to 95–96.
+- **Tests.** `test/v69-e2e.js` (67 suites in `test/run-all.sh`), including the offline `/find` checks. Version 2.52.0, SW cache `sawyer-v69`. (`test/v68-e2e.js` now accepts 2.51.0 or later and `sawyer-v68` or later.)
 
 ## v68: Navy everywhere, roomier project timeline on phones
 
