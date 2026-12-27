@@ -59,3 +59,8 @@ body .upj-in .uh-k,[data-theme=dark] body .upj-in .uh-k{background:rgba(15,42,68
    electrical rough-in". From 390 to 479px the timeline now borrows 20px of the card's side padding on each side and every
    column gets 4px of inner padding, so each label fits inside its own column and neighbouring labels keep at least 8px apart. */
 @media (min-width:390px) and (max-width:479px){.utl{margin-left:-20px;margin-right:-20px}.utl li{padding:0 4px}}
+
+/* v69 (QA v68 idea 2): from 480px up the horizontal phase timeline gave each label its whole column, so on /project/p1
+   around 768px neighbouring label boxes met at 0px (480-640px: 6px, from the 3px phone padding). Every column now keeps
+   4px of inner padding, so neighbouring label boxes stay at least 8px apart. Below 480px is unchanged. */
+@media (min-width:480px){.utl li{padding-left:4px;padding-right:4px}}
