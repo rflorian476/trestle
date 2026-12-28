@@ -25,7 +25,7 @@ const PUB69="sawyer_pub69";
 function __pub69Save(st){try{if(!st||st.me||st.partial||!Array.isArray(st.users)||!st.users.length)return;if(typeof document!=="undefined"&&document.documentElement.hasAttribute("data-off56"))return;const j=JSON.stringify(st);if(localStorage.getItem(PUB69)!==j)localStorage.setItem(PUB69,j)}catch(e){}}
 function __pub69Get(){try{const st=JSON.parse(localStorage.getItem(PUB69));return st&&!st.me&&!st.partial&&Array.isArray(st.users)&&st.users.length?st:null}catch(e){return null}}
 function __liveLoad(){const empty={v:1,users:[],jobs:[],reviews:[],msgs:[],quotes:[],notifs:[],projects:[],pmsgs:[],me:null,theme:"light",recent:[]};
- function take(st){if(!st){const c=__pub69Get();if(c){window.__off69="cached";st=c}else{window.__off69="none";return empty}}else if(st.users)__pub69Save(st);if(st.partial){__PART=st.partial;__fullLater()}const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:(p.recent||[]);LIVEV=st._v||0;return st}
+ function take(st){if(!st){const c=/^\/find\/?$/.test(location.pathname)?__pub69Get():null;if(c){window.__off69="cached";st=c}else{window.__off69="none";return empty}}else if(st.users)__pub69Save(st);if(st.partial){__PART=st.partial;__fullLater()}const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:(p.recent||[]);LIVEV=st._v||0;return st}
  function fromRes(r){return take(r&&r.state?r.state:(r&&r.users?r:null))}
  if(window.__ST){const st=window.__ST;window.__ST=null;return take(st)}
  let req=window.__STP||(typeof __xhr==="function"?__xhr("GET","/api/state"):null);
