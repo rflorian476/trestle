@@ -52,12 +52,9 @@ if(typeof document!=="undefined"&&typeof render==="function"){const or=render;re
  if(ROUTE.v==="msgs"&&!me())b.setAttribute("data-so64","");else b.removeAttribute("data-so64");
  if(ROUTE.v==="signup"&&ROUTE.q&&ROUTE.q.mode==="signin"&&!me()){const t="Sign in · __BRAND__";if(document.title!==t)document.title=t}}}catch(e){}return r}}
 
-/* v69 (QA v68 idea 1): offline with no saved public state (client-pre.js sawyer_pub69), /find has no pros to show, so it
-   says "This list needs a connection" instead of "0 pros" and "No pros match those filters", which read as a real result. */
-if(typeof document!=="undefined"&&typeof VIEWS!=="undefined"&&VIEWS.find){const of69=VIEWS.find;VIEWS.find=function(p,q){let h=of69.call(this,p,q);
- try{if(window.__off69==="none"&&!(DB&&DB.users&&DB.users.length)&&(navigator.onLine===false||document.documentElement.hasAttribute("data-off56"))){
-  h=h.replace(/<p class="count"([^>]*)>[\s\S]*?<\/p>/,'<p class="count"$1>Pro list unavailable offline</p>');
-  const msg=empty("search","This list needs a connection","The pros list hasn't been saved on this device yet. It loads as soon as you're back online.",'<a class="btn primary" href="">Try again</a>');
-  h=h.replace(/<div class="empty[\s\S]*?<\/div>(?=\s*(?:<\/div>|<section|<div class="ctaband"))/,()=>msg);
-  if(!h.includes("This list needs a connection"))h=h.replace(/(<div class="fx-main">)/,x=>x+msg)}}catch(e){}
+{const of69=VIEWS.find;VIEWS.find=function(p,q){let h=of69.call(this,p,q);
+ try{if(window.__off69==="none"&&!(DB.users&&DB.users.length)&&(navigator.onLine===false||document.documentElement.hasAttribute("data-off56"))){
+  h=h.replace(/<b>0<\/b> pros?/,'Pros unavailable');
+  const msg=empty("search","This list needs a connection","Pros aren't saved yet. It loads when you're online.");
+  h=/<div class="empty"/.test(h)?h.replace(/<div class="empty[\s\S]*?<\/div>/,()=>msg):h.replace(/(<div class="fx-main">)/,x=>x+msg)}}catch(e){}
  return h}}

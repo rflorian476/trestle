@@ -15,15 +15,8 @@ let __PART=null;
 function __fullSync(){if(!__PART)return Promise.resolve();return __xhr("GET","/api/state").then(function(r){if(r&&r.state&&!r.state.partial)__applyState(r.state)})}
 function __partOk(){if(!__PART)return true;const h=String(typeof routeStr==="function"?routeStr():location.hash||"").replace(/\?.*$/,"");return h==="#/pro/"+encodeURIComponent(__PART)||h==="#/pro/"+__PART}
 function __fullLater(){const f=()=>setTimeout(()=>{if(!__PART)return;const x=new XMLHttpRequest();x.open("GET","/api/state");x.onload=()=>{try{const r=JSON.parse(x.responseText);if(__PART&&r.state&&!r.state.partial){__applyState(r.state);if(typeof SHELL==="function")SHELL()}}catch(e){}};x.send()},60);if(document.readyState==="complete")f();else addEventListener("load",f,{once:true})}
-// v69 (QA v68 idea 1): the last public (signed-out) /api/state that loaded is kept in localStorage (sawyer_pub69). An offline
-// reload is served the cached "/" shell, and its /api/state fails, so the page used to start from an empty state and /find
-// said "0 pros" / "No pros match those filters" under the "Showing what was already loaded" bar. Now that reload starts from
-// the saved public state instead. Only the signed-out public snapshot is saved (never a signed-in or partial one), and only
-// when the page itself was fetched from the network (not the worker's offline shell), so nothing private is kept on the device.
-// The service worker's navigation fallback is unchanged (the deferred SW-133 change is not retried).
-const PUB69="sawyer_pub69";
-function __pub69Save(st){try{if(!st||st.me||st.partial||!Array.isArray(st.users)||!st.users.length)return;if(typeof document!=="undefined"&&document.documentElement.hasAttribute("data-off56"))return;const j=JSON.stringify(st);if(localStorage.getItem(PUB69)!==j)localStorage.setItem(PUB69,j)}catch(e){}}
-function __pub69Get(){try{const st=JSON.parse(localStorage.getItem(PUB69));return st&&!st.me&&!st.partial&&Array.isArray(st.users)&&st.users.length?st:null}catch(e){return null}}
+function __pub69Save(st){try{if(!st||st.me||st.partial||!st.users||!st.users.length||document.documentElement.hasAttribute("data-off56"))return;const j=JSON.stringify(st);if(localStorage.getItem("sawyer_pub69")!==j)localStorage.setItem("sawyer_pub69",j)}catch(e){}}
+function __pub69Get(){try{const st=JSON.parse(localStorage.getItem("sawyer_pub69"));return st&&!st.me&&!st.partial&&st.users&&st.users.length?st:null}catch(e){return null}}
 function __liveLoad(){const empty={v:1,users:[],jobs:[],reviews:[],msgs:[],quotes:[],notifs:[],projects:[],pmsgs:[],me:null,theme:"light",recent:[]};
  function take(st){if(!st){const c=/^\/find\/?$/.test(location.pathname)?__pub69Get():null;if(c){window.__off69="cached";st=c}else{window.__off69="none";return empty}}else if(st.users)__pub69Save(st);if(st.partial){__PART=st.partial;__fullLater()}const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:(p.recent||[]);LIVEV=st._v||0;return st}
  function fromRes(r){return take(r&&r.state?r.state:(r&&r.users?r:null))}
