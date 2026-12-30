@@ -118,11 +118,17 @@ function oddDetail(id){const x=ODD().find(o=>o.id===id);if(!x)return'<section cl
  return '<section class="x7 x7-det"><div class="wrap narrow"><nav class="crumbs" aria-label="Breadcrumb"><a href="'+href("odd")+'">Odd jobs</a><span aria-hidden="true">›</span><a href="'+href("odd",null,{cat:x.cat})+'">'+esc(x.cat)+'</a></nav>'+
  '<article class="card x7-main">'+(x.photo?'<div class="x7-dph"><img src="'+esc(x.photo)+'" alt="Photo from the poster"></div>':"")+'<div class="x7-dh"><div class="x7-ic big" aria-hidden="true">'+I(icon(x.cat),30)+'</div><div><span class="x7-cat">'+esc(x.cat)+'</span><h1>'+esc(x.cat)+' in '+esc(town(x.zip))+'</h1><p class="muted small">Posted by '+esc(poster(x))+' · '+esc(ago(x.created))+'</p></div><b class="x7-big'+(x.offer?" off":"")+'">'+esc(priceTxt(x))+(x.when==="weekly"||x.when==="biweekly"?'<small>a visit</small>':"")+'</b></div>'+
  '<p class="x7-desc">'+esc(x.desc)+'</p><ul class="x7-facts"><li>'+I("clock",15)+'<span><b>When</b>'+esc(whenTxt(x))+'</span></li><li>'+I("pin",15)+'<span><b>Where</b>'+esc(town(x.zip))+(near!=null?" · "+(near<1?"under 1 mi":near+" mi")+" from you":"")+'</span></li><li>'+I("dollar",15)+'<span><b>Pay</b>'+(x.offer?"Open to offers":money(x.price)+" flat")+' · demo only</span></li></ul>'+steps(x)+'</article>'+
- '<div class="card x7-act">'+actH+'</div><p class="x7-note small muted">'+I("lock",12)+' Payments are demo-only in the beta. Meet in daylight, share your address only with the helper you pick, and report anything off.</p></div>'+(bar?'<div class="x7-bar">'+bar+'</div>':"")+'</section>'}
+ '<div class="card x7-act">'+actH+(mine?'<div><button type="button" class="btn ghost sm" id="x71again">Post this job again</button></div>':"")+'</div><p class="x7-note small muted">'+I("lock",12)+' Payments are demo-only in the beta. Meet in daylight, share your address only with the helper you pick, and report anything off.</p></div>'+(bar?'<div class="x7-bar">'+bar+'</div>':"")+'</section>'}
 function oddAfterDetail(id){const $=i=>document.getElementById(i);const x=ODD().find(o=>o.id===id);if(!x)return;const re=()=>v12Rerender();
  const need=()=>{if(me())return false;go("signup",null,{next:"/odd/"+id});return true};
  document.querySelectorAll("[data-x7acc]").forEach(b=>b.onclick=()=>act(A.odd70Accept(id,b.dataset.x7acc),re));
  if($("x7done"))$("x7done").onclick=()=>act(A.odd70Done(id),re);
+ if($("x71again"))$("x71again").onclick=()=>{if(!me()||x.by!==me().id)return;
+  try{const old=sessionStorage.getItem(DRAFT);if(old&&JSON.parse(old).desc&&!confirm("Replace the odd job draft you haven't posted?"))return;
+   const recurring=x.when==="weekly"||x.when==="biweekly";const tomorrow=new Date(Date.now()+DAY).toISOString().slice(0,10);
+   sessionStorage.setItem(DRAFT,JSON.stringify({cat:x.cat,desc:x.desc,photo:x.photo||"",when:recurring?x.when:"asap",date:recurring?tomorrow:"",zip:x.zip,offer:!!x.offer,price:x.offer?"":String(x.price)}));
+  }catch(e){toast("Couldn't copy this job. Open Post an odd job to try again.","err");return}
+  go("odd","new");toast("Copied into a new draft. Check it, then post.")};
  if($("x7end"))$("x7end").onclick=()=>{if(confirm(x.status==="assigned"?"Close this job? Your helper will be told.":"Cancel this post?"))act(A.odd70End(id),re)};
  if($("x7wd"))$("x7wd").onclick=()=>act(A.odd70Withdraw(id),re);
  if($("x7take"))$("x7take").onclick=()=>{if(need())return;act(A.odd70Claim(id,{}),re)};
