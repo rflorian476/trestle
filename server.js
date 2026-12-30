@@ -97,6 +97,8 @@ if(typeof ctx.v36StaffUnlink==="function"){const n=ctx.v36StaffUnlink();if(n){pe
 if(typeof ctx.v7RepairNos==="function"){const n=ctx.v7RepairNos();if(n){persist();console.log("SW-106: renumbered",n,"bill(s) that shared a number with an older bill")}}
 // v71 (SW-156): repair odd jobs left by accounts deleted before v71
 if(typeof ctx.odd71Orphans=="function"){const n=ctx.odd71Orphans();if(n){persist();console.log("SW-156: tidied",n,"odd job(s) of deleted accounts")}}
+// v71: older bookings fell back to the pro's ZIP when the customer's ZIP wasn't in the built-in list.
+{let n=0;const d=DB(),Z=vm.runInContext("ZIPS",ctx);for(const c of d.consults||[]){if(!c)continue;const cu=d.users.find(u=>u.id===c.cu),pr=d.users.find(u=>u.id===c.pro);if(cu&&pr&&cu.role!=="deleted"&&/^\d{5}$/.test(String(cu.zip||""))&&c.zip!==cu.zip&&c.zip===pr.zip&&!Z[cu.zip]){c.zip=String(cu.zip);n++}}if(n)persist()}
 // keep meta flag on later persists
 const _p=persist;persist=function(){_p();setKV.run("meta",JSON.stringify({v:1,seeded:true,labeled:true}),Date.now())};
 

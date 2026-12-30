@@ -111,7 +111,7 @@ Object.assign(A,{
   o=o||{};const c=cs12Cfg(u);if(!c.on)return{ok:false,msg:"This pro isn't taking consult bookings right now. Send a quote request instead."};const sl=cs12Slots(u).find(s=>s.date===o.date);const t=sl&&sl.times.find(x=>x.t===o.time);
   if(!t)return{ok:false,msg:"Pick a day and time from the calendar"};if(!t.free)return{ok:false,msg:"That time was just taken. Pick another."};const mode=c.modes.includes(o.mode)?o.mode:c.modes[0];
   if((DB.consults||[]).filter(x=>x.cu===m.id&&x.pro===u.id&&cs12Live(x)).length>=2)return{ok:false,msg:"You already have consults booked with "+v12Nm(u)};
-  const x={id:"cs"+uid(),pro:u.id,cu:m.id,date:o.date,time:o.time,mode,len:c.len,note:v7S(o.note,400),zip:ZIPS[m.zip]?m.zip:u.zip,status:"requested",created:Date.now(),log:[{s:"requested",t:Date.now()}]};
+  const x={id:"cs"+uid(),pro:u.id,cu:m.id,date:o.date,time:o.time,mode,len:c.len,note:v7S(o.note,400),zip:/^\d{5}$/.test(String(m.zip||""))?String(m.zip):u.zip,status:"requested",created:Date.now(),log:[{s:"requested",t:Date.now()}]};
   if(u.demo){x.status="confirmed";x.log.push({s:"confirmed",t:Date.now()});x.auto=true}
   v7Col("consults").push(x);notify(u.id,`${nameOf(m)} booked a ${CS12MODES[mode][1].toLowerCase()} for ${v7DateNice(x.date)}, ${v12T12(x.time)}`,"consults");if(x.status==="confirmed")notify(m.id,`${v12Nm(u)} confirmed your ${CS12MODES[mode][1].toLowerCase()}: ${v7DateNice(x.date)}, ${v12T12(x.time)}`,"consults");save();
   return{ok:true,id:x.id,msg:x.status==="confirmed"?`Booked: ${v7DateNice(x.date)} at ${v12T12(x.time)}. It's on your dashboard.`:`Requested ${v7DateNice(x.date)} at ${v12T12(x.time)}. ${v12Nm(u)} will confirm.`}},
