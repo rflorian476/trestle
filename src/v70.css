@@ -15,3 +15,11 @@
 .x7-sub{color:var(--x7m);margin:0 0 14px;max-width:640px}
 .x7-hrow{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
 .x7-sk{min-height:130vh}
+
+/* v71: /find "What" gets enough room for its whole placeholder */
+@media (min-width:761px){.fx-search{flex:0 1 620px}}
+.spill.compact#ff .seg{padding-left:8px;padding-right:8px}
+.spill.compact#ff .seg.grow{flex:1.1 1 0}
+.spill.compact#ff .seg:not(.grow){flex:1 1 0;max-width:46%}
+.spill.compact#ff .seg select{width:100%;min-width:0}
+@media (max-width:360px){.spill.compact#ff .seg{padding-left:6px;padding-right:6px}.spill.compact#ff #fq::placeholder{font-size:13px}}
