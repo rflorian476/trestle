@@ -52,8 +52,8 @@ const JH={"Content-Type":"application/json"};
 
  // --- Version, SW cache, budget
  {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));const sw=await req(L.port,"GET","/sw.js");
-  ok(hz.v==="2.53.0-sawyer"&&pk.version==="2.53.0","healthz reports 2.53.0-sawyer and package.json is 2.53.0",J({hz:hz.v,pk:pk.version}));
-  ok(sw.status===200&&/const C="sawyer-v70"/.test(sw.body),"service worker cache is sawyer-v70",(sw.body.match(/const C="[^"]*"/)||[""])[0]);
+  ok(/^2\.(5[3-9]|[6-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports package.json Sawyer version >= 2.53.0-sawyer",J({hz:hz.v,pk:pk.version}));
+  ok(sw.status===200&&/const C="sawyer-v(7\d|[8-9]\d)"/.test(sw.body),"service worker cache is sawyer-v70 or later",(sw.body.match(/const C="[^"]*"/)||[""])[0]);
   ok(/bookings\)\(\\\/\|\$\)/.test(sw.body)||/\|bookings\)/.test(sw.body),"SW treats /bookings as a private page");
   const files=fs.readdirSync(path.join(ROOT,"public/js"));const tot=files.filter(f=>/^a\d+\./.test(f)).reduce((n,f)=>n+fs.statSync(path.join(ROOT,"public/js",f)).size,0);
   ok(tot<1120000,"app JS stays under the 1.12 MB budget ("+tot+" bytes)",tot);

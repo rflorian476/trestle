@@ -69,6 +69,8 @@
 .x7-err{color:#9B1C1C;font-weight:600;min-height:1em}
 .x7-err:empty{display:none}
 .x7-det{padding-top:18px}
+/* v71: keep the footer below the first screen when the lazy detail replaces the skeleton */
+@media (min-width:761px){.x7-det{min-height:130vh}}
 .x7-main{padding:22px;margin-bottom:16px}
 .x7-dph{margin:-22px -22px 18px;aspect-ratio:16/9;background:#EAE7E0;overflow:hidden;border-radius:16px 16px 0 0}
 .x7-dph img{width:100%;height:100%;object-fit:cover}

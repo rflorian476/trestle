@@ -1,4 +1,4 @@
-# Sawyer (beta) — v2.53.0
+# Sawyer (beta) — v2.54.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
@@ -22,6 +22,17 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v71: customer privacy, Odd Jobs and booking fixes, keyword search
+
+- **Privacy.** Signed-out and unrelated visitors no longer get real customers' or project managers' names, ZIPs or profile details in `/api/state`. They see "A neighbor" or "Project manager". The account owner, people connected through a job, booking, message, project or offer, and staff still see the details. Demo data and public pro profiles are unchanged. Opt-in traveler profiles keep their public work profile but not the account ZIP. Locations entered on public job listings remain, because browsing by distance needs them.
+- **SW-153.** The calendar file for a booked service is titled with the service and the pro.
+- **SW-154.** Odd-job prices and offers must be whole dollars (digits only), checked in the browser and on the server. Invalid input shows a message and is not changed.
+- **SW-155.** Review Sort works every time.
+- **SW-156.** Deleting an account reopens the odd jobs it was helping with and removes its offers. Its own posts are removed; a helper assigned to one of them is notified and keeps an anonymized closed record. Startup repairs data left by earlier deletions.
+- **Polish.** Review Sort and Search have visible borders. Bookings show the customer's job location. The /find "What" placeholder fits. /odd/<id> keeps the desktop footer stable while loading. Dog poop cleanup has a paw icon. The p3 hero has a 1000w size. Done and canceled odd jobs are sent only to the poster, the helper and staff.
+- **Odd Jobs search and repost.** /odd has a live keyword search that combines with the filters. "Post this job again" on your own post opens a prefilled draft to review before posting.
+- **Tests.** `test/v71-e2e.js` (69 suites in `test/run-all.sh`). Version 2.54.0, SW cache `sawyer-v71`. (`test/v70-e2e.js` now accepts 2.53.0 or later and `sawyer-v70` or later.)
 
 ## v70: Odd Jobs, book a service, review filters, a smoother app
 

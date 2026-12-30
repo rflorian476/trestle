@@ -21,8 +21,8 @@ const nice=d=>{try{return new Date(d+"T12:00").toLocaleDateString("en-US",{weekd
 const whenTxt=x=>x.when==="asap"?"ASAP":x.when==="date"?nice(x.date):WHEN[x.when]+(x.date?" · next "+nice(x.date):"");
 const priceTxt=x=>x.offer?"Make an offer":money(x.price);
 const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
-const poster=x=>{if(!x.by)return (x.pn||"Neighbor")+" (demo)";const u=U(x.by);return u?String(u.name||"").split(/\s+/)[0]||"A neighbor":"A neighbor"};
-const firstName=u=>u?(u.role==="contractor"?(u.biz||u.name):String(u.name||"").split(/\s+/)[0]):"Neighbor";
+const poster=x=>{if(!x.by)return (x.pn||"Neighbor")+" (demo)";const u=U(x.by);return u&&u.anon71?"A neighbor":u?String(u.name||"").split(/\s+/)[0]||"A neighbor":"A neighbor"};
+const firstName=u=>u&&u.anon71?"A neighbor":u?(u.role==="contractor"?(u.biz||u.name):String(u.name||"").split(/\s+/)[0]):"Neighbor";
 const ODD=()=>DB.odd70||[];
 const qs=o=>{const p=new URLSearchParams();for(const k in o)if(o[k]!=null&&o[k]!=="")p.set(k,o[k]);const s=p.toString();return s?"?"+s:""};
 const defNear=q=>{if(q&&q.near!=null)return q.near;const m=me();return m&&zipOf(m.zip)?m.zip:""};

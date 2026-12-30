@@ -23,6 +23,3 @@
 .spill.compact#ff .seg:not(.grow){flex:1 1 0;max-width:46%}
 .spill.compact#ff .seg select{width:100%;min-width:0}
 @media (max-width:360px){.spill.compact#ff .seg{padding-left:6px;padding-right:6px}.spill.compact#ff #fq::placeholder{font-size:13px}}
-
-/* v71: /odd/<id> and /bookings/<id> keep the footer below the first screen when the lazy detail replaces the skeleton */
-@media (min-width:761px){.x7-det{min-height:130vh}}
