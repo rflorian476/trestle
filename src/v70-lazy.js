@@ -13,7 +13,8 @@ const OZ={"49660":["Manistee, MI",44.244,-86.324],"49431":["Ludington, MI",43.95
 const zipOf=z=>OZ[z]||ZIPS[z]||null;
 const town=z=>{const t=zipOf(z);return t?t[0]:"ZIP "+z};
 const miles=(a,b)=>{a=zipOf(a);b=zipOf(b);if(!a||!b)return null;const r=x=>x*Math.PI/180,dl=r(b[1]-a[1]),dn=r(b[2]-a[2]);const h=Math.sin(dl/2)**2+Math.cos(r(a[1]))*Math.cos(r(b[1]))*Math.sin(dn/2)**2;return Math.round(7918*Math.asin(Math.sqrt(h)))};
-const CATS=[["Yard cleanup","leaf"],["Leaf raking","leaf"],["Snow shoveling","snow"],["Dog poop cleanup","sparkle"],["Trash can cleaning","drop"],["Junk hauling","truck"],["Gutter clearing","roof"],["Moving help","users"],["Pressure washing","drop"],["Furniture assembly","wrench"],["Other odd job","brief"]];
+const CATS=[["Yard cleanup","leaf"],["Leaf raking","leaf"],["Snow shoveling","snow"],["Dog poop cleanup","paw71"],["Trash can cleaning","drop"],["Junk hauling","truck"],["Gutter clearing","roof"],["Moving help","users"],["Pressure washing","drop"],["Furniture assembly","wrench"],["Other odd job","brief"]];
+IP.paw71='<ellipse cx="12" cy="16.5" rx="4.5" ry="3.5"/><ellipse cx="5" cy="11" rx="1.7" ry="2.3"/><ellipse cx="9" cy="6.5" rx="1.8" ry="2.5"/><ellipse cx="15" cy="6.5" rx="1.8" ry="2.5"/><ellipse cx="19" cy="11" rx="1.7" ry="2.3"/>';
 const icon=c=>(CATS.find(x=>x[0]===c)||CATS[CATS.length-1])[1];
 const WHEN={asap:"ASAP",date:"On a date",weekly:"Every week",biweekly:"Every 2 weeks"};
 const nice=d=>{try{return new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}catch(e){return d}};
