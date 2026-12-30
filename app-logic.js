@@ -7331,6 +7331,7 @@ function odd70Seed(){const L=[
  const t0=Date.now();return L.map((x,i)=>{const[zip,pn,cat,desc,when,d,price,offer]=x;const o={id:"oj"+(101+i),by:null,pn,cat,desc,photo:"",when,date:when==="asap"?"":odd70Day(d),zip,price,offer:!!offer,status:"open",helper:null,agreed:0,offers:[],visits:[],created:t0-(i*37+5)*36e5,log:[{s:"open",t:t0-(i*37+5)*36e5}],demo:true};
   if(i===8||i===13)o.offers.push({id:"of"+(201+i),uid:null,un:"Neighbor",amt:i===8?140:55,note:"Can do it this weekend.",at:t0-36e5*3,status:"pending",demo:true});return o})}
 if(!Array.isArray(DB.odd70))DB.odd70=odd70Seed();
+const odd71Price=v=>{if(typeof v!=="string"&&typeof v!=="number")return 0;const s=String(v);if(!/^\d+$/.test(s))return 0;const n=Number(s);return n>=5&&n<=5000?n:0};
 function odd70Get(id){return (DB.odd70||[]).find(x=>x.id===id)}
 function odd70Who(m){return m?(m.role==="contractor"?(m.biz||m.name):String(m.name||"").split(/\s+/)[0]):"Someone"}
 Object.assign(A,{
@@ -7339,14 +7340,14 @@ Object.assign(A,{
   const desc=v7S(o.desc,500);if(desc.length<10)return{ok:false,msg:"Describe the job in a sentence or two (10+ characters)"};
   const when=ODD70WHEN.includes(o.when)?o.when:"asap";let date="";if(when!=="asap"){date=String(o.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<v7Today()||date>odd70Day(120))return{ok:false,msg:when==="date"?"Pick a date in the next 4 months":"Pick the first visit date in the next 4 months"}}
   const zip=String(o.zip||"").trim();if(!/^\d{5}$/.test(zip))return{ok:false,msg:"Enter a 5-digit ZIP code"};
-  const offer=!!o.offer;const price=offer?0:Math.round(v7N(o.price,5,5000,0)||0);if(!offer&&!price)return{ok:false,msg:"Enter a price from $5 to $5,000, or choose Make an offer"};
+  const offer=!!o.offer;const price=offer?0:odd71Price(o.price);if(!offer&&!price)return{ok:false,msg:"Enter a price from $5 to $5,000 in whole dollars (digits only), or choose Make an offer"};
   const photo=typeof o.photo==="string"&&UPLOAD_RE.test(o.photo)?o.photo:"";
   if((DB.odd70||[]).filter(x=>x.by===m.id&&x.status==="open").length>=10)return{ok:false,msg:"You have 10 open odd jobs. Close one before posting another."};
   const x={id:"oj"+uid(),by:m.id,cat,desc,photo,when,date,zip,price,offer,status:"open",helper:null,agreed:0,offers:[],visits:[],created:Date.now(),log:[{s:"open",t:Date.now()}]};
   v7Col("odd70").unshift(x);save();return{ok:true,id:x.id,msg:"Posted. Helpers nearby can claim it or send an offer."}},
  odd70Claim(id,o){const m=me();if(!m)return{ok:false,need:"login",msg:"Sign in to claim or offer"};const x=odd70Get(id);if(!x||x.status==="canceled")return{ok:false,msg:"That odd job isn't available"};
   if(x.by===m.id)return{ok:false,msg:"That's your own post"};if(x.status!=="open")return{ok:false,msg:"Someone already has this job"};o=o&&typeof o==="object"?o:{};
-  const amt=o.amt==null||o.amt===""?(x.offer?0:x.price):Math.round(v7N(o.amt,5,5000,0)||0);if(!amt)return{ok:false,msg:"Enter your price, $5 to $5,000"};
+  const amt=!Object.prototype.hasOwnProperty.call(o,"amt")?(x.offer?0:x.price):odd71Price(o.amt);if(!amt)return{ok:false,msg:"Enter your price, $5 to $5,000, in whole dollars (digits only)"};
   if(x.offers.some(f=>f.uid===m.id&&f.status==="pending"))return{ok:false,msg:"You already sent an offer. The poster will reply."};
   const claim=!x.offer&&amt===x.price;const f={id:"of"+uid(),uid:m.id,amt,note:v7S(o.note,300),at:Date.now(),status:"pending",claim};x.offers.push(f);
   if(!x.by){f.status="accepted";x.status="assigned";x.helper=m.id;x.agreed=amt;x.log.push({s:"assigned",t:Date.now()});x.offers.forEach(g=>{if(g!==f&&g.status==="pending")g.status="declined"});save();return{ok:true,msg:"It's yours: "+money(amt)+". Demo posters accept right away."}}
