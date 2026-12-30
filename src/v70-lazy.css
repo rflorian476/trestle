@@ -136,3 +136,6 @@ article.review[hidden]{display:none}
 body:has(.x7-bar) #mtabs{display:none}.x7-steps li{font-size:12px}#prices .m12-r{flex-wrap:wrap}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 @media (prefers-reduced-motion:reduce){.x7-card,.x7-card:hover{transition:none;transform:none}}
+/* v71: review tools sit outside .x7, so give their controls an explicit, visible border */
+.x7-rt #x7rs,.x7-rt #x7rq{border:1.5px solid #7A8491;background:#fff;border-radius:12px;box-sizing:border-box;max-width:100%}
+.x7-rt #x7rs:focus,.x7-rt #x7rq:focus{border-color:#1D4E89;outline:3px solid #1D4E89;outline-offset:1px}
