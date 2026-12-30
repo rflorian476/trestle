@@ -201,6 +201,14 @@ const JH={"Content-Type":"application/json"};
   if(w===1100){await p.click("#menuBtn");await p.waitForTimeout(300);const mm=await p.evaluate(()=>{const m=document.getElementById("mmenu63");return m&&m.offsetParent?[...m.querySelectorAll("a")].map(a=>a.textContent.trim()):null});ok(mm&&mm.includes("Photo quote")&&mm.includes("For pros")&&mm.includes("Travel work"),"SW-151 1100px: the hidden links are in the Menu",J(mm))}
   await c.close()}
 
+ // --- signed-in pro header (Odd jobs link + Office) fits 1280-1440px; review filter chips don't widen /pro/c1 at 320/390
+ {const ck=await login("demo-pro@sawyer.test");for(const w of [1280,1300,1366,1440]){const c=await ctxFor(ck,w);const p=await c.newPage();await p.goto(L.B+"/find",{waitUntil:"networkidle"});await p.waitForTimeout(600);
+  const o=await p.evaluate(()=>{const t=document.querySelector("#top .topact");return{sw:document.documentElement.scrollWidth,tr:t?Math.round(t.getBoundingClientRect().right):null,office:!!document.querySelector('#top .mainnav a[href*="office"]'),odd:[...document.querySelectorAll("#top .mainnav a")].some(a=>a.offsetParent&&/Odd jobs/.test(a.textContent))}});
+  ok(o.sw<=w&&o.tr!==null&&o.tr<=w&&o.office&&o.odd,"signed-in pro "+w+"px: header with Odd jobs and Office fits, no sideways scroll",J(o));await c.close()}}
+ for(const w of [320,390]){const c=await ctxFor(null,w);const p=await c.newPage();await p.goto(L.B+"/pro/c1",{waitUntil:"networkidle"});for(let i=0;i<30;i++){if(await p.evaluate(()=>!!document.querySelector("#app .x7-rchips")))break;await p.waitForTimeout(200)}
+  const o=await p.evaluate(()=>({chips:!!document.querySelector("#app .x7-rchips"),sw:document.documentElement.scrollWidth,pm:Math.round((document.querySelector(".pmain")||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width)}));
+  ok(o.chips&&o.sw<=w&&o.pm<=w,"/pro/c1 "+w+"px: review filter chips stay inside the page (no wider profile column)",J(o));await c.close()}
+
  // --- QA v69 SW-152 + saved copy rules
  {const c=await ctxFor(null,390);const p=await c.newPage();await p.goto(L.B+"/find",{waitUntil:"networkidle"});
   const r=await p.evaluate(()=>{const out={};const good=localStorage.getItem("sawyer_pub69");out.saved=!!good&&!!JSON.parse(good)._t70;

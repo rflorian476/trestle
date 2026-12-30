@@ -9,7 +9,7 @@
 .x7-sub{color:var(--x7m);margin:0 0 14px;max-width:640px}
 .x7-hrow{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
 .x7-hact{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.x7-chips,.x7-rchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.x7-chips,.x7-rchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:0;min-width:100%}
 .x7-chips::-webkit-scrollbar{display:none}
 .x7-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--x7b);border-radius:999px;background:#fff;color:#0F2A44;font-weight:600;font-size:14px;line-height:1;font-family:inherit;white-space:nowrap;text-decoration:none;cursor:pointer;flex:none}
 .x7-chip em{font-style:normal;color:var(--x7m);font-weight:500}

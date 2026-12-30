@@ -3,6 +3,9 @@
 @media (min-width:1001px) and (max-width:1279px){#top .mainnav a[href="/estimate"],#top .mainnav a[href="/travel"],#top .mainnav a[href="/pros"]{display:none}#top #menuBtn.show-m{display:inline-grid}}
 /* v70 (QA v69 polish 4): the dollar icon and the budget on a project hero stay on one line */
 .nw70{white-space:nowrap}
+/* v70 (full-suite fix): with the new Odd jobs link, a signed-in pro's header (nav + Office + account button) is ~1320px wide, which
+   overflowed 1280-1365px windows. Signed-in pros don't need the For pros sales page in the top bar (it stays in the footer and Menu). */
+@media (min-width:1280px){#top:has(.mainnav a[href*="office"]) .mainnav a[href="/pros"]{display:none}}
 
 /* v70 perf: the /odd heading styles live in the main CSS so the placeholder and the page match (the rest is in the lz70 chunk) */
 .x7{--x7b:#E4E0D8;--x7m:#4F5B69;color:#0F2A44;padding-bottom:40px}

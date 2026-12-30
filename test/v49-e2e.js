@@ -201,7 +201,7 @@ const SERVERS=[];let br=null;
 
  // --- budget: server-only sweeps stay out of the browser bundle
  {const html=(await req(L.port,"GET","/")).body;const js=[...html.matchAll(/\/js\/(a\d+\.[0-9a-f]{10}\.js)/g)].map(m=>fs.readFileSync(path.join(ROOT,"public/js",m[1]),"utf8")).join("\n");const logic=fs.readFileSync(path.join(ROOT,"app-logic.js"),"utf8");
-  ok(/function v9Sweep\(m\)\{return null\}/.test(js)&&/function v9Sweep\(m\)\{if\(!m\)return 0/.test(logic),"the reminder sweep runs on the server and isn't shipped to browsers");
+  ok(/function v9Sweep\(\w+\)\{return null\}/.test(js)&&/function v9Sweep\(m\)\{if\(!m\)return 0/.test(logic),"the reminder sweep runs on the server and isn't shipped to browsers");
   ok(!/so text or email them a reminder from the invoice/.test(js)&&/so text or email them a reminder from the invoice/.test(logic),"(its new notice text is server-only too)");
   const tot=fs.readdirSync(path.join(ROOT,"public/js")).filter(f=>/^a\d+\./.test(f)).reduce((n,f)=>n+fs.statSync(path.join(ROOT,"public/js",f)).size,0);ok(tot<1120000,"app JS stays under the 1.12 MB budget",tot)}
 
