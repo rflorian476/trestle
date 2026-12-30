@@ -30,6 +30,7 @@ function priceOk(x,pr){if(!pr)return true;if(pr==="offer")return x.offer;if(x.of
 function oddList(q){q=q||{};const near=defNear(q),mi=+q.mi||0,m=me();let xs=ODD().filter(x=>x.status!=="canceled");
  if(q.mine==="1"&&m)xs=xs.filter(x=>x.by===m.id||x.helper===m.id||(x.offers||[]).some(f=>f.uid===m.id));else xs=xs.filter(x=>x.status!=="done");
  if(q.cat)xs=xs.filter(x=>x.cat===q.cat);xs=xs.filter(x=>priceOk(x,q.price));
+ const words=String(q.q||"").toLowerCase().slice(0,100).split(/\s+/).filter(Boolean);if(words.length)xs=xs.filter(x=>{const h=[x.cat,x.desc,town(x.zip),x.zip].join(" ").toLowerCase();return words.every(w=>h.includes(w))});
  xs=xs.map(x=>({x,d:near?miles(near,x.zip):null}));if(near&&mi)xs=xs.filter(o=>o.d!=null&&o.d<=mi);
  const s=q.sort||(near?"near":"new");const key={new:o=>-o.x.created,near:o=>o.d==null?1e9:o.d,price:o=>o.x.offer?1e9:o.x.price,soon:o=>o.x.when==="asap"?"0":(o.x.date||"9")};
  xs.sort((a,b)=>{const ka=key[s]?key[s](a):0,kb=key[s]?key[s](b):0;return ka<kb?-1:ka>kb?1:(a.x.status==="open"?-1:1)});return{xs,near,mi,s}}
@@ -49,12 +50,21 @@ function oddBrowse(q){q=Object.assign({},q||{});const m=me();const L=oddList(q);
  '<div class="x7-hrow"><div><h1>Odd jobs <span class="muted">'+(near?"near "+esc(town(near)):"nearby")+'</span></h1><p class="x7-sub">Small one-off tasks: yard work, snow, hauling, pet cleanup and more. Post one in a minute, or pick one up near you.</p></div>'+
  '<div class="x7-hact"><a class="btn primary" href="'+href("odd","new")+'">'+I("plus",16)+'Post an odd job</a>'+(m?'<a class="btn ghost" href="'+href("odd",null,{mine:"1"})+'">My odd jobs</a>':"")+'</div></div>'+
  '<div class="x7-chips" role="group" aria-label="Categories">'+chip("","All",null)+CATS.map(c=>chip(c[0],c[0],c[1])).join("")+'</div>'+
- '<form class="x7-fbar" id="x7f" aria-label="Filter odd jobs">'+sel("x7n","near","Near",[["","Anywhere"]].concat(towns.map(z=>[z,town(z)])),near)+sel("x7m","mi","Within",[["","Any distance"],["5","5 mi"],["10","10 mi"],["25","25 mi"],["50","50 mi"]],q.mi)+
+ '<form class="x7-fbar" id="x7f" aria-label="Filter odd jobs"><div class="x7-f x71-search"><label for="x71q">Search odd jobs</label><input id="x71q" name="q" type="search" maxlength="100" autocomplete="off" placeholder="e.g. driveway, couch, weekly" value="'+esc(String(q.q||"").slice(0,100))+'"></div>'+sel("x7n","near","Near",[["","Anywhere"]].concat(towns.map(z=>[z,town(z)])),near)+sel("x7m","mi","Within",[["","Any distance"],["5","5 mi"],["10","10 mi"],["25","25 mi"],["50","50 mi"]],q.mi)+
  sel("x7p","price","Price",[["","Any price"],["u25","Under $25"],["25-75","$25 – $75"],["75+","Over $75"],["offer","Open to offers"]],q.price)+sel("x7s","sort","Sort",[["near","Closest"],["new","Newest"],["price","Lowest price"],["soon","Soonest"]],L.s)+'</form></div></div>'+
  '<div class="wrap x7-res"><p class="x7-count" aria-live="polite"><b>'+L.xs.length+'</b> '+(q.mine==="1"?"of your odd jobs":(L.xs.length===1?"odd job":"odd jobs"))+(q.cat?" · "+esc(q.cat):"")+(near&&L.mi?" · within "+L.mi+" mi":"")+(q.mine==="1"?' · <a href="'+href("odd")+'">See all</a>':"")+'</p>'+
  (L.xs.length?'<div class="x7-grid">'+L.xs.map(oddCard).join("")+'</div>':empty("leaf","No odd jobs match","Try another category, a wider distance or Anywhere. Or post the job yourself.",'<a class="btn primary" href="'+href("odd","new")+'">Post an odd job</a>'))+
  '<p class="x7-note small muted">'+I("lock",12)+' Payments are demo-only in the beta: no card is charged. Agree on details in Messages, and never share your address in a public post.</p></div></section>'}
-function oddAfterBrowse(q){const f=document.getElementById("x7f");if(!f)return;f.onchange=()=>{const n=Object.assign({},q);for(const el of f.elements)if(el.name)n[el.name]=el.value||null;if(!n.near)n.mi=null;nav("#/odd"+qs(n),true)};const mi=document.getElementById("x7m");if(mi&&!document.getElementById("x7n").value)mi.disabled=true}
+function oddAfterBrowse(q){const f=document.getElementById("x7f");if(!f)return;
+ const si=document.getElementById("x71q");let timer=0;
+ const search=()=>{clearTimeout(timer);if(!si||!si.isConnected)return;const v=si.value.replace(/\s+/g," ").trim();const n=Object.assign({},q);if(v)n.q=v;else delete n.q;
+  for(const k of Object.keys(q))delete q[k];Object.assign(q,n);
+  const t=document.createElement("template");t.innerHTML=oddBrowse(n);
+  for(const s of [".x7-res",".x7-chips"]){const a=document.querySelector(".x7-browse "+s),b=t.content.querySelector(s);if(a&&b){const left=a.scrollLeft;a.innerHTML=b.innerHTML;a.scrollLeft=left}}
+  try{const u="/odd"+qs(n);history.replaceState(history.state,"",u);if(ROUTE&&ROUTE.v==="odd")ROUTE.q=Object.assign({},n)}catch(e){}
+ };
+ if(si){si.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(search,120)});f.onsubmit=e=>{e.preventDefault();search()}}
+ f.onchange=e=>{if(e.target===si){search();return}clearTimeout(timer);const n=Object.assign({},q);for(const el of f.elements)if(el.name)n[el.name]=el.value||null;if(!n.near)n.mi=null;nav("#/odd"+qs(n),true)};const mi=document.getElementById("x7m");if(mi&&!document.getElementById("x7n").value)mi.disabled=true}
 /* ---- post ---- */
 const DRAFT="x70odd";
 function oddNew(){const m=me();let d={};try{d=JSON.parse(sessionStorage.getItem(DRAFT))||{}}catch(e){}const cat=d.cat||"";const when=d.when||"asap";const zip=d.zip||(m&&m.zip)||"";const offer=!!d.offer;
