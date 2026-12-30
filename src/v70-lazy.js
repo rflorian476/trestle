@@ -172,17 +172,18 @@ VIEWS.bookings=bookings;AFTER.bookings=id=>{document.querySelectorAll("[data-x7b
  document.querySelectorAll("[data-x7ics]").forEach(b=>b.onclick=()=>{const x=(DB.consults||[]).find(c=>c.id===b.dataset.x7ics);if(x)cs12Ics(x)})};
 {const oc=AFTER.consults;AFTER.consults=(...a)=>{oc&&oc(...a);const h=document.querySelector("#app .pagehead .wrap");if(h&&!document.getElementById("x7allbk"))h.insertAdjacentHTML("beforeend",'<p><a id="x7allbk" href="'+href("bookings")+'">See all bookings, including booked services</a></p>')}}
 /* ================= REVIEW FILTERS on /pro/<id> ================= */
-function revTools(){const box=document.querySelector("#app .px-revs");if(!box||box.querySelector(".x7-rt"))return;const arts=[...box.querySelectorAll("article.review")];if(arts.length<2)return;
+function revTools(){const box=document.querySelector("#app .px-revs");if(!box||box.querySelector(".x7-rt"))return;const arts=Array.from(box.querySelectorAll("article.review"));if(arts.length<2)return;
  arts.forEach((a,i)=>{const s=a.querySelector(".stars[aria-label]");a.dataset.x7s=s?parseFloat(s.getAttribute("aria-label")):0;a.dataset.x7i=i;a.dataset.x7r=/Response from the pro/.test(a.textContent)?1:0});
  const n=k=>arts.filter(a=>k(+a.dataset.x7s)).length;
  const chips=[["all","All",arts.length],["5","5 stars",n(s=>s>=4.5)],["4","4 stars",n(s=>s>=3.5&&s<4.5)],["3","3 and below",n(s=>s<3.5)],["reply","With pro reply",arts.filter(a=>a.dataset.x7r==="1").length]];
  const sum=box.querySelector(".rsum");const tb=document.createElement("div");tb.className="x7-rt";
  tb.innerHTML='<div class="x7-rchips" role="group" aria-label="Filter reviews">'+chips.map(c=>'<button type="button" class="x7-chip'+(c[0]==="all"?" on":"")+'" data-x7rf="'+c[0]+'" aria-pressed="'+(c[0]==="all")+'"'+(c[2]?"":" disabled")+'>'+c[1]+' <em>'+c[2]+'</em></button>').join("")+'</div><div class="x7-rrow"><label class="x7-f"><span>Sort</span><select id="x7rs"><option value="new">Most recent</option><option value="hi">Highest rated</option><option value="lo">Lowest rated</option></select></label><label class="x7-f x7-rq"><span>Search reviews</span><input id="x7rq" type="search" placeholder="e.g. on time, clean" maxlength="60"></label></div><p class="small muted" id="x7rc" aria-live="polite"></p>';
  (sum||box.firstChild).after(tb);let f="all";
+ const anchor=arts[arts.length-1].parentNode,after=document.createComment("x71 reviews end");anchor.insertBefore(after,arts[arts.length-1].nextSibling);
  const apply=()=>{const q=(document.getElementById("x7rq").value||"").trim().toLowerCase(),s=document.getElementById("x7rs").value;let shown=0;
   const keep=a=>{const v=+a.dataset.x7s;if(f==="5"&&!(v>=4.5))return false;if(f==="4"&&!(v>=3.5&&v<4.5))return false;if(f==="3"&&!(v<3.5))return false;if(f==="reply"&&a.dataset.x7r!=="1")return false;return!q||a.textContent.toLowerCase().includes(q)};
   const sorted=arts.slice().sort((a,b)=>s==="hi"?b.dataset.x7s-a.dataset.x7s||a.dataset.x7i-b.dataset.x7i:s==="lo"?a.dataset.x7s-b.dataset.x7s||a.dataset.x7i-b.dataset.x7i:a.dataset.x7i-b.dataset.x7i);
-  const anchor=arts[0].parentNode;let last=tb;sorted.forEach(a=>{const k=keep(a);a.hidden=!k;if(k)shown++});const after=arts[arts.length-1].nextSibling;sorted.forEach(a=>anchor.insertBefore(a,after));
+  let last=tb;sorted.forEach(a=>{const k=keep(a);a.hidden=!k;if(k)shown++});sorted.forEach(a=>anchor.insertBefore(a,after));
   document.getElementById("x7rc").textContent=shown===arts.length?"Showing all "+shown+" reviews":"Showing "+shown+" of "+arts.length+" reviews"+(shown?"":". Try another filter.")};
  tb.querySelectorAll("[data-x7rf]").forEach(b=>b.onclick=()=>{f=b.dataset.x7rf;tb.querySelectorAll("[data-x7rf]").forEach(c=>{c.classList.toggle("on",c===b);c.setAttribute("aria-pressed",String(c===b))});apply()});
  document.getElementById("x7rs").onchange=apply;let t=0;document.getElementById("x7rq").oninput=()=>{clearTimeout(t);t=setTimeout(apply,150)};apply()}
