@@ -3,3 +3,12 @@
 @media (min-width:1001px) and (max-width:1279px){#top .mainnav a[href="/estimate"],#top .mainnav a[href="/travel"],#top .mainnav a[href="/pros"]{display:none}#top #menuBtn.show-m{display:inline-grid}}
 /* v70 (QA v69 polish 4): the dollar icon and the budget on a project hero stay on one line */
 .nw70{white-space:nowrap}
+
+/* v70 perf: the /odd heading styles live in the main CSS so the placeholder and the page match (the rest is in the lz70 chunk) */
+.x7{--x7b:#E4E0D8;--x7m:#4F5B69;color:#0F2A44;padding-bottom:40px}
+.x7-hero{background:#fff;border-bottom:1px solid var(--x7b);padding:18px 0 14px}
+.x7 h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.1}
+.x7 h1 .muted{font-weight:500;color:var(--x7m)}
+.x7-sub{color:var(--x7m);margin:0 0 14px;max-width:640px}
+.x7-hrow{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.x7-sk{min-height:130vh}

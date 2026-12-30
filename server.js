@@ -387,7 +387,8 @@ function prePrices(req,h){if(sessionUid(req)||!PRE_TOP)return h;const body=price
 // the browser runs, from the public signed-out snapshot only) plus the site header inside <main>, so the heading paints
 // before the app JS. Without it the mobile Lighthouse LCP (the hero subtitle) waits on the app bundle and lands near 3.6 s.
 // v38 perf: signed-out /myhome (the sign-in card) is prerendered the same way, with the same sign-in methods the page carries.
-let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate","post","travel"]);
+let PRE_VIEW={v:-1,m:new Map()};const PRE_VIEWS=new Set(["pros","jobs","myhome","signup","dash","estimate","post","travel","odd"]);
+// v70 perf: signed-out /odd is prerendered too: its first HTML has the Odd jobs heading and the list placeholder (VIEWS.odd before the lz70 chunk), so the heading paints before the app JS (mobile Lighthouse was 75-87, LCP ~4.1 s).
 // v60 perf (QA v59 idea 1): signed-out /post (the request wizard's first step) is prerendered the same way (mobile Lighthouse was
 // 87 local / 93 live, LCP 3.1-4.0 s waiting on app JS). The server has no sessionStorage, so it always renders step 1 of a fresh
 // request; a visitor with a draft in progress (sw11post) gets the skeleton back before first paint, as the app renders their step.
