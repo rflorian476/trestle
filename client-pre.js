@@ -8,15 +8,18 @@ function save(){try{if(DB)localStorage.setItem(PREFKEY,JSON.stringify({recent:DB
 const __FL53=new Set();
 function __xhr(method,url,body){if(window.__out53&&url!=="/api/logout")return new Promise(function(){});const o={method:method,credentials:"same-origin"};if(body){o.headers={"Content-Type":"application/json"};o.body=JSON.stringify(body)}const p=fetch(url,o).then(function(x){return x.json().then(function(r){return r},function(){return{error:"Server error ("+x.status+")"}})}).catch(function(){return{error:"Network error, please try again"}});__FL53.add(p);p.then(function(){__FL53.delete(p)});return p}
 function __when(r,fn){return r&&typeof r.then==="function"?r.then(fn):fn(r)}
-function __applyState(st){if(!st)return;__pub69Save(st);if(!st.partial)__PART=null;const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:[];DB=st;LIVEV=st._v||0}
+function __applyState(st){if(!st)return;if(st.me)__pub69Drop();__pub69Save(st);if(!st.partial)__PART=null;const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:[];DB=st;LIVEV=st._v||0}
 // v16 (SW-018): a signed-out /p/<id> page arrives with only that profile's data (state.partial = the pro id). The full
 // public state loads in the background right after the page has loaded, and synchronously before any other page renders.
 let __PART=null;
 function __fullSync(){if(!__PART)return Promise.resolve();return __xhr("GET","/api/state").then(function(r){if(r&&r.state&&!r.state.partial)__applyState(r.state)})}
 function __partOk(){if(!__PART)return true;const h=String(typeof routeStr==="function"?routeStr():location.hash||"").replace(/\?.*$/,"");return h==="#/pro/"+encodeURIComponent(__PART)||h==="#/pro/"+__PART}
 function __fullLater(){const f=()=>setTimeout(()=>{if(!__PART)return;const x=new XMLHttpRequest();x.open("GET","/api/state");x.onload=()=>{try{const r=JSON.parse(x.responseText);if(__PART&&r.state&&!r.state.partial){__applyState(r.state);if(typeof SHELL==="function")SHELL()}}catch(e){}};x.send()},60);if(document.readyState==="complete")f();else addEventListener("load",f,{once:true})}
-function __pub69Save(st){try{if(!st||st.me||st.partial||!st.users||!st.users.length||document.documentElement.hasAttribute("data-off56"))return;const j=JSON.stringify(st);if(localStorage.getItem("sawyer_pub69")!==j)localStorage.setItem("sawyer_pub69",j)}catch(e){}}
-function __pub69Get(){try{const st=JSON.parse(localStorage.getItem("sawyer_pub69"));return st&&!st.me&&!st.partial&&st.users&&st.users.length?st:null}catch(e){return null}}
+// v70: the saved copy expires after 7 days, is dropped on sign-in and sign-out (not re-saved until the next page load), and a copy
+// with the wrong shape (QA v69 SW-152) is discarded, so /find says "This list needs a connection" instead of breaking.
+function __pub69Drop(){window.__nos70=1;try{localStorage.removeItem("sawyer_pub69")}catch(e){}}
+function __pub69Save(st){try{if(window.__nos70||!st||st.me||st.partial||!st.users||!st.users.length||document.documentElement.hasAttribute("data-off56"))return;localStorage.setItem("sawyer_pub69",JSON.stringify(Object.assign({},st,{_t70:Date.now()})))}catch(e){}}
+function __pub69Get(){try{const st=JSON.parse(localStorage.getItem("sawyer_pub69")),A_=Array.isArray;if(st&&!st.me&&!st.partial&&A_(st.users)&&st.users.length&&st.users.every(u=>u&&typeof u.id=="string"&&typeof u.role=="string")&&["jobs","reviews","projects"].every(k=>st[k]==null||A_(st[k]))&&Date.now()-(st._t70||0)<6048e5)return st;localStorage.removeItem("sawyer_pub69")}catch(e){}return null}
 function __liveLoad(){const empty={v:1,users:[],jobs:[],reviews:[],msgs:[],quotes:[],notifs:[],projects:[],pmsgs:[],me:null,theme:"light",recent:[]};
  function take(st){if(!st){const c=/^\/find\/?$/.test(location.pathname)?__pub69Get():null;if(c){window.__off69="cached";st=c}else{window.__off69="none";return empty}}else if(st.users)__pub69Save(st);if(st.partial){__PART=st.partial;__fullLater()}const p=__prefs();st.theme="light";st.recent=Array.isArray(p.recent)?p.recent:(p.recent||[]);LIVEV=st._v||0;return st}
  function fromRes(r){return take(r&&r.state?r.state:(r&&r.users?r:null))}

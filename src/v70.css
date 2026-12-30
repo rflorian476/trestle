@@ -1,0 +1,5 @@
+/* v70 (QA v69 SW-151): 1001-1279px windows can't fit the full header nav, so the three lowest-traffic links move into the Menu
+   (which already lists every link) and the Menu button shows. 1280px and up keep the full nav; 1000px and below are unchanged. */
+@media (min-width:1001px) and (max-width:1279px){#top .mainnav a[href="/estimate"],#top .mainnav a[href="/travel"],#top .mainnav a[href="/pros"]{display:none}#top #menuBtn.show-m{display:inline-grid}}
+/* v70 (QA v69 polish 4): the dollar icon and the budget on a project hero stay on one line */
+.nw70{white-space:nowrap}

@@ -56,5 +56,6 @@ if(typeof document!=="undefined"&&typeof render==="function"){const or=render;re
  try{if(window.__off69==="none"&&!(DB.users&&DB.users.length)&&(navigator.onLine===false||document.documentElement.hasAttribute("data-off56"))){
   h=h.replace(/<b>0<\/b> pros?/,'Pros unavailable');
   const msg=empty("search","This list needs a connection","Pros aren't saved yet. It loads when you're online.");
+  setTimeout(()=>{const b=document.getElementById("off56b");if(b)b.textContent="You're offline. This list loads when you reconnect."},0);
   h=/<div class="empty"/.test(h)?h.replace(/<div class="empty[\s\S]*?<\/div>/,()=>msg):h.replace(/(<div class="fx-main">)/,x=>x+msg)}}catch(e){}
  return h}}
