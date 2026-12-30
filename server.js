@@ -95,6 +95,8 @@ if(typeof ctx.v38JobOrphans==="function"){const n=ctx.v38JobOrphans();if(n){pers
 if(typeof ctx.v36StaffUnlink==="function"){const n=ctx.v36StaffUnlink();if(n){persist();console.log("SW-081: unlinked",n,"record(s) from staff accounts")}}
 // v43 (SW-106): two bills that share a business, type and number — the newer one gets a new number once at start.
 if(typeof ctx.v7RepairNos==="function"){const n=ctx.v7RepairNos();if(n){persist();console.log("SW-106: renumbered",n,"bill(s) that shared a number with an older bill")}}
+// v71 (SW-156): repair odd jobs left by accounts deleted before v71
+if(typeof ctx.odd71Orphans=="function"){const n=ctx.odd71Orphans();if(n){persist();console.log("SW-156: tidied",n,"odd job(s) of deleted accounts")}}
 // keep meta flag on later persists
 const _p=persist;persist=function(){_p();setKV.run("meta",JSON.stringify({v:1,seeded:true,labeled:true}),Date.now())};
 

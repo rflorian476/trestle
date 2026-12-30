@@ -7375,3 +7375,30 @@ Object.assign(A,{
    x.status="done";x.step70="done";x.log=(x.log||[]).concat({s:"done",t:Date.now(),by:m.id});notify(x.cu,v12Nm(m)+" marked "+x.svc+" done. Leave a review when you're ready.","bookings/"+x.id);save();return{ok:true,msg:"Marked done"}}
   return os.apply(this,arguments)}}
 
+/* ---- v71 SW-156: account deletion releases claimed odd jobs and closes jobs the account posted ---- */
+function odd71UserGone(id,quiet){let n=0;if(!id)return 0;const t=Date.now();
+ for(const x of (DB.odd70||[]).slice()){if(!x)continue;
+  if(x.by===id){
+   if(x.ownerGone71)continue;
+   n++;const recipients=new Set([x.helper,...(x.offers||[]).filter(f=>f.status==="pending").map(f=>f.uid)].filter(u=>u&&u!==id));
+   if(!quiet&&x.status!=="done"&&x.status!=="canceled")for(const u of recipients)notify(u,"The "+x.cat.toLowerCase()+" odd job was closed because the poster deleted their account","odd/"+x.id);
+   if(x.helper&&x.helper!==id){
+    if(x.status!=="done"){x.status=x.visits&&x.visits.length?"done":"canceled";x.log=(x.log||[]).concat({s:x.status,t})}
+    x.ownerGone71=true;x.desc="The poster deleted their account.";x.photo="";x.offers=(x.offers||[]).filter(f=>f.uid===x.helper).map(f=>Object.assign({},f,{note:""}));
+   }else DB.odd70=DB.odd70.filter(y=>y!==x);
+   continue}
+  let changed=false;
+  if(x.helper===id){changed=true;
+   if(x.status==="assigned"||x.status==="open"){x.status="open";x.helper=null;x.agreed=0;x.log=(x.log||[]).concat({s:"reopened",t});
+    if(!quiet&&x.by)notify(x.by,"Your helper deleted their account. Your "+x.cat.toLowerCase()+" odd job is open again.","odd/"+x.id)}
+   else x.helper=null;
+  }
+  if((x.offers||[]).some(f=>f&&f.uid===id)){x.offers=x.offers.filter(f=>!(f&&f.uid===id));changed=true}
+  if(changed)n++;
+ }
+ return n}
+{const od=A.__delete13;A.__delete13=function(){const m=me();const id=m&&m.id;const r=od.apply(this,arguments);if(r&&r.ok&&id){if(odd71UserGone(id,false))save()}return r}}
+function odd71Orphans(){const alive=new Set((DB.users||[]).filter(u=>u&&u.role!=="deleted").map(u=>u.id));const gone=new Set();
+ for(const x of DB.odd70||[])if(x)for(const id of [x.ownerGone71?null:x.by,x.helper,...(x.offers||[]).map(f=>f&&f.uid)])if(id&&!alive.has(id))gone.add(id);
+ let n=0;for(const id of gone)n+=odd71UserGone(id,true);return n}
+
