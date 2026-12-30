@@ -1,4 +1,4 @@
-# Sawyer (beta) — v2.52.0
+# Sawyer (beta) — v2.53.0
 
 **Sawyer** is a nationwide contractor marketplace: homeowners hire licensed pros, project managers assemble whole crews, and every review and photo is tied to a finished job.
 
@@ -22,6 +22,16 @@ All demo accounts share the password **`sawyer-demo-2026`**. Every person and bu
 
 Seed data covers Austin, Phoenix/Scottsdale, Tampa, Atlanta, Seattle, Detroit, Minneapolis, Brooklyn, Denver and Chicago.
 
+
+## v70: Odd Jobs, book a service, review filters, a smoother app
+
+- **Odd Jobs (new section).** `/odd` lists small one-off tasks (yard cleanup, leaf raking, snow shoveling, dog poop cleanup, trash can cleaning, junk hauling, gutter clearing, moving help, pressure washing, furniture assembly, other). It's in the header nav and the signed-out phone tab bar. Category chips, Near (town), Within (5/10/25/50 mi), Price (under $25, $25–75, over $75, open to offers) and Sort (closest, newest, lowest price, soonest) update the list in place. `/odd/new` posts one: category, short description, optional photo, when (ASAP, a date, every week or every 2 weeks), ZIP, and a flat price or "Make an offer". `/odd/<id>` shows the job, a Posted → Helper picked → Done timeline, and the actions: helpers claim at the price or send an offer with a note; the poster sees offers (with Message), accepts one, marks it done (recurring jobs log each visit and move the next date), or closes the post. Payments are demo-only: nothing is charged. 18 demo listings are seeded (Manistee, Ludington and Traverse City MI, Austin, Detroit, Chicago, Denver, Seattle, Tampa); demo posters accept a claim or offer right away. Other people never see who offered (only a count), and an odd job connects poster and helper so they can message each other.
+- **Book a priced service.** On a pro's profile, every "Services & starting prices" row gets a **Book** button (and the sidebar gets "Book a service"). The sheet picks the service, a day and a 2-hour arrival window from the pro's calendar, with the from-price and "no payment now". Bookings are stored with the free consults (same slots, privacy and confirm/decline) plus the service and price. `/bookings` lists upcoming and past bookings; `/bookings/<id>` shows a Requested → Confirmed → On the way → Done timeline. Pros get **On my way** and **Mark done**; the customer is notified at each step.
+- **Review filters.** Pro profiles with 2+ reviews get star chips (All, 5, 4, 3 and below, With pro reply), Sort (most recent, highest, lowest) and a search box over the reviews.
+- **Smoother.** `/find` results update while you type (debounced, no reload, focus kept). Hovering or touching a link warms the next page's photos. Back/Forward returns to where you were on the page. Page changes use the View Transitions API where the browser supports it (off with reduced motion).
+- **Size.** All of the above is in a new on-demand chunk `lz70.*.js` (about 49 KB, loaded after the page is idle or when a v70 page opens; not preloaded). The server-only rules (`src/v70-server.js`) are appended to `app-logic.js` only. The page scripts now also rename local identifiers when minified (top-level names are untouched), so the app JS went from 1,119,998 to about 1,100,000 bytes, still under the 1.12 MB budget.
+- **QA v69 fixes.** SW-151: from 1001 to 1279px the header shows the Menu button and moves Photo quote, Travel work and For pros into it, so "Join as a pro" is never cut off (1280px+ keeps all 8 links). SW-152: a saved `sawyer_pub69` with the wrong shape is discarded, so offline `/find` says "This list needs a connection". The saved copy now expires after 7 days and is dropped on sign-in and sign-out. Project heroes have a 1000w size (`x-*-lg.webp`), so 3x phones no longer load the 1280w photo. Photos that can't load show a Linen placeholder instead of a broken image. Offline `/find` with no saved list no longer says "Showing what was already loaded". The project hero keeps the dollar icon and budget together.
+- **Tests.** `test/v70-e2e.js` (68 suites in `test/run-all.sh`). Version 2.53.0, SW cache `sawyer-v70`. (`test/v69-e2e.js` now accepts 2.52.0 or later and `sawyer-v69` or later.)
 
 ## v69: offline /find keeps its pros, project timeline gaps from 480px, lighter project hero on phones
 

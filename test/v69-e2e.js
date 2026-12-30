@@ -1,5 +1,5 @@
 // v69 end-to-end. Self-contained. Covers the v69 round (Dec 27 2026):
-// - Version 2.52.0-sawyer & SW cache sawyer-v69
+// - Version 2.52.0-sawyer (or later) & SW cache sawyer-v69 (or later)
 // - Rec 1: offline /find. After /find loaded online, an offline reload shows the "You're offline. Showing what was already loaded."
 //   bar and the pros that were loaded (from the saved public /api/state, localStorage sawyer_pub69), not 0 pros; a filtered
 //   /find?q= keeps its matches offline. With nothing saved, /find says "This list needs a connection" instead of "No pros match".
@@ -43,8 +43,8 @@ const SERVERS=[];let br=null;
  // --- Version & SW cache
  const sw=await req(L.port,"GET","/sw.js");
  {const hz=(await req(L.port,"GET","/healthz")).json||{};const pk=JSON.parse(fs.readFileSync(path.join(ROOT,"package.json"),"utf8"));
-  ok(hz.v==="2.52.0-sawyer"&&pk.version==="2.52.0","healthz reports 2.52.0-sawyer and package.json is 2.52.0",J({hz,pk:pk.version}));
-  ok(sw.status===200&&/const C="sawyer-v69"/.test(sw.body),"service worker cache is sawyer-v69",(sw.body.match(/const C="[^"]*"/)||[""])[0])}
+  ok(/^2\.(5[2-9]|[6-9]\d)\.\d+-sawyer$/.test(hz.v||"")&&hz.v===pk.version+"-sawyer","healthz reports package.json Sawyer version >= 2.52.0-sawyer",J({hz,pk:pk.version}));
+  ok(sw.status===200&&/const C="sawyer-v(69|[7-9]\d)"/.test(sw.body),"service worker cache is sawyer-v69 or later",(sw.body.match(/const C="[^"]*"/)||[""])[0])}
  // SW-133 stays reverted: failed navigations other than private signed-in pages still get the cached public shell
  ok(/caches\.match\("\/"\)\.then\(x=>x\?mark56\(x,s\):offPage56\(s\)\)/.test(sw.body),"SW navigation fallback unchanged (deferred SW-133 not retried)");
  ok(/u\.pathname\.startsWith\("\/api\/"\)/.test(sw.body),"SW still leaves /api/ requests alone (public state snapshot lives in localStorage)");
