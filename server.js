@@ -196,6 +196,21 @@ function projGone53(id,uid,d){const p=(d.projects||[]).find(x=>x&&x.id===id);if(
 function projGone53Page(res){return htmlPage(res,410,"This project is closed","<p>Its project manager deleted their Sawyer account, so this project no longer takes applications and isn't listed on Sawyer anymore.</p><p><a href=\"/projects\">See projects that need crews</a></p><p><a href=\"/find\">Find a pro near you</a></p>",{desc:"This crew project is closed: its project manager deleted their Sawyer account. See other projects that need crews on Sawyer."})}
 function pubLodging(l){const c=Object.assign({},l);c.notes="";if(!l.demo){c.loc="";c.near=""}return c}
 /* ---- user-scoped snapshot: no password data, no other people's private messages/emails ---- */
+function priv71Links(d,uid){const out=new Set(),arr=x=>Array.isArray(x)?x:[];
+ const group=ids=>{ids=ids.filter(x=>typeof x==="string"&&x);if(ids.includes(uid))for(const x of ids)if(x!==uid)out.add(x)};
+ const me=d.users.find(u=>u.id===uid)||{};
+ for(const u of d.users)if(arr(u.sharedWith).includes(uid)||arr(me.sharedWith).includes(u.id))out.add(u.id);
+ for(const m of arr(d.msgs))if(m)group([m.a,m.b]);
+ const qs=new Map();for(const q of arr(d.quotes))if(q&&q.cid){if(!qs.has(q.job))qs.set(q.job,[]);qs.get(q.job).push(q.cid)}
+ for(const j of arr(d.jobs))if(j){group([j.cust,j.hired]);for(const p of [...arr(j.invited),...(qs.get(j.id)||[])])group([j.cust,p])}
+ for(const r of arr(d.reviews))if(r)group([r.uid,r.cid]);
+ for(const c of arr(d.consults))if(c)group([c.pro,c.cu]);
+ for(const p of arr(d.projects))if(p){const ids=[p.pm];for(const r of arr(p.roles))if(r){ids.push(...arr(r.filled),...arr(r.done));for(const a of arr(r.apps))if(a)ids.push(a.cid||a.uid);for(const a of arr(r.invites))if(a)ids.push(typeof a==="string"?a:a.cid)}group(ids)}
+ for(const c of arr(d.tcalls))if(c){for(const a of arr(c.apps))if(a)group([c.by,a.uid]);for(const a of arr(c.invites))group([c.by,a])}
+ for(const x of arr(d.odd70))if(x){group([x.by,x.helper]);for(const f of arr(x.offers))if(f)group([x.by,f.uid])}
+ for(const [col,a,b] of [["bills","by","cuid"],["bcust","by","uid"],["bdocs","by","cuid"],["visits","by","cuid"],["cases","cu","pro"],["refs","trav","by"],["rreq12","by","cu"],["creviews","by","cuid"],["creviews","uid","cid"],["creviews","cid","uid"]])
+  for(const r of arr(d[col]))if(r)group([r[a],r[b]]);
+ return out}
 function snapshot(uid){const d=DB();const own=a=>uid?(a||[]).filter(x=>x.by===uid):[];const crewOf=p=>(p.roles||[]).flatMap(r=>r.filled||[]);
  const rc=ctx.__v2&&ctx.__v2.respCalc;const staff=!!(uid&&(d.users.find(u=>u.id===uid)||{}).staff);
  // SW-006: other people's records are reduced to what public pages need. Customers/PMs/travelers: an allowlist.
@@ -210,9 +225,17 @@ function snapshot(uid){const d=DB();const own=a=>uid?(a||[]).filter(x=>x.by===ui
   if((d.msgs||[]).some(m=>(m.a===a||m.b===a)&&(m.a===b||m.b===b)))return true;
   if((d.consults||[]).some(c=>(c.pro===a||c.cu===a)&&(c.pro===b||c.cu===b)))return true;
   return false};
+ // v71: signed-in viewers keep the details of customers they are actually connected with.
+ let priv71Set=null;
+ const priv71Linked=id=>{if(!uid)return false;if(!priv71Set)priv71Set=priv71Links(d,uid);return priv71Set.has(id)};
  const users=d.users.filter(u=>u.role!=="deleted"||(uid&&(staff||linked(uid,u.id)))).map(u=>{if(u.id===uid){const c=Object.assign({},u);if(u.role==="contractor"&&rc){try{c.rs=rc(u.id)}catch(e){}}if(u.role==="contractor")c.pv16=pvOf(u.id);return c}
   let c;if(u.role==="contractor"){c=Object.assign({},u);for(const k of PRO_PRIVATE)delete c[k];if(!staff)stripPacket(c);if(!uid)delete c.phone;if(Array.isArray(c.busy))c.busy=c.busy.map(x=>({start:x&&x.start,end:x&&x.end}));if(rc){try{c.rs=rc(u.id)}catch(e){}}}
-  else{c={};for(const k of PUBLIC_USER)if(u[k]!==undefined)c[k]=u[k];if(uid&&(u.sharedWith||[]).includes(uid)&&u.phone)c.phone=u.phone}
+   else{c={};for(const k of PUBLIC_USER)if(u[k]!==undefined)c[k]=u[k];if(uid&&(u.sharedWith||[]).includes(uid)&&u.phone)c.phone=u.phone;
+    // v71: real (non-demo) customers and project managers are anonymous to the public and to unrelated accounts.
+    if(!u.demo&&u.role!=="deleted"&&!staff&&!priv71Linked(u.id)){
+     if(u.trav)delete c.zip; // an opt-in traveler profile is a public work listing; the account ZIP is still private
+     else{c={id:u.id,role:u.role,name:u.role==="pm"?"Project manager":"A neighbor",zip:""};if(u.acct!==undefined)c.acct=u.acct}}
+   }
   return c});
  // Jobs: parties see everything. Signed-in pros see open requests to quote (no escrow, no customer contact).
  // Everyone else (signed out, other customers) gets a redacted card: no description, no customer id, no exact budget.
